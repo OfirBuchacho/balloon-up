@@ -3315,6 +3315,7 @@ function connectSocket() {
   }
 
   socket.on('peerLeft', () => {
+    if (!online && isHost) showNetMsg('A player dropped out — waiting for them…', 2200);
     if (online && state === 'playing') {
       endGame('👋', 'Your opponent left the match.');
     } else if (isHost) {
@@ -3515,10 +3516,21 @@ startMatchBtn.onclick = () => {
   socket.emit('updateSettings', setup);
   hostStatus.textContent = 'Starting…';
   let answered = false;
-  socket.emit('startMatch', null, res => {
-    answered = true;
-    if (res && !res.ok) hostStatus.textContent = '⚠️ ' + res.error;
-  });
+  const tryStart = (attempt) => {
+    socket.emit('startMatch', null, res => {
+      answered = true;
+      if (!res || res.ok) return;
+      // A player who was briefly throttled may be reconnecting right now —
+      // give it one quiet retry before bothering the host with an error.
+      if (attempt === 1 && /Waiting for players/i.test(res.error || '')) {
+        hostStatus.textContent = 'Waiting for everyone to reconnect…';
+        setTimeout(() => tryStart(2), 1200);
+        return;
+      }
+      hostStatus.textContent = '⚠️ ' + res.error;
+    });
+  };
+  tryStart(1);
   setTimeout(() => {
     if (!answered && !online) {
       hostStatus.textContent = '⚠️ No answer from the server — press START MATCH again.';
@@ -4401,8 +4413,18 @@ if (location.search.indexOf('debug=1') !== -1) setDebug(true);
 let lastStep = performance.now();
 
 const MIN_STEP = 1 / 120;               // cap the simulation at 120Hz
+let keepaliveAt = 0;
 function tick() {
   const now = performance.now();
+
+  /* This runs from the Web Worker even when the tab is in the background, so it
+     keeps the connection alive while the socket's own timer-based heartbeat is
+     throttled. Without it the server dropped backgrounded players from the room. */
+  if (socket && socket.connected && now - keepaliveAt > 4000) {
+    keepaliveAt = now;
+    socket.emit('keepalive');
+  }
+
   let dt = (now - lastStep) / 1000;
   if (dt < MIN_STEP) return;             // another driver already stepped recently
   lastStep = now;

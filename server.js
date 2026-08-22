@@ -10,7 +10,11 @@ const { Server } = require("socket.io");
 
 const app = express();
 const server = http.createServer(app);
-const io = new Server(server, { cors: { origin: "*" } });
+const io = new Server(server, {
+  cors: { origin: "*" },
+  pingInterval: 20000,     // ask for a heartbeat every 20s
+  pingTimeout: 60000       // and wait a full minute before giving up
+});
 
 app.use(express.static("public"));
 
@@ -212,6 +216,9 @@ io.on("connection", (socket) => {
   /* Latency probe for the in-game diagnostics panel */
   socket.on("ping2", (_d, cb) => { if (typeof cb === "function") cb(); });
 
+  /* Client heartbeat driven from a Web Worker, which browsers don't throttle */
+  socket.on("keepalive", () => { /* arriving at all is the point */ });
+
   socket.on("disconnecting", () => {
     for (const code of socket.rooms) {
       const room = rooms[code];
@@ -225,7 +232,7 @@ io.on("connection", (socket) => {
             delete rooms[code];
             console.log("room closed:", code);
           }
-        }, 30000);
+        }, 90000);
       }
     }
   });
