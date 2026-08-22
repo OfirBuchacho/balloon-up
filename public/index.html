@@ -2,10 +2,16 @@
 <html lang="en" dir="ltr">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1a1626">
 <title>Balloon Up!</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎈</text></svg>">
 <style>
-  html, body { margin: 0; padding: 0; overflow: hidden; height: 100%; background: #000; font-family: 'Segoe UI', Arial, sans-serif; }
+  html, body { margin: 0; padding: 0; overflow: hidden; height: 100%;
+    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none; background: #000; font-family: 'Segoe UI', Arial, sans-serif; }
 
   /* ---------- HUD ---------- */
   #scoreboard {
@@ -316,6 +322,63 @@
     padding: 3px 10px; border-radius: 999px; pointer-events: none;
     background: rgba(14,14,24,0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     white-space: nowrap;
+  }
+  /* ---- touch controls ---- */
+  #touchUI { position: fixed; inset: 0; z-index: 7; pointer-events: none; }
+  #stickZone {
+    position: absolute; left: 0; bottom: 0; width: 45%; height: 55%;
+    pointer-events: auto; touch-action: none;
+  }
+  #stickBase {
+    position: absolute; width: 132px; height: 132px; border-radius: 50%;
+    background: rgba(20,20,32,0.4); border: 2px solid rgba(255,255,255,0.25);
+    transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.15s;
+  }
+  #stickBase.active { opacity: 1; }
+  #stickKnob {
+    position: absolute; left: 50%; top: 50%; width: 58px; height: 58px;
+    border-radius: 50%; background: rgba(255,209,102,0.85);
+    transform: translate(-50%, -50%); box-shadow: 0 2px 12px rgba(0,0,0,0.5);
+  }
+  #touchBtns {
+    position: absolute; right: 18px; bottom: 20px;
+    display: grid; grid-template-columns: auto auto; gap: 12px; align-items: end;
+    pointer-events: auto;
+  }
+  .touchBtn {
+    pointer-events: auto; touch-action: none; user-select: none;
+    font-family: inherit; font-weight: 800; letter-spacing: 1px; color: #1a1626;
+    background: rgba(255,209,102,0.9); border: none; border-radius: 50%;
+    width: 84px; height: 84px; font-size: 15px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.45);
+  }
+  .touchBtn:active { transform: scale(0.94); filter: brightness(1.15); }
+  .touchBtn.big { width: 116px; height: 116px; font-size: 19px; grid-row: span 2; }
+  .touchBtn.small { width: 74px; height: 74px; font-size: 13px; background: rgba(255,255,255,0.82); }
+  .touchBtn.tiny {
+    position: absolute; top: 14px; right: 14px; width: 46px; height: 46px;
+    font-size: 17px; background: rgba(20,20,32,0.7); color: #ffd166;
+  }
+  .touchBtn.charging { background: #ff9f43; }
+  .touchBtn.disabled { opacity: 0.4; }
+  /* Phones are short: shrink the menus so everything still fits */
+  @media (max-width: 900px), (pointer: coarse) {
+    .dashInd { display: none; }          /* the DASH button shows its own state */
+    .chargeWrap { bottom: 148px; width: 140px; }
+    .menu h1 { font-size: clamp(28px, 8vw, 44px); }
+    .modeCards { flex-direction: column; gap: 10px; }
+    .modeCard { width: min(88vw, 340px); padding: 12px 14px; }
+    .modeCard .icon { font-size: 30px; }
+    .modeCard .name { font-size: 19px; margin: 4px 0 3px; }
+    .modeCard .desc { font-size: 12px; }
+    .matchCard, .setGroup { width: 94vw; padding: 12px 14px; }
+    .matchCard .settingLabel, .setLabel { min-width: 96px; max-width: 96px; font-size: 14px; }
+    .pill { font-size: 14px; padding: 6px 13px; }
+    #playBtn { font-size: 22px; padding: 13px 46px; }
+    .setRow input[type=range] { flex: 1 1 120px; }
+    #roomCode { font-size: 44px; letter-spacing: 8px; }
+    #hudFree, #scoreboard { font-size: 15px; padding: 6px 12px; }
+    #scoreboard .p1, #scoreboard .p2, #scoreRow { font-size: 17px; }
   }
   #netMsg {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 9;
@@ -645,6 +708,19 @@
     </div>
   </div>
 </div>
+<!-- TOUCH CONTROLS (mobile only) -->
+<div id="touchUI" class="hidden">
+  <div id="stickZone">
+    <div id="stickBase"><div id="stickKnob"></div></div>
+  </div>
+  <div id="touchBtns">
+    <button id="btnJump" class="touchBtn">JUMP</button>
+    <button id="btnDash" class="touchBtn small">DASH</button>
+    <button id="btnSlap" class="touchBtn big">SLAP</button>
+  </div>
+  <button id="btnPause" class="touchBtn tiny">II</button>
+</div>
+
 <div id="confetti" class="hidden"></div>
 <div id="netMsg"></div>
 <div id="clickToPlay" class="hidden">
@@ -2452,6 +2528,125 @@ function formatTime(t) {
 }
 
 /* ================= MENU LOGIC ================= */
+/* ---------- Touch controls ---------- */
+/* Detected once: a coarse pointer with touch support means a phone or tablet. */
+const IS_TOUCH = (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) &&
+                 matchMedia('(pointer: coarse)').matches;
+
+/* Virtual stick state, read by movePlayer just like keyboard input */
+const touch = { moveX: 0, moveZ: 0, lookDX: 0, lookDY: 0, active: false };
+let stickId = null, lookId = null, stickOrigin = { x: 0, y: 0 };
+
+function setupTouchControls() {
+  if (!IS_TOUCH) return;
+  const ui = document.getElementById('touchUI');
+  const zone = document.getElementById('stickZone');
+  const base = document.getElementById('stickBase');
+  const knob = document.getElementById('stickKnob');
+  const RADIUS = 58;
+
+  /* --- left half: virtual stick, appearing wherever the thumb lands --- */
+  zone.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0];
+    stickId = t.identifier;
+    stickOrigin = { x: t.clientX, y: t.clientY };
+    base.style.left = t.clientX + 'px';
+    base.style.top = t.clientY + 'px';
+    base.classList.add('active');
+    knob.style.transform = 'translate(-50%, -50%)';
+    touch.active = true;
+    e.preventDefault();
+  }, { passive: false });
+
+  zone.addEventListener('touchmove', e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier !== stickId) continue;
+      let dx = t.clientX - stickOrigin.x;
+      let dy = t.clientY - stickOrigin.y;
+      const len = Math.hypot(dx, dy);
+      if (len > RADIUS) { dx = dx / len * RADIUS; dy = dy / len * RADIUS; }
+      knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+      touch.moveX = dx / RADIUS;         // right on screen = strafe right
+      touch.moveZ = -dy / RADIUS;        // up on screen = forward
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  const endStick = e => {
+    for (const t of e.changedTouches) {
+      if (t.identifier !== stickId) continue;
+      stickId = null;
+      touch.moveX = touch.moveZ = 0;
+      touch.active = false;
+      base.classList.remove('active');
+    }
+  };
+  zone.addEventListener('touchend', endStick);
+  zone.addEventListener('touchcancel', endStick);
+
+  /* --- right half of the screen: drag to look around --- */
+  let lookLast = { x: 0, y: 0 };
+  addEventListener('touchstart', e => {
+    if (state !== 'playing') return;
+    for (const t of e.changedTouches) {
+      if (t.clientX < innerWidth * 0.45) continue;      // that side is the stick
+      if (t.target.closest && t.target.closest('.touchBtn')) continue;
+      lookId = t.identifier;
+      lookLast = { x: t.clientX, y: t.clientY };
+    }
+  }, { passive: true });
+
+  addEventListener('touchmove', e => {
+    if (state !== 'playing') return;
+    for (const t of e.changedTouches) {
+      if (t.identifier !== lookId) continue;
+      touch.lookDX += t.clientX - lookLast.x;
+      touch.lookDY += t.clientY - lookLast.y;
+      lookLast = { x: t.clientX, y: t.clientY };
+    }
+  }, { passive: true });
+
+  const endLook = e => {
+    for (const t of e.changedTouches) if (t.identifier === lookId) lookId = null;
+  };
+  addEventListener('touchend', endLook);
+  addEventListener('touchcancel', endLook);
+
+  /* --- action buttons --- */
+  const jumpBtn = document.getElementById('btnJump');
+  const dashBtn = document.getElementById('btnDash');
+  const slapBtn = document.getElementById('btnSlap');
+  const pauseBtn = document.getElementById('btnPause');
+
+  const press = (el, down, up) => {
+    el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false });
+    el.addEventListener('touchend', e => { e.preventDefault(); if (up) up(); }, { passive: false });
+    el.addEventListener('touchcancel', () => { if (up) up(); });
+  };
+
+  press(jumpBtn, () => { keys[binds.jump] = true; setTimeout(() => { keys[binds.jump] = false; }, 90); });
+  press(dashBtn, () => tryDash(online ? myPlayer() : p1));
+  press(slapBtn,
+    () => { startCharge(myPlayer()); slapBtn.classList.add('charging'); },
+    () => { releaseSlap(myPlayer(), myCamera()); slapBtn.classList.remove('charging'); });
+  press(pauseBtn, () => { if (state === 'playing') pauseGame(); });
+
+  ui.classList.remove('hidden');
+  document.body.style.touchAction = 'none';
+}
+
+/* Feed the stick and drag into the same values the mouse/keyboard produce */
+function applyTouchLook() {
+  if (!IS_TOUCH || state !== 'playing') return;
+  const me = myPlayer();
+  const sens = settings.sensitivity * 0.004;
+  me.yaw   -= touch.lookDX * sens;
+  me.pitch -= touch.lookDY * sens * (settings.invertY ? -1 : 1);
+  me.pitch = Math.max(-1.35, Math.min(1.35, me.pitch));
+  touch.lookDX = 0;
+  touch.lookDY = 0;
+}
+
 /* ---------- Player names ---------- */
 let myName = '';
 const nameOf = {};        // slot number -> display name
@@ -3021,6 +3216,14 @@ function applyColors() {
 
 applyColors();
 wireFormatButtons();
+if (IS_TOUCH) {
+  setupTouchControls();
+  // Split-screen needs two keyboards, so it isn't offered on a phone
+  const localDuel = document.querySelector('[data-mode="1v1"]');
+  if (localDuel) localDuel.classList.add('hidden');
+  document.getElementById('touchUI').classList.add('hidden');   // until a match starts
+}
+
 // Start on the home step (LOCAL / ONLINE)
 document.getElementById('timeRow').classList.add('hidden');
 document.getElementById('colorRow2').classList.add('hidden');
@@ -3028,6 +3231,10 @@ showMenuStep('home');
 
 /* ================= GAME FLOW ================= */
 function setHudVisible(on) {
+  if (IS_TOUCH) {
+    const ui = document.getElementById('touchUI');
+    if (ui) ui.classList.toggle('hidden', !on);
+  }
   const duel = isDuel();
   const split = mode === '1v1';        // split-screen chrome only for local duel
   scoreboard.classList.toggle('hidden', !on || !duel);
@@ -3051,6 +3258,8 @@ function setHudVisible(on) {
 }
 
 function requestLock() {
+  // Touch devices have no pointer to lock; go straight into play
+  if (IS_TOUCH) { fallbackMode = true; beginPlaying(); return; }
   try {
     const p = renderer.domElement.requestPointerLock();
     if (p && p.catch) p.catch(() => {});
@@ -3077,6 +3286,7 @@ clickToPlay.addEventListener('mousedown', () => {
 });
 
 function showClickToPlay() {
+  if (IS_TOUCH) return;                 // nothing to capture on a touchscreen
   clickToPlay.classList.remove('hidden');
 }
 function hideClickToPlay() {
@@ -4086,9 +4296,21 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   if (keys[backKey])  move.sub(forward);
   if (keys[rightKey]) move.add(rightv);
   if (keys[leftKey])  move.sub(rightv);
+
+  // Virtual stick drives my own player on touch devices, alongside the keyboard
+  let analog = 1;
+  if (IS_TOUCH && touch.active && pl === myPlayer()) {
+    const mag = Math.min(1, Math.hypot(touch.moveX, touch.moveZ));
+    if (mag > 0.12) {
+      move.addScaledVector(forward, touch.moveZ);
+      move.addScaledVector(rightv, touch.moveX);
+      analog = mag;                    // a gentle push walks, a full push runs
+    }
+  }
+
   pl.moving = move.lengthSq() > 0;
   if (pl.moving) {
-    const spd = PLAYER.speed * (pl.dashTimer > 0 ? DASH_MULT : 1);
+    const spd = PLAYER.speed * (pl.dashTimer > 0 ? DASH_MULT : 1) * analog;
     move.normalize().multiplyScalar(spd * dt);
     pl.pos.add(move);
   }
@@ -4226,6 +4448,7 @@ function stepGame(dt) {
       }
     }
 
+    applyTouchLook();
     netTick(dt);
     updateImpacts(dt);
     updateTrail(dt, balloonVel.length(), balloon.position);
@@ -4261,6 +4484,10 @@ function stepGame(dt) {
       } else if (pl.dashCd > 0) {
         // Recharging: the ring fills back up as the cooldown runs down
         el.classList.add('cooling');
+        if (IS_TOUCH && pl === myPlayer()) {
+          const b = document.getElementById('btnDash');
+          if (b) { b.classList.add('disabled'); b.textContent = pl.dashCd.toFixed(1); }
+        }
         el.classList.remove('ready');
         const progress = 1 - (pl.dashCd / DASH_CD);
         if (fill) fill.style.strokeDashoffset = String(CIRC * (1 - progress));
@@ -4270,6 +4497,10 @@ function stepGame(dt) {
         // Ready — flash once at the moment it recharges
         el.classList.remove('cooling');
         if (fill) fill.style.strokeDashoffset = '0';
+        if (IS_TOUCH && pl === myPlayer()) {
+          const b = document.getElementById('btnDash');
+          if (b) { b.classList.remove('disabled'); b.textContent = 'DASH'; }
+        }
         if (!pl.dashWasReady) {
           pl.dashWasReady = true;
           el.classList.remove('ready');
