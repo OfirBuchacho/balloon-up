@@ -301,6 +301,22 @@
   .bindKey.clash { border-color: #ff6b6b; color: #ff6b6b; }
   @keyframes bindPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
   .bindHint { font-size: 13px; color: #8a8aa0; text-align: left; margin-top: 8px; }
+  .nameRow { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; }
+  #nameInput {
+    font-family: inherit; font-size: 20px; font-weight: 700; letter-spacing: 1px;
+    width: 260px; text-align: center; padding: 9px 14px; border-radius: 12px;
+    border: 2px solid #556; outline: none;
+    background: rgba(255,255,255,0.07); color: #ffd166;
+  }
+  #nameInput:focus { border-color: #ffd166; }
+  #nameInput::placeholder { color: #6a6a86; font-weight: 400; letter-spacing: 0; }
+  .nameTag {
+    position: fixed; z-index: 5; transform: translate(-50%, -100%);
+    font-size: 15px; font-weight: 800; letter-spacing: 0.5px;
+    padding: 3px 10px; border-radius: 999px; pointer-events: none;
+    background: rgba(14,14,24,0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    white-space: nowrap;
+  }
   #netMsg {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 9;
     background: rgba(20,20,30,0.85); color: #ffd166; font-size: 22px; font-weight: 700;
@@ -401,6 +417,10 @@
   <!-- STEP 2b: online role -->
   <div id="onlineStep" class="hidden">
     <div id="connStatus" class="lobbyNote">Connecting to server…</div>
+    <div class="nameRow">
+      <span class="settingLabel" style="min-width:auto">Your name</span>
+      <input id="nameInput" maxlength="14" placeholder="Enter a nickname" autocomplete="off">
+    </div>
     <div class="modeCards">
       <div class="modeCard" id="hostCard">
         <div class="icon">👑</div>
@@ -1847,6 +1867,50 @@ const Sound = (() => {
   };
 })();
 
+/* ================= NAME TAGS ================= */
+/* Small labels that hover over other players so you know who you're facing. */
+const nameTags = {};
+
+function ensureNameTag(slot) {
+  if (nameTags[slot]) return nameTags[slot];
+  const el = document.createElement('div');
+  el.className = 'nameTag hidden';
+  document.body.appendChild(el);
+  nameTags[slot] = el;
+  return el;
+}
+
+function updateNameTags() {
+  const showTags = online || mode === '1v1';
+  for (let slot = 1; slot <= 4; slot++) {
+    const el = ensureNameTag(slot);
+    const pl = players[slot - 1];
+    const isMe = online ? (slot === myNum) : (slot === 1);
+
+    if (!showTags || !pl || !pl.body.visible || isMe || (online && !pl.active)) {
+      el.classList.add('hidden');
+      continue;
+    }
+
+    // Project the player's head into screen space
+    const cam = (mode === '1v1' && !online) ? camera1 : myCamera();
+    const pos = new THREE.Vector3(pl.pos.x, pl.pos.y + PLAYER.height + 0.55, pl.pos.z);
+    pos.project(cam);
+
+    if (pos.z > 1) { el.classList.add('hidden'); continue; }   // behind the camera
+
+    const half = (mode === '1v1' && !online) ? 0.5 : 1;        // left half in split screen
+    const x = (pos.x * 0.5 + 0.5) * innerWidth * half;
+    const y = (-pos.y * 0.5 + 0.5) * innerHeight;
+
+    el.style.left = x + 'px';
+    el.style.top = y + 'px';
+    el.textContent = displayName(slot);
+    el.style.color = PALETTE[playerColorIdx[(slot - 1) % playerColorIdx.length] || 0].css;
+    el.classList.remove('hidden');
+  }
+}
+
 /* ================= IMPACT EFFECTS ================= */
 /* A pool of expanding rings, reused so we never allocate mid-rally */
 const rings = [];
@@ -2257,7 +2321,7 @@ function releaseSlap(pl, cam) {
   }
   if (isDuel() && lastToucher === selfId) {
     pl.punchAnim = PUNCH_TIME;
-    pointScored(selfId === 1 ? 2 : 1, 'Double touch by Player ' + selfId + '! Point for Player ' + (selfId === 1 ? 2 : 1));
+    pointScored(selfId === 1 ? 2 : 1, 'Double touch by ' + displayName(selfId) + '! Point for ' + sideName(teamOf(selfId) === 1 ? 2 : 1));
     return;
   }
 
@@ -2289,7 +2353,7 @@ function releaseSlap(pl, cam) {
 function checkSlapLegality(byNum) {
   if (lastToucher === byNum) {
     return { pointTo: isTeamMode() ? otherTeam(teamOf(byNum)) : (byNum === 1 ? 2 : 1),
-             msg: 'Double touch by Player ' + byNum + '!' };
+             msg: 'Double touch by ' + displayName(byNum) + '!' };
   }
   if (isTeamMode()) {
     const team = teamOf(byNum);
@@ -2377,6 +2441,32 @@ function formatTime(t) {
 }
 
 /* ================= MENU LOGIC ================= */
+/* ---------- Player names ---------- */
+let myName = '';
+const nameOf = {};        // slot number -> display name
+
+function cleanName(raw) {
+  return (raw || '').replace(/[<>&"']/g, '').trim().slice(0, 14);
+}
+
+function myDisplayName() {
+  return cleanName(myName) || ('Player ' + (online ? myNum : 1));
+}
+
+/* Falls back to "Player N" for anyone who hasn't set a name */
+function displayName(slot) {
+  return nameOf[slot] || ('Player ' + slot);
+}
+
+/* In 2v2 the scoreboard shows teams; in 1v1 it shows the two players */
+function sideName(side) {
+  if (isTeamMode()) {
+    const mates = [1, 2, 3, 4].filter(n => teamOf(n) === side && nameOf[n]);
+    return mates.length ? mates.map(n => nameOf[n]).join(' & ') : ('TEAM ' + side);
+  }
+  return displayName(side);
+}
+
 /* ---------- Key bindings ---------- */
 /* Player 1 can rebind anything; player 2's local split-screen keys stay fixed. */
 const DEFAULT_BINDS = {
@@ -2606,6 +2696,9 @@ document.getElementById('bindResetBtn').addEventListener('click', () => {
 buildBindRows();
 refreshControlsHint();
 
+const nameInput = document.getElementById('nameInput');
+nameInput.addEventListener('input', () => { myName = cleanName(nameInput.value); });
+
 document.getElementById('openSettingsBtn').addEventListener('click', () => openSettings('main'));
 document.getElementById('pauseSettingsBtn').addEventListener('click', () => openSettings('pause'));
 document.getElementById('setBackBtn').addEventListener('click', closeSettings);
@@ -2719,10 +2812,11 @@ function wireFormatButtons() {
 function renderRoster(list) {
   if (!list) return;
   const line = t => list.filter(p => (p.team || 1) === t)
-                        .map(p => 'P' + p.num).join(', ') || '—';
+                        .map(p => cleanName(p.name) || ('P' + p.num)).join(', ') || '—';
   const txt = isTeamMode()
     ? 'TEAM 1: ' + line(1) + '   |   TEAM 2: ' + line(2) + '   (' + list.length + '/4)'
-    : list.length + '/2 players';
+    : list.map(p => cleanName(p.name) || ('P' + p.num)).join('  vs  ') +
+      '   (' + list.length + '/2)';
   const a = document.getElementById('roster');
   const b = document.getElementById('rosterGuest');
   if (a) a.textContent = txt;
@@ -3162,7 +3256,9 @@ function connectSocket() {
   });
 
   socket.on('roomUpdate', d => {
+    d.players.forEach(pl => { if (pl.name) nameOf[pl.num] = cleanName(pl.name); });
     renderRoster(d.players);
+    updateScoreLabels();
     if (!isHost) return;
     const need = isTeamMode() ? 4 : 2;
     if (d.players.length >= need) {
@@ -3187,6 +3283,8 @@ function connectSocket() {
 
   /* The server is the source of truth for who sits in which slot and team */
   function applyRoster(list) {
+    Object.keys(nameOf).forEach(k => delete nameOf[k]);
+    list.forEach(info => { if (info.name) nameOf[info.num] = cleanName(info.name); });
     players.forEach(pl => { pl.active = false; });
     list.forEach(info => {
       const pl = playerByNum(info.num);
@@ -3341,7 +3439,7 @@ function doCreateRoom() {
   if (!socket || !socket.connected) { connStatus.textContent = '⚠️ Not connected to the server yet'; return; }
   const setup = currentSettings();
   pendingMapKey = setup.mapPicked;
-  socket.emit('createRoom', { name: 'Host', color: playerColorIdx[0], settings: setup }, res => {
+  socket.emit('createRoom', { name: myDisplayName(), color: playerColorIdx[0], settings: setup }, res => {
     if (!res.ok) { connStatus.textContent = res.error; return; }
     isHost = true;
     myNum = 1;
@@ -3373,7 +3471,7 @@ function doJoin() {
   const code = codeInput.value.toUpperCase().trim();
   if (code.length !== 4) { joinError.textContent = 'Enter the 4-letter code'; return; }
   const myColor = playerColorIdx[1];
-  socket.emit('joinRoom', { code, name: 'Guest', color: myColor }, res => {
+  socket.emit('joinRoom', { code, name: myDisplayName(), color: myColor }, res => {
     if (!res.ok) { joinError.textContent = res.error; return; }
     isHost = false;
     myNum = 2;
@@ -3445,11 +3543,8 @@ function refreshFormatUI() {
 function updateScoreLabels() {
   const n1 = document.getElementById('name1');
   const n2 = document.getElementById('name2');
-  if (isTeamMode()) {
-    n1.textContent = 'TEAM 1'; n2.textContent = 'TEAM 2';
-  } else {
-    n1.textContent = 'Player 1'; n2.textContent = 'Player 2';
-  }
+  n1.textContent = sideName(1);
+  n2.textContent = sideName(2);
 }
 
 function startOnlineMatch() {
@@ -3572,7 +3667,7 @@ function finishMatch() {
   const winner = score1 > score2 ? 1 : 2;
   const c = PALETTE[playerColorIdx[winner-1]].name;
   const title = '🏆';
-  const body = '<b style="font-size:30px">Player ' + winner + ' (' + c + ') wins!</b><br>' +
+  const body = '<b style="font-size:30px">' + sideName(winner) + ' wins!</b><br>' +
                'Final score: ' + score1 + ' : ' + score2;
   if (online && isHost && socket) socket.emit('event', { t: 'end', title, body });
   endGame(title, body);
@@ -3591,8 +3686,8 @@ function pointScored(byPlayer, customMsg) {
     return;
   }
 
-  const side = n => isTeamMode() ? ('Team ' + n) : ('Player ' + n);
-  const msg = customMsg || (side(byPlayer) + ' scores! ' + side(byPlayer === 1 ? 2 : 1) + ' failed to save');
+  const msg = customMsg ||
+    (sideName(byPlayer) + ' scores! ' + sideName(byPlayer === 1 ? 2 : 1) + ' failed to save');
   roundMsgEl.textContent = msg;
   roundMsgEl.style.display = 'block';
   roundPause = 1.6;
@@ -4204,6 +4299,8 @@ function stepGame(dt) {
 /* Rendering stays on requestAnimationFrame — no point drawing a hidden window */
 function renderFrame() {
   netDebug.frames++;
+  if (state === 'playing' || (online && state === 'paused')) updateNameTags();
+  else Object.values(nameTags).forEach(el => el.classList.add('hidden'));
   const w = innerWidth, h = innerHeight;
 
   if (online) {

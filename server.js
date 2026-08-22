@@ -44,6 +44,11 @@ function isTeamSettings(settings) {
 }
 function capacityFor(settings) { return isTeamSettings(settings) ? 4 : 2; }
 
+/* Never trust a name from the wire: strip markup characters and cap the length */
+function cleanName(raw) {
+  return String(raw || "").replace(/[<>&"'`]/g, "").trim().slice(0, 14);
+}
+
 function roomOf(socket) {
   for (const code of socket.rooms) {
     if (rooms[code]) return rooms[code];
@@ -76,7 +81,7 @@ io.on("connection", (socket) => {
       hostId: socket.id,
       settings: settings || {},
       maxPlayers: capacityFor(settings),
-      players: { [socket.id]: { name: name || "Player 1", color: color || 0, num: 1, team: 1 } },
+      players: { [socket.id]: { name: cleanName(name) || "Player 1", color: color || 0, num: 1, team: 1 } },
       started: false
     };
     socket.join(code);
@@ -98,7 +103,7 @@ io.on("connection", (socket) => {
     while (taken.includes(num)) num++;
 
     room.players[socket.id] = {
-      name: name || ("Player " + num),
+      name: cleanName(name) || ("Player " + num),
       color: color ?? (num - 1),
       num,
       team: team || (num % 2 === 1 ? 1 : 2)
