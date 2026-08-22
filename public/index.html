@@ -2195,7 +2195,17 @@ function tryDash(pl) {
 const keys = {};
 const GAME_KEYS = ['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ControlRight','Backquote',
                    'ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','ShiftRight'];
+/* While the player is typing in a field, the keyboard belongs to that field —
+   swallowing W/A/S/D for movement made it impossible to type those letters. */
+function isTyping(e) {
+  const el = (e && e.target) || document.activeElement;
+  if (!el) return false;
+  const tag = (el.tagName || '').toLowerCase();
+  return tag === 'input' || tag === 'textarea' || el.isContentEditable;
+}
+
 addEventListener('keydown', e => {
+  if (isTyping(e)) return;                 // let the field have the keystroke
   keys[e.code] = true;
   if (GAME_KEYS.includes(e.code) || Object.values(binds).includes(e.code)) e.preventDefault();
   if (state !== 'playing') return;
@@ -2208,6 +2218,7 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && fallbackMode) pauseGame();
 });
 addEventListener('keyup', e => {
+  if (isTyping(e)) { keys[e.code] = false; return; }
   keys[e.code] = false;
   if (e.code === 'ShiftRight' && state === 'playing' && mode === '1v1') releaseSlap(p2, null);
 });
@@ -2662,6 +2673,7 @@ function startListening(action, btn) {
 /* Captured before the game's own key handling so rebinding never triggers actions */
 addEventListener('keydown', e => {
   if (!listeningFor) return;
+  if (isTyping(e)) return;                 // never steal keystrokes from a text field
   e.preventDefault();
   e.stopImmediatePropagation();
 
@@ -2698,6 +2710,11 @@ refreshControlsHint();
 
 const nameInput = document.getElementById('nameInput');
 nameInput.addEventListener('input', () => { myName = cleanName(nameInput.value); });
+
+/* Focusing any text field clears held keys, so nothing keeps moving while you type */
+['focusin'].forEach(ev => addEventListener(ev, e => {
+  if (isTyping(e)) for (const k in keys) keys[k] = false;
+}));
 
 document.getElementById('openSettingsBtn').addEventListener('click', () => openSettings('main'));
 document.getElementById('pauseSettingsBtn').addEventListener('click', () => openSettings('pause'));
