@@ -380,6 +380,38 @@
     #hudFree, #scoreboard { font-size: 15px; padding: 6px 12px; }
     #scoreboard .p1, #scoreboard .p2, #scoreRow { font-size: 17px; }
   }
+  #boardList {
+    width: min(640px, 94vw); margin: 14px 0 6px;
+    background: rgba(255,255,255,0.045); border: 1px solid #3a3a52; border-radius: 14px;
+    padding: 10px 6px; min-height: 120px;
+  }
+  .boardRow {
+    display: flex; align-items: center; gap: 10px; padding: 7px 14px;
+    font-size: 16px; border-radius: 8px;
+  }
+  .boardRow:nth-child(odd) { background: rgba(255,255,255,0.03); }
+  .boardRow.mine { background: rgba(255,209,102,0.14); }
+  .bRank { width: 38px; text-align: right; font-weight: 800; color: #8a8aa0; }
+  .bRank.top { color: #ffd166; }
+  .bName { flex: 1; text-align: left; font-weight: 700; color: #e8e8f4;
+           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .bTime { font-family: monospace; font-weight: 800; color: #ffd166; min-width: 74px; text-align: right; }
+  .bSlaps { font-size: 13px; color: #8a8aa0; min-width: 78px; text-align: right; }
+  .boardEmpty { color: #8a8aa0; padding: 26px 0; font-size: 16px; }
+  .boardNote { color: #9be29b; font-size: 15px; margin-top: 4px; }
+  #saveMsg {
+    position: fixed; top: 34%; left: 50%; transform: translate(-50%,-50%) scale(0.7);
+    z-index: 8; pointer-events: none; opacity: 0;
+    font-size: 46px; font-weight: 900; letter-spacing: 3px; color: #9be29b;
+    text-shadow: 0 3px 14px rgba(0,0,0,0.7);
+  }
+  #saveMsg.show { animation: savePop 0.9s ease-out; }
+  @keyframes savePop {
+    0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.7); }
+    20%  { opacity: 1; transform: translate(-50%,-50%) scale(1.12); }
+    70%  { opacity: 1; transform: translate(-50%,-58%) scale(1); }
+    100% { opacity: 0; transform: translate(-50%,-70%) scale(1); }
+  }
   #netMsg {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 9;
     background: rgba(20,20,30,0.85); color: #ffd166; font-size: 22px; font-weight: 700;
@@ -556,6 +588,7 @@
   </div>
 
   <button id="playBtn" class="hidden">▶ PLAY</button>
+  <button class="menuBtn" id="openBoardBtn" style="width:200px;font-size:17px;padding:9px 0">🏆 BEST RUNS</button>
   <button class="menuBtn" id="openSettingsBtn" style="width:200px;font-size:17px;padding:9px 0">⚙️ SETTINGS</button>
   <button class="menuBtn hidden" id="menuBackBtn" style="width:200px; font-size:17px; padding:9px 0">← BACK</button>
 
@@ -607,6 +640,27 @@
     <div id="rosterGuest" class="lobbyNote"></div>
     <button class="menuBtn" id="waitCancelBtn">LEAVE</button>
   </div>
+</div>
+
+<!-- LEADERBOARD -->
+<div id="boardMenu" class="menu hidden">
+  <h2>🏆 BEST RUNS</h2>
+  <div class="setGroup" style="width:min(640px,94vw)">
+    <div class="settingRow" id="boardMapRow">
+      <span class="settingLabel">Map</span>
+      <div class="optWrap" id="boardMapWrap"></div>
+    </div>
+    <div class="settingRow">
+      <span class="settingLabel">Weight</span>
+      <div class="optWrap">
+        <button class="pill bwBtn" data-w="easy">Light 🪶</button>
+        <button class="pill bwBtn selected" data-w="normal">Normal 🎈</button>
+        <button class="pill bwBtn" data-w="hard">Heavy 🪨</button>
+      </div>
+    </div>
+  </div>
+  <div id="boardList"></div>
+  <button class="menuBtn primary" id="boardBackBtn">BACK</button>
 </div>
 
 <!-- SETTINGS -->
@@ -693,6 +747,7 @@
   <div id="endTitle">🏆</div>
   <div id="endText"></div>
   <button class="menuBtn primary" id="endRematchBtn">REMATCH</button>
+  <button class="menuBtn hidden" id="endBoardBtn">🏆 BEST RUNS</button>
   <button class="menuBtn" id="endMainBtn">MAIN MENU</button>
 </div>
 
@@ -722,6 +777,7 @@
 </div>
 
 <div id="confetti" class="hidden"></div>
+<div id="saveMsg"></div>
 <div id="netMsg"></div>
 <div id="clickToPlay" class="hidden">
   <div class="ctpBox">
@@ -1936,6 +1992,14 @@ const Sound = (() => {
     },
     serve()  { tone({ freq: 500, to: 760, dur: 0.18, type: 'sine', gain: 0.10 }); },
     blip()   { tone({ freq: 660, dur: 0.10, type: 'sine', gain: 0.10 }); },
+    scoop(depth) {                  // underarm rescue: a rising swoop
+      noise({ dur: 0.22, gain: 0.05, freq: 300, sweepTo: 1500 });
+      tone({ freq: 300 + (1 - (depth || 0)) * 120, to: 700, dur: 0.22, type: 'sine', gain: 0.09 });
+    },
+    dive() {                        // committing to the leap
+      noise({ dur: 0.36, gain: 0.07, freq: 260, sweepTo: 2200 });
+      tone({ freq: 180, to: 90, dur: 0.22, type: 'triangle', gain: 0.08 });
+    },
     dashReady() {                    // dash is charged again
       tone({ freq: 880, dur: 0.07, type: 'sine', gain: 0.05 });
       tone({ freq: 1320, dur: 0.09, type: 'sine', gain: 0.04, delay: 0.05 });
@@ -2161,6 +2225,10 @@ function resetBalloon() {
   lastSlapAt = -99;
   restTimer = 0;
   strandedFor = 0;
+  // resetBalloon runs once at load, before the players array is initialised
+  try {
+    players.forEach(pl => { pl.diveTimer = 0; pl.getUpTimer = 0; pl.diveCd = 0; });
+  } catch (e) { /* first call, no players yet */ }
   floorStuck = 0;
   if (typeof balloonNet !== 'undefined') balloonNet.has = false;
   if (typeof updateTurnUI === 'function') updateTurnUI();
@@ -2243,6 +2311,7 @@ function makePlayer(slot, color) {
     pos: new THREE.Vector3(sp.x, 0, sp.z), vy: 0, onGround: true,
     yaw: sp.yaw, pitch: 0, slapTimer: 0, punchAnim: 0,
     charging: false, charge: 0, dashTimer: 0, dashCd: 0,
+  diveTimer: 0, diveCd: 0, getUpTimer: 0, diveDir: new THREE.Vector3(0, 0, -1),
     active: slot < 2,
     body: makeBody(color)
   };
@@ -2285,7 +2354,11 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (GAME_KEYS.includes(e.code) || Object.values(binds).includes(e.code)) e.preventDefault();
   if (state !== 'playing') return;
-  if (e.code === binds.dash && !e.repeat) tryDash(online ? myPlayer() : p1);
+  if (e.code === binds.dash && !e.repeat) {
+    const me = online ? myPlayer() : p1;
+    // Aiming down turns the dash into a diving save
+    if (!tryDive(me, online ? myCamera() : camera1)) tryDash(me);
+  }
   if (mode === '1v1') {
     if (e.code === 'Enter' && p2.onGround) { p2.vy = PLAYER.jump; p2.onGround = false; }
     if (e.code === 'ShiftRight' && !e.repeat) startCharge(p2);
@@ -2357,23 +2430,26 @@ function releaseSlap(pl, cam) {
     const dir = new THREE.Vector3();
     cam.getWorldDirection(dir);
     const toBalloon = balloon.position.clone().sub(eye);
-    if (toBalloon.length() > SLAP_RANGE) return;
-    if (toBalloon.normalize().dot(dir) < 0.55) return;
+    const reach = SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0);
+    if (toBalloon.length() > reach) return;
+    if (toBalloon.normalize().dot(dir) < (pl.diveTimer > 0 ? 0.25 : 0.55)) return;
     pl.slapTimer = SLAP_COOLDOWN;
     pl.punchAnim = PUNCH_TIME;
     // Feedback fires here, locally. Waiting for the server echo was the delay,
     // and it never played at all when the echo was filtered out.
     spawnImpact(balloon.position, power);
     addShake(0.10 + power * 0.09);
-    Sound.slap(power);
+    const sc = scoopFactor(pl);
+    if (sc > 0) { Sound.scoop(sc); showSaveMsg(sc); } else Sound.slap(power);
     registerTouch(myNum);      // optimistic: the host confirms with its next packet
     socket.emit('event', { t: 'slapReq', power, dx: dir.x, dy: dir.y, dz: dir.z, by: myNum });
 
     // Predict the hit locally so it feels instant. The host is still authoritative —
     // its next packet corrects us — but without this the balloon only reacts a full
     // round trip later, which is what reads as lag.
-    const predicted = dir.clone().multiplyScalar(SLAP_POWER * 0.75 * power);
-    predicted.y += SLAP_POWER * 0.7 * power;
+    const hitG = applyScoop(dir, power, pl);
+    const predicted = hitG.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hitG.power);
+    predicted.y += SLAP_POWER * (hitG.scooped ? 1.15 : 0.7) * hitG.power;
     balloonVel.add(predicted);
     balloonNet.predictedUntil = performance.now() + 260;   // trust our own prediction briefly
     return;
@@ -2389,8 +2465,9 @@ function releaseSlap(pl, cam) {
     dir = new THREE.Vector3();
     cam.getWorldDirection(dir);
     const toBalloon = balloon.position.clone().sub(eye);
-    if (toBalloon.length() > SLAP_RANGE) return;
-    if (toBalloon.normalize().dot(dir) < 0.55) return;
+    const reach = SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0);
+    if (toBalloon.length() > reach) return;
+    if (toBalloon.normalize().dot(dir) < (pl.diveTimer > 0 ? 0.25 : 0.55)) return;
   } else {
     dir = balloon.position.clone().sub(eye);
     if (dir.length() > SLAP_RANGE) return;
@@ -2412,16 +2489,19 @@ function releaseSlap(pl, cam) {
     return;
   }
 
-  const impulse = dir.clone().multiplyScalar(SLAP_POWER * 0.75 * power);
-  impulse.y += SLAP_POWER * 0.7 * power;
-  impulse.x += (Math.random()-0.5) * 2.2;
-  impulse.z += (Math.random()-0.5) * 2.2;
+  const hit = applyScoop(dir, power, pl);
+  const impulse = hit.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hit.power);
+  impulse.y += SLAP_POWER * (hit.scooped ? 1.15 : 0.7) * hit.power;
+  const spread = hit.scooped ? 0.8 : 2.2;          // saves are accurate, slaps are wild
+  impulse.x += (Math.random()-0.5) * spread;
+  impulse.z += (Math.random()-0.5) * spread;
   balloonVel.add(impulse);
 
   // Immediate local feedback for every successful hit, in every mode
   spawnImpact(balloon.position, power);
   addShake(0.10 + power * 0.09);
-  Sound.slap(power);
+  if (hit.scooped) { Sound.scoop(hit.scoop); showSaveMsg(hit.scoop); }
+  else Sound.slap(power);
 
   balloonAngVel.x += (Math.random()-0.5) * 6 * power;
   balloonAngVel.y += (Math.random()-0.5) * 6 * power;
@@ -2478,9 +2558,11 @@ function applyRemoteSlap(d) {
     return;
   }
 
-  const dir = new THREE.Vector3(d.dx, d.dy, d.dz).normalize();
-  const impulse = dir.clone().multiplyScalar(SLAP_POWER * 0.75 * d.power);
-  impulse.y += SLAP_POWER * 0.7 * d.power;
+  const dirRaw = new THREE.Vector3(d.dx, d.dy, d.dz).normalize();
+  const hitR = applyScoop(dirRaw, d.power, pl);
+  const dir = hitR.dir;
+  const impulse = dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hitR.power);
+  impulse.y += SLAP_POWER * (hitR.scooped ? 1.15 : 0.7) * hitR.power;
   impulse.x += (Math.random()-0.5) * 2.2;
   impulse.z += (Math.random()-0.5) * 2.2;
   balloonVel.add(impulse);
@@ -2528,6 +2610,163 @@ function formatTime(t) {
 }
 
 /* ================= MENU LOGIC ================= */
+/* ---------- Saves ----------
+   A balloon below chest height can't be slapped usefully — hitting downward just
+   speeds up its fall. Those hits become an underarm SCOOP that lifts it instead.
+   The lower it is, the weaker the lift, so a last-gasp save stays tense. */
+const SCOOP_HEIGHT = 1.15;          // metres above the player's feet
+const DIVE_CD = 5.0;                // dives are rarer than dashes
+const DIVE_TIME = 0.55;
+const DIVE_SPEED = 11.5;
+const DIVE_REACH = 1.6;             // extra slap range while diving
+
+/* A dive: dash while aiming down and you launch forward and low, with extra
+   reach, at the cost of a longer cooldown and a moment on the floor afterwards. */
+function tryDive(pl, cam) {
+  if (pl.diveCd > 0 || pl.diveTimer > 0) return false;
+  if (!pl.onGround) return false;
+
+  const dir = new THREE.Vector3();
+  cam.getWorldDirection(dir);
+  if (dir.y > -0.25) return false;              // must actually be looking down
+
+  const flat = new THREE.Vector3(dir.x, 0, dir.z);
+  if (flat.lengthSq() < 0.001) flat.set(0, 0, -1);
+  flat.normalize();
+
+  pl.diveTimer = DIVE_TIME;
+  pl.diveCd = DIVE_CD;
+  pl.diveDir = flat;
+  pl.vy = 2.2;                                   // a shallow leap, not a jump
+  pl.getUpTimer = 0;
+  if (!online || pl === myPlayer()) Sound.dive();
+  return true;
+}
+
+/* A quick flash so a rescue reads as an achievement, not just another hit */
+function showSaveMsg(scoop) {
+  const el = document.getElementById('saveMsg');
+  if (!el) return;
+  el.textContent = scoop > 0.65 ? 'GREAT SAVE!' : 'SAVE!';
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 900);
+}
+
+function scoopFactor(pl) {
+  /* Measured from the player's feet. Anything at or below chest height can't be
+     slapped usefully, so it becomes a scoop; 0 = normal slap, 1 = on the floor. */
+  const rel = balloon.position.y - pl.pos.y;
+  if (rel > SCOOP_HEIGHT) return 0;
+  return Math.min(1, (SCOOP_HEIGHT - rel) / SCOOP_HEIGHT);
+}
+
+/* Turn the aim direction into a rescue arc when the balloon is low */
+function applyScoop(dir, power, pl) {
+  const scoop = scoopFactor(pl);
+  if (scoop <= 0) return { dir, power, scooped: false };
+
+  // Point the hit upward, keeping a little of the player's facing so it can be aimed
+  const lifted = new THREE.Vector3(dir.x, 0, dir.z);
+  if (lifted.lengthSq() < 0.001) lifted.set(0, 0, -1);
+  lifted.normalize().multiplyScalar(1 - scoop * 0.65);
+  lifted.y = 0.85 + scoop * 0.55;
+  lifted.normalize();
+
+  // Desperate saves barely clear the floor; comfortable ones send it high
+  const scale = (1 - scoop * 0.45);
+  return { dir: lifted, power: power * scale, scooped: true, scoop };
+}
+
+/* ---------- Leaderboard ---------- */
+/* Free Play runs are ranked per map and per balloon weight. The socket is only
+   opened for online play, so the board opens its own connection on demand. */
+let boardSocket = null;
+let boardMap = 'living', boardWeight = 'normal';
+let lastRunKey = null;               // highlights your own row after a run
+
+function boardConnect() {
+  if (boardSocket && boardSocket.connected) return boardSocket;
+  if (socket && socket.connected) { boardSocket = socket; return boardSocket; }
+  if (typeof io === 'undefined') return null;
+  if (!boardSocket) boardSocket = io();
+  return boardSocket;
+}
+
+function renderBoard(rows) {
+  const host = document.getElementById('boardList');
+  host.innerHTML = '';
+  if (!rows || !rows.length) {
+    host.innerHTML = '<div class="boardEmpty">No runs yet — be the first!</div>';
+    return;
+  }
+  rows.forEach((r, i) => {
+    const row = document.createElement('div');
+    row.className = 'boardRow' + (lastRunKey && r.at === lastRunKey ? ' mine' : '');
+    const medal = ['🥇', '🥈', '🥉'][i] || (i + 1);
+    row.innerHTML =
+      '<span class="bRank' + (i < 3 ? ' top' : '') + '">' + medal + '</span>' +
+      '<span class="bName"></span>' +
+      '<span class="bTime">' + r.time.toFixed(1) + 's</span>' +
+      '<span class="bSlaps">' + r.slaps + ' slaps</span>';
+    row.querySelector('.bName').textContent = r.name;    // textContent = no markup injection
+    host.appendChild(row);
+  });
+}
+
+function loadBoard() {
+  const sock = boardConnect();
+  const host = document.getElementById('boardList');
+  if (!sock) {
+    host.innerHTML = '<div class="boardEmpty">Scores need the game server — open the game from its address.</div>';
+    return;
+  }
+  host.innerHTML = '<div class="boardEmpty">Loading…</div>';
+  let answered = false;
+  sock.emit('getScores', { map: boardMap, weight: boardWeight }, res => {
+    answered = true;
+    renderBoard(res && res.ok ? res.board : []);
+  });
+  setTimeout(() => {
+    if (!answered) host.innerHTML = '<div class="boardEmpty">Could not reach the server.</div>';
+  }, 4000);
+}
+
+function openBoard() {
+  mainMenu.classList.add('hidden');
+  endMenu.classList.add('hidden');
+  document.getElementById('boardMenu').classList.remove('hidden');
+  loadBoard();
+}
+
+function closeBoard() {
+  document.getElementById('boardMenu').classList.add('hidden');
+  mainMenu.classList.remove('hidden');
+}
+
+/* Send a finished Free Play run */
+function submitRun(time, slaps, onDone) {
+  const sock = boardConnect();
+  if (!sock || time < 3) { if (onDone) onDone(null); return; }   // ignore trivial runs
+  sock.emit('submitScore', {
+    name: myDisplayName(), map: currentMapKey,
+    weight: currentWeightKey(), time, slaps
+  }, res => {
+    if (res && res.ok) {
+      lastRunKey = (res.board.find(r => r.time === Math.round(time * 10) / 10) || {}).at || null;
+      boardMap = currentMapKey;
+      boardWeight = currentWeightKey();
+    }
+    if (onDone) onDone(res);
+  });
+}
+
+function currentWeightKey() {
+  const sel = document.querySelector('.diffBtn.selected');
+  return sel ? sel.dataset.diff : 'normal';
+}
+
 /* ---------- Touch controls ---------- */
 /* Detected once: a coarse pointer with touch support means a phone or tablet. */
 const IS_TOUCH = (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) &&
@@ -2625,7 +2864,10 @@ function setupTouchControls() {
   };
 
   press(jumpBtn, () => { keys[binds.jump] = true; setTimeout(() => { keys[binds.jump] = false; }, 90); });
-  press(dashBtn, () => tryDash(online ? myPlayer() : p1));
+  press(dashBtn, () => {
+    const me = online ? myPlayer() : p1;
+    if (!tryDive(me, myCamera())) tryDash(me);
+  });
   press(slapBtn,
     () => { startCharge(myPlayer()); slapBtn.classList.add('charging'); },
     () => { releaseSlap(myPlayer(), myCamera()); slapBtn.classList.remove('charging'); });
@@ -2910,6 +3152,35 @@ nameInput.addEventListener('input', () => { myName = cleanName(nameInput.value);
 ['focusin'].forEach(ev => addEventListener(ev, e => {
   if (isTyping(e)) for (const k in keys) keys[k] = false;
 }));
+
+/* Map filter buttons come from the registry, like the match-setup picker */
+(function buildBoardFilters() {
+  const wrap = document.getElementById('boardMapWrap');
+  MAP_KEYS.forEach((key, i) => {
+    const b = document.createElement('button');
+    b.className = 'pill bmBtn' + (i === 0 ? ' selected' : '');
+    b.dataset.map = key;
+    b.textContent = MAPS[key].emoji + ' ' + MAPS[key].name;
+    b.addEventListener('click', () => {
+      wrap.querySelectorAll('.bmBtn').forEach(o => o.classList.remove('selected'));
+      b.classList.add('selected');
+      boardMap = key;
+      loadBoard();
+    });
+    wrap.appendChild(b);
+  });
+})();
+
+document.querySelectorAll('.bwBtn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.bwBtn').forEach(o => o.classList.remove('selected'));
+  b.classList.add('selected');
+  boardWeight = b.dataset.w;
+  loadBoard();
+}));
+
+document.getElementById('boardBackBtn').addEventListener('click', closeBoard);
+document.getElementById('endBoardBtn').addEventListener('click', openBoard);
+document.getElementById('openBoardBtn').addEventListener('click', openBoard);
 
 document.getElementById('openSettingsBtn').addEventListener('click', () => openSettings('main'));
 document.getElementById('pauseSettingsBtn').addEventListener('click', () => openSettings('pause'));
@@ -3363,6 +3634,8 @@ function resetPositions() {
 
 function endGame(titleText, bodyText) {
   state = 'ended';
+  const eb = document.getElementById('endBoardBtn');
+  if (eb) eb.classList.toggle('hidden', mode !== 'free');
   setHudVisible(false);
   hideClickToPlay();
   if (document.pointerLockElement) document.exitPointerLock();
@@ -3764,6 +4037,8 @@ function refreshControlsHint() {
     keyName(binds.back) + ' ' + keyName(binds.right) +
     ' | Jump: ' + keyName(binds.jump) + ' | Dash: ' + keyName(binds.dash) +
     ' | Look: Mouse | Slap: hold Left Click, release<br>' +
+    '<b>Saves:</b> a low balloon is scooped upward automatically — aim down and press ' +
+    keyName(binds.dash) + ' to dive for it<br>' +
     '<b>Local 1v1 — Player 2:</b> Arrow keys | Jump: Enter | Dash: Right Ctrl | Slap: hold Right Shift';
 }
 
@@ -4221,10 +4496,25 @@ function updateBalloon(dt) {
 
     if (mode === 'free') {
       if (state !== 'playing') return;
-      fpBest = Math.max(fpBest, fpAirTime);
+      const runTime = fpAirTime, runSlaps = fpHits;
+      const isPB = runTime > fpBest;
+      fpBest = Math.max(fpBest, runTime);
+
       endGame('🎈💥', 'The balloon touched the floor!<br>' +
-        'You lasted <b>' + fpAirTime.toFixed(1) + 's</b> with <b>' + fpHits + '</b> slaps.<br>' +
-        'Best: <b>' + fpBest.toFixed(1) + 's</b>');
+        'You lasted <b>' + runTime.toFixed(1) + 's</b> with <b>' + runSlaps + '</b> slaps.<br>' +
+        (isPB ? '<span style="color:#9be29b">New personal best!</span><br>' : '') +
+        'Best this session: <b>' + fpBest.toFixed(1) + 's</b>' +
+        '<div id="rankNote" class="boardNote">Submitting your run…</div>');
+
+      // Send it to the global board and tell the player where they landed
+      submitRun(runTime, runSlaps, res => {
+        const note = document.getElementById('rankNote');
+        if (!note) return;
+        if (!res || !res.ok) { note.textContent = runTime < 3 ? '' : 'Could not reach the leaderboard.'; return; }
+        note.textContent = res.rank && res.rank <= 10
+          ? '🏆 You are #' + res.rank + ' on ' + MAPS[currentMapKey].name + '!'
+          : 'Not in the top 10 this time — try again!';
+      });
       return;
     }
 
@@ -4297,6 +4587,21 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   if (keys[rightKey]) move.add(rightv);
   if (keys[leftKey])  move.sub(rightv);
 
+  // A dive overrides normal movement: you're committed to the leap
+  if (pl.diveTimer > 0) {
+    pl.diveTimer -= dt;
+    const t = Math.max(0, pl.diveTimer / DIVE_TIME);
+    pl.pos.addScaledVector(pl.diveDir, DIVE_SPEED * t * dt);
+    pl.moving = true;
+    if (pl.diveTimer <= 0) pl.getUpTimer = 0.45;   // brief recovery on the floor
+  } else if (pl.getUpTimer > 0) {
+    pl.getUpTimer -= dt;                           // getting back up, can't steer
+    pl.moving = false;
+  }
+  if (pl.diveCd > 0) pl.diveCd -= dt;
+
+  const committed = pl.diveTimer > 0 || pl.getUpTimer > 0;
+
   // Virtual stick drives my own player on touch devices, alongside the keyboard
   let analog = 1;
   if (IS_TOUCH && touch.active && pl === myPlayer()) {
@@ -4308,8 +4613,9 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
     }
   }
 
-  pl.moving = move.lengthSq() > 0;
-  if (pl.moving) {
+  if (committed) move.set(0, 0, 0);              // no steering mid-dive or while getting up
+  pl.moving = pl.moving || move.lengthSq() > 0;
+  if (move.lengthSq() > 0) {
     const spd = PLAYER.speed * (pl.dashTimer > 0 ? DASH_MULT : 1) * analog;
     move.normalize().multiplyScalar(spd * dt);
     pl.pos.add(move);
@@ -4510,6 +4816,16 @@ function stepGame(dt) {
           setTimeout(() => el.classList.remove('ready'), 500);
         }
       }
+    });
+
+    // Diving players pitch forward and lie low; getting up eases them back
+    players.forEach(pl => {
+      const b = pl.body;
+      if (!b) return;
+      const target = (pl.diveTimer > 0) ? -1.15 : (pl.getUpTimer > 0 ? -0.8 : 0);
+      b.rotation.x += (target - b.rotation.x) * Math.min(1, dt * 9);
+      const drop = (pl.diveTimer > 0 || pl.getUpTimer > 0) ? -0.35 : 0;
+      b.position.y = pl.pos.y + drop;
     });
 
     const walkT = performance.now() * 0.012;

@@ -27,6 +27,46 @@ const PORT = process.env.PORT || 3000;
    } */
 const rooms = {};
 
+/* ---------------- Free Play leaderboard ----------------
+   Scores are grouped by map and balloon weight, because 90 seconds in the Gym
+   with a heavy balloon is a very different feat from the Living Room on light.
+   Kept in memory and mirrored to a small JSON file so a restart doesn't wipe it. */
+const fs = require("fs");
+const path = require("path");
+const SCORES_FILE = process.env.SCORES_FILE || path.join(__dirname, "scores.json");
+const MAX_PER_BOARD = 20;
+let boards = {};                       // "map|weight" -> [{ name, time, slaps, at }]
+
+function loadScores() {
+  try {
+    if (fs.existsSync(SCORES_FILE)) {
+      boards = JSON.parse(fs.readFileSync(SCORES_FILE, "utf8")) || {};
+      const total = Object.values(boards).reduce((n, b) => n + b.length, 0);
+      console.log("leaderboard loaded:", total, "scores");
+    }
+  } catch (e) {
+    console.log("could not read scores.json, starting fresh:", e.message);
+    boards = {};
+  }
+}
+
+let saveTimer = null;
+function saveScores() {
+  clearTimeout(saveTimer);            // batch rapid submissions into one write
+  saveTimer = setTimeout(() => {
+    try { fs.writeFileSync(SCORES_FILE, JSON.stringify(boards)); }
+    catch (e) { console.log("could not save scores:", e.message); }
+  }, 1500);
+}
+
+function boardKey(map, weight) {
+  const m = ["living", "gym", "office", "kitchen", "kids", "bedroom"].includes(map) ? map : "living";
+  const wgt = ["easy", "normal", "hard"].includes(weight) ? weight : "normal";
+  return m + "|" + wgt;
+}
+
+loadScores();
+
 function makeCode() {
   const letters = "ABCDEFGHJKLMNPQRSTUVWXYZ"; // no I/O to avoid confusion
   let code;
@@ -218,6 +258,39 @@ io.on("connection", (socket) => {
 
   /* Client heartbeat driven from a Web Worker, which browsers don't throttle */
   socket.on("keepalive", () => { /* arriving at all is the point */ });
+
+  /* Submit a Free Play run */
+  socket.on("submitScore", ({ name, map, weight, time, slaps }, cb) => {
+    const ack = (res) => { if (typeof cb === "function") cb(res); };
+
+    const t = Number(time);
+    if (!isFinite(t) || t <= 0 || t > 60 * 60) return ack({ ok: false, error: "Bad time" });
+
+    const key = boardKey(map, weight);
+    const entry = {
+      name: cleanName(name) || "Anonymous",
+      time: Math.round(t * 10) / 10,
+      slaps: Math.max(0, Math.min(9999, parseInt(slaps, 10) || 0)),
+      at: Date.now()
+    };
+
+    const board = boards[key] || (boards[key] = []);
+    board.push(entry);
+    board.sort((a, b) => b.time - a.time);
+    if (board.length > MAX_PER_BOARD) board.length = MAX_PER_BOARD;
+    saveScores();
+
+    const rank = board.indexOf(entry) + 1;
+    ack({ ok: true, rank: rank || null, board: board.slice(0, 10) });
+    console.log("score:", entry.name, entry.time + "s", key, "rank", rank);
+  });
+
+  /* Fetch a board */
+  socket.on("getScores", ({ map, weight }, cb) => {
+    if (typeof cb !== "function") return;
+    const key = boardKey(map, weight);
+    cb({ ok: true, board: (boards[key] || []).slice(0, 10) });
+  });
 
   socket.on("disconnecting", () => {
     for (const code of socket.rooms) {
