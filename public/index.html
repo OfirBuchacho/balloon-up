@@ -188,8 +188,22 @@
   }
   .menuBtn.primary:hover { transform: scale(1.03); color: #1a1626; }
 
-  #controlsHint { margin-top: 22px; font-size: 14px; color: #889; line-height: 1.8; max-width: 640px; }
-  #controlsHint b { color: #aab; }
+  #howToPlay { text-align: left; }
+  .howRow { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0; font-size: 15px; }
+  .howAction { min-width: 104px; color: #ffd166; font-weight: 700; }
+  .howText { flex: 1; color: #c9c9e0; line-height: 1.5; }
+  .howKey {
+    display: inline-block; background: rgba(255,255,255,0.1); border: 1px solid #556;
+    border-radius: 5px; padding: 1px 7px; font-size: 13px; font-weight: 700; color: #ffd166;
+  }
+  .p2Block { margin-top: 14px; padding-top: 12px; border-top: 1px solid #3a3a52; }
+  .p2Title { font-size: 13px; letter-spacing: 1px; color: #8a8aa0; margin-bottom: 8px; text-align: left; }
+  #p2Keys { display: flex; flex-wrap: wrap; gap: 8px; }
+  .p2Key {
+    background: rgba(255,255,255,0.05); border: 1px solid #445; border-radius: 8px;
+    padding: 4px 10px; font-size: 13px; color: #b9b9cc;
+  }
+  .p2Key b { color: #d8d8e8; }
   .lobbyNote { font-size: 18px; color: #b8b8d0; margin: 14px 0 6px; }
   .lobbyErr { color: #ff6b6b; font-size: 16px; min-height: 22px; margin-top: 6px; }
   #roomCode {
@@ -640,10 +654,6 @@
   <button class="menuBtn" id="openSettingsBtn" style="width:200px;font-size:17px;padding:9px 0">⚙️ SETTINGS</button>
   <button class="menuBtn hidden" id="menuBackBtn" style="width:200px; font-size:17px; padding:9px 0">← BACK</button>
 
-  <div id="controlsHint">
-    <b>Controls:</b> Move W A S D | Jump: Space | Dash: Left Shift | Look: Mouse | Slap: hold Left Click to charge, release to hit!<br>
-    <b>Local 1v1 — Player 2:</b> Move: Arrow keys | Jump: Enter | Dash: Right Ctrl | Slap: hold Right Shift
-  </div>
 </div>
 
 <!-- ONLINE LOBBY -->
@@ -734,9 +744,18 @@
   </div>
 
   <div class="setGroup">
+    <div class="setTitle">Gameplay</div>
+    <div id="howToPlay"></div>
+  </div>
+
+  <div class="setGroup">
     <div class="setTitle">Key bindings</div>
     <div id="bindRows"></div>
     <div id="bindHint" class="bindHint">Click a key to change it, then press the new one. Esc cancels.</div>
+    <div class="p2Block">
+      <div class="p2Title">Local 1v1 — Player 2 (fixed)</div>
+      <div id="p2Keys"></div>
+    </div>
     <button class="pill" id="bindResetBtn" style="margin-top:8px;font-size:14px;padding:5px 14px">Reset keys</button>
   </div>
 
@@ -3145,6 +3164,7 @@ function openSettings(from) {
   pauseMenu.classList.add('hidden');
   syncSettingsUI();
   refreshBindRows();
+  refreshControlsHint();
   listeningFor = null;
   settingsMenu.classList.remove('hidden');
 }
@@ -4241,16 +4261,36 @@ applyRemoteSettings = function (sv) {
 };
 
 function refreshControlsHint() {
-  const el = document.getElementById('controlsHint');
+  const el = document.getElementById('howToPlay');
   if (!el) return;
-  el.innerHTML =
-    '<b>You:</b> Move ' + keyName(binds.forward) + ' ' + keyName(binds.left) + ' ' +
-    keyName(binds.back) + ' ' + keyName(binds.right) +
-    ' | Jump: ' + keyName(binds.jump) + ' | Dash: ' + keyName(binds.dash) +
-    ' | Look: Mouse | Slap: hold Left Click, release<br>' +
-    '<b>Saves:</b> a low balloon is scooped upward automatically — aim down and press ' +
-    keyName(binds.dash) + ' to dive for it<br>' +
-    '<b>Local 1v1 — Player 2:</b> Arrow keys | Jump: Enter | Dash: Right Ctrl | Slap: hold Right Shift';
+
+  const k = c => '<span class="howKey">' + keyName(c) + '</span>';
+  const rows = [
+    ['Move',   k(binds.forward) + ' ' + k(binds.left) + ' ' + k(binds.back) + ' ' + k(binds.right)],
+    ['Look',   'Move the mouse'],
+    ['Slap',   'Hold <span class="howKey">Left Click</span> to charge, release to hit. ' +
+               'A longer charge sends the balloon further.'],
+    ['Jump',   k(binds.jump)],
+    ['Boost',  k(binds.dash) + ' for a burst of speed'],
+    ['Save',   'A balloon below chest height is scooped upward automatically — ' +
+               'you cannot spike it into the floor by mistake.'],
+    ['Dive',   'Aim down and press ' + k(binds.dash) +
+               ' to lunge for a balloon that is out of reach.'],
+    ['Rule',   'You may not hit the balloon twice in a row — someone else must touch it first.']
+  ];
+
+  el.innerHTML = rows.map(([action, text]) =>
+    '<div class="howRow"><span class="howAction">' + action + '</span> ' +
+    '<span class="howText">' + text + '</span></div>').join('');
+
+  // Player 2's split-screen keys are fixed, so they're shown for reference only
+  const p2 = document.getElementById('p2Keys');
+  if (p2) {
+    p2.innerHTML = [
+      ['Move', 'Arrow keys'], ['Jump', 'Enter'],
+      ['Boost', 'Right Ctrl'], ['Slap', 'Hold Right Shift']
+    ].map(([a, v]) => '<span class="p2Key">' + a + ' <b>' + v + '</b></span>').join('');
+  }
 }
 
 function refreshFormatUI() {
