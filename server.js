@@ -187,6 +187,13 @@ io.on("connection", (socket) => {
   });
 
   /* Host can change settings in the lobby */
+  /* Host can re-roll the map for the next round */
+  socket.on("rerollMap", ({ map }) => {
+    const room = roomOf(socket);
+    if (!room || room.hostId !== socket.id) return;
+    if (room.settings) room.settings.mapPicked = map;
+  });
+
   socket.on("updateSettings", (settings) => {
     const room = roomOf(socket);
     if (!room || room.hostId !== socket.id) return;
@@ -259,7 +266,51 @@ io.on("connection", (socket) => {
   /* Client heartbeat driven from a Web Worker, which browsers don't throttle */
   socket.on("keepalive", () => { /* arriving at all is the point */ });
 
+  /* Play again with the same people in the same room */
+  socket.on("rematch", (_p, cb) => {
+    const ack = (res) => { if (typeof cb === "function") cb(res); };
+    const room = roomOf(socket);
+    if (!room) return ack({ ok: false, error: "You are no longer in a room." });
+    if (room.hostId !== socket.id) return ack({ ok: false, error: "Only the host can start a rematch." });
+
+    const list = Object.values(room.players);
+    const need = room.maxPlayers;
+    if (list.length < need) return ack({ ok: false, error: `Waiting for players (${list.length}/${need}).` });
+
+    room.started = true;
+    io.to(room.code).emit("matchStarted", {
+      settings: room.settings, players: playerList(room),
+      map: room.settings && room.settings.mapPicked, rematch: true
+    });
+    console.log("rematch:", room.code);
+    ack({ ok: true });
+  });
+
   /* Submit a Free Play run */
+  /* Play again with the same people — no new code, no re-joining */
+  socket.on("rematch", (_d, cb) => {
+    const ack = (res) => { if (typeof cb === "function") cb(res); };
+    const room = roomOf(socket);
+    if (!room) return ack({ ok: false, error: "You are no longer in a room." });
+    if (room.hostId !== socket.id) return ack({ ok: false, error: "Only the host can restart." });
+
+    const list = Object.values(room.players);
+    const need = room.maxPlayers;
+    if (list.length < need) return ack({ ok: false, error: `Waiting for players (${list.length}/${need}).` });
+    if (need === 4) {
+      const t1 = list.filter(p => (p.team || 1) === 1).length;
+      if (t1 !== 2) return ack({ ok: false, error: `Teams must be 2 v 2 (currently ${t1} v ${list.length - t1}).` });
+    }
+
+    room.started = true;
+    io.to(room.code).emit("matchStarted", {
+      settings: room.settings, players: playerList(room),
+      map: room.settings && room.settings.mapPicked, rematch: true
+    });
+    console.log("rematch:", room.code);
+    ack({ ok: true });
+  });
+
   socket.on("submitScore", ({ name, map, weight, time, slaps }, cb) => {
     const ack = (res) => { if (typeof cb === "function") cb(res); };
 

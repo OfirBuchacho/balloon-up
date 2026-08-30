@@ -315,6 +315,11 @@
     background: rgba(255,255,255,0.07); color: #ffd166;
   }
   #nameInput:focus { border-color: #ffd166; }
+  #nameInput.needed { border-color: #ff6b6b; animation: nameShake 0.4s; }
+  @keyframes nameShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); } 75% { transform: translateX(7px); }
+  }
   #nameInput::placeholder { color: #6a6a86; font-weight: 400; letter-spacing: 0; }
   .nameTag {
     position: fixed; z-index: 5; transform: translate(-50%, -100%);
@@ -412,6 +417,47 @@
     70%  { opacity: 1; transform: translate(-50%,-58%) scale(1); }
     100% { opacity: 0; transform: translate(-50%,-70%) scale(1); }
   }
+  #nameInput.needsName {
+    border-color: #ff6b6b; animation: nameShake 0.4s;
+  }
+  @keyframes nameShake {
+    0%,100% { transform: translateX(0); }
+    25% { transform: translateX(-7px); }
+    75% { transform: translateX(7px); }
+  }
+  #awardFeed {
+    position: fixed; right: 18px; top: 96px; z-index: 6;
+    display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+    pointer-events: none;
+  }
+  .awardItem {
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(14,14,24,0.72); border-radius: 10px; padding: 6px 14px;
+    font-weight: 800; letter-spacing: 1px; font-size: 16px;
+    animation: awardIn 0.28s ease-out; transition: opacity 0.5s, transform 0.5s;
+  }
+  .awardItem.fade { opacity: 0; transform: translateX(28px); }
+  .awardPts { font-family: monospace; font-size: 15px; opacity: 0.85; }
+  @keyframes awardIn {
+    from { opacity: 0; transform: translateX(34px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  #scoreTotal { font-size: 15px; color: #ffd166; font-weight: 700; }
+  @media (max-width: 900px), (pointer: coarse) {
+    #awardFeed { top: 70px; right: 10px; }
+    .awardItem { font-size: 13px; padding: 4px 10px; }
+  }
+  .sumBox {
+    margin: 14px auto 0; width: min(340px, 86vw); text-align: left;
+    background: rgba(255,255,255,0.05); border: 1px solid #3a3a52;
+    border-radius: 12px; padding: 10px 16px;
+  }
+  .sumTitle { font-size: 17px; color: #c9c9e0; margin-bottom: 6px; }
+  .sumTitle b { color: #ffd166; font-size: 20px; }
+  .sumRow {
+    display: flex; justify-content: space-between; font-size: 15px;
+    padding: 3px 0; font-weight: 700; color: #c9c9e0;
+  }
   #netMsg {
     position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 9;
     background: rgba(20,20,30,0.85); color: #ffd166; font-size: 22px; font-weight: 700;
@@ -438,10 +484,12 @@
     <span id="name2">Player 2</span>
   </div>
   <div id="timer">3:00</div>
+  <div id="scoreTotal"></div>
 </div>
 <div id="hudFree" class="hidden">
   <div>Slaps: <span id="hits" class="big">0</span></div>
   <div>Air time: <span id="airTime" class="big">0.0</span>s</div>
+  <div>Style: <span id="stylePts" class="big">0</span></div>
 </div>
 <div id="roundMsg"></div>
 <div id="divider" class="hidden"></div>
@@ -747,6 +795,7 @@
   <div id="endTitle">🏆</div>
   <div id="endText"></div>
   <button class="menuBtn primary" id="endRematchBtn">REMATCH</button>
+  <div id="rematchNote" class="lobbyNote hidden"></div>
   <button class="menuBtn hidden" id="endBoardBtn">🏆 BEST RUNS</button>
   <button class="menuBtn" id="endMainBtn">MAIN MENU</button>
 </div>
@@ -778,6 +827,7 @@
 
 <div id="confetti" class="hidden"></div>
 <div id="saveMsg"></div>
+<div id="awardFeed"></div>
 <div id="netMsg"></div>
 <div id="clickToPlay" class="hidden">
   <div class="ctpBox">
@@ -2169,6 +2219,7 @@ function isTeamMode() { return matchMode === '2v2'; }
 let restTimer = 0;       // how long the balloon has been parked on furniture
 let strandedFor = 0;     // how long the balloon has been parked out of play
 let lastTickSec = -1;    // so the countdown beeps once per second
+let lastBounceAt = 0;    // when the balloon last struck something
 let strandedAnchor = null;  // where it was when it stopped going anywhere
 let restPerchY = 0;      // height of the surface it's parked on (0 = not parked)
 const REST_GRACE = 2.5;  // seconds a parked balloon is left alone so players can reach it
@@ -2440,7 +2491,15 @@ function releaseSlap(pl, cam) {
     spawnImpact(balloon.position, power);
     addShake(0.10 + power * 0.09);
     const sc = scoopFactor(pl);
-    if (sc > 0) { Sound.scoop(sc); showSaveMsg(sc); } else Sound.slap(power);
+    if (sc > 0) {
+      Sound.scoop(sc); showSaveMsg(sc);
+      if (pl.diveTimer > 0) award('diveSave');
+      else if (sc > 0.65) award('epicSave');
+      else award('save');
+    } else {
+      Sound.slap(power);
+      judgeHit(pl, power);
+    }
     registerTouch(myNum);      // optimistic: the host confirms with its next packet
     socket.emit('event', { t: 'slapReq', power, dx: dir.x, dy: dir.y, dz: dir.z, by: myNum });
 
@@ -2500,8 +2559,17 @@ function releaseSlap(pl, cam) {
   // Immediate local feedback for every successful hit, in every mode
   spawnImpact(balloon.position, power);
   addShake(0.10 + power * 0.09);
-  if (hit.scooped) { Sound.scoop(hit.scoop); showSaveMsg(hit.scoop); }
-  else Sound.slap(power);
+  if (hit.scooped) {
+    Sound.scoop(hit.scoop);
+    showSaveMsg(hit.scoop);
+    // The lower the balloon was, the more impressive the rescue
+    if (pl.diveTimer > 0) award('diveSave');
+    else if (hit.scoop > 0.65) award('epicSave');
+    else award('save');
+  } else {
+    Sound.slap(power);
+    judgeHit(pl, power);
+  }
 
   balloonAngVel.x += (Math.random()-0.5) * 6 * power;
   balloonAngVel.y += (Math.random()-0.5) * 6 * power;
@@ -2610,6 +2678,74 @@ function formatTime(t) {
 }
 
 /* ================= MENU LOGIC ================= */
+/* ---------- Action scoring ----------
+   Points for playing well, not just for winning the rally. Each award pops on
+   screen and is tallied for the end-of-match summary. */
+const AWARDS = {
+  save:      { pts: 25,  label: 'SAVE',        colour: '#9be29b' },
+  epicSave:  { pts: 60,  label: 'EPIC SAVE',   colour: '#ffd166' },
+  diveSave:  { pts: 80,  label: 'DIVING SAVE', colour: '#6bb3ff' },
+  cleanHit:  { pts: 30,  label: 'CLEAN HIT',   colour: '#ffffff' },
+  clear:     { pts: 40,  label: 'CLEAR',       colour: '#ff9f43' },
+  wallShot:  { pts: 20,  label: 'OFF THE WALL',colour: '#d45d9e' },
+  rally:     { pts: 15,  label: 'RALLY',       colour: '#c9c9e0' },
+  point:     { pts: 100, label: 'POINT',       colour: '#ffd166' }
+};
+
+const stats = { score: 0, counts: {}, streak: 0, bestStreak: 0 };
+
+function resetStats() {
+  stats.score = 0;
+  stats.counts = {};
+  stats.streak = 0;
+  stats.bestStreak = 0;
+}
+
+/* Award a player action: adds points, shows a callout, remembers the tally */
+function award(kind, extra) {
+  const a = AWARDS[kind];
+  if (!a) return;
+  const pts = Math.round(a.pts * (extra && extra.mult ? extra.mult : 1));
+  stats.score += pts;
+  stats.counts[kind] = (stats.counts[kind] || 0) + 1;
+  showAward(a.label + (extra && extra.suffix ? ' ' + extra.suffix : ''), pts, a.colour);
+}
+
+/* Callouts stack downward so several in a row stay readable */
+const awardFeed = [];
+function showAward(text, pts, colour) {
+  const host = document.getElementById('awardFeed');
+  if (!host) return;
+  const el = document.createElement('div');
+  el.className = 'awardItem';
+  el.style.color = colour;
+  el.innerHTML = '<span class="awardName"></span><span class="awardPts">+' + pts + '</span>';
+  el.querySelector('.awardName').textContent = text;
+  host.appendChild(el);
+  awardFeed.push(el);
+  if (awardFeed.length > 4) { const old = awardFeed.shift(); if (old.parentNode) old.remove(); }
+  setTimeout(() => {
+    el.classList.add('fade');
+    setTimeout(() => { if (el.parentNode) el.remove(); }, 500);
+  }, 1800);
+}
+
+/* Grade an ordinary slap: a full-power hit that sends the balloon far is a
+   "clean hit"; clearing it from right above the floor is a "clear". */
+function judgeHit(pl, power) {
+  stats.streak++;
+  stats.bestStreak = Math.max(stats.bestStreak, stats.streak);
+
+  if (performance.now() - lastBounceAt < 700) award('wallShot');
+
+  const lowSave = (balloon.position.y - pl.pos.y) < SCOOP_HEIGHT * 1.6;
+  if (lowSave) award('clear');
+  else if (power > 1.75) award('cleanHit');
+  else if (stats.streak > 0 && stats.streak % 5 === 0) {
+    award('rally', { suffix: 'x' + stats.streak, mult: Math.min(3, stats.streak / 5) });
+  }
+}
+
 /* ---------- Saves ----------
    A balloon below chest height can't be slapped usefully — hitting downward just
    speeds up its fall. Those hits become an underarm SCOOP that lifts it instead.
@@ -3388,12 +3524,39 @@ document.querySelectorAll('[data-mode]').forEach(card => {
 });
 
 /* Step 2b: online role */
+/* A name is required before either role — matches read badly as "Player 2 scores" */
+function requireName() {
+  const n = cleanName(nameInput.value);
+  if (n) { myName = n; return true; }
+  nameInput.classList.add('needed');
+  nameInput.focus();
+  connStatus.textContent = '👆 Pick a nickname first';
+  setTimeout(() => nameInput.classList.remove('needed'), 1200);
+  return false;
+}
+
+/* A name is required online: without it the scoreboard and callouts are
+   meaningless, and everyone shows up as "Player 2". */
+function requireName() {
+  if (cleanName(myName)) return true;
+  const input = document.getElementById('nameInput');
+  input.classList.add('needsName');
+  input.focus();
+  connStatus.textContent = '⚠️ Enter a nickname first';
+  setTimeout(() => input.classList.remove('needsName'), 1200);
+  return false;
+}
+
 document.getElementById('hostCard').addEventListener('click', () => {
+  if (!requireName()) return;
+  if (!requireName()) return;
   if (!socket || !socket.connected) { connStatus.textContent = '⚠️ Not connected to the server yet'; return; }
   onlineRole = 'host';
   showMenuStep('hostSetup');
 });
 document.getElementById('guestCard').addEventListener('click', () => {
+  if (!requireName()) return;
+  if (!requireName()) return;
   if (!socket || !socket.connected) { connStatus.textContent = '⚠️ Not connected to the server yet'; return; }
   onlineRole = 'guest';
   showMenuStep('guestSetup');
@@ -3602,7 +3765,8 @@ function resumeGame() {
 
 /* Online: REMATCH would desync the two clients mid-match, so it's host-and-local only */
 function syncPauseMenuButtons() {
-  document.getElementById('rematchBtn').classList.toggle('hidden', online);
+  // Online hosts can restart the match from here too; guests can't
+  document.getElementById('rematchBtn').classList.toggle('hidden', online && !isHost);
   document.getElementById('liveWarn').classList.toggle('hidden', !online);
   document.getElementById('pauseTitle').textContent = online ? '⏸ MENU' : '⏸ PAUSED';
   pauseMenu.classList.toggle('liveMatch', online);
@@ -3618,6 +3782,7 @@ function startNewMatch() {
   timerEl.textContent = formatTime(matchTime);
   timerEl.classList.remove('low');
   fpHits = 0; fpAirTime = 0;
+  resetStats();
   hitsEl.textContent = '0';
   airTimeEl.textContent = '0.0';
   roundPause = 0;
@@ -3632,15 +3797,34 @@ function resetPositions() {
   roundMsgEl.style.display = 'none';
 }
 
+/* A breakdown of everything you pulled off, shown when the match ends */
+function statsSummary() {
+  const order = ['diveSave', 'epicSave', 'save', 'clear', 'cleanHit', 'wallShot', 'rally', 'point'];
+  const rows = order
+    .filter(k => stats.counts[k])
+    .map(k => '<div class="sumRow"><span style="color:' + AWARDS[k].colour + '">' +
+              AWARDS[k].label + '</span><span>x' + stats.counts[k] + '</span></div>')
+    .join('');
+  if (!rows && !stats.score) return '';
+  return '<div class="sumBox">' +
+    '<div class="sumTitle">Style points <b>' + stats.score + '</b></div>' + rows +
+    (stats.bestStreak > 2 ? '<div class="sumRow"><span>Best rally</span><span>x' + stats.bestStreak + '</span></div>' : '') +
+    '</div>';
+}
+
 function endGame(titleText, bodyText) {
   state = 'ended';
   const eb = document.getElementById('endBoardBtn');
   if (eb) eb.classList.toggle('hidden', mode !== 'free');
+  const rb = document.getElementById('endRematchBtn');
+  if (rb) rb.textContent = (online && !isHost) ? 'READY FOR A REMATCH' : 'REMATCH';
+  const rn = document.getElementById('rematchNote');
+  if (rn) { rn.classList.add('hidden'); rn.textContent = ''; }
   setHudVisible(false);
   hideClickToPlay();
   if (document.pointerLockElement) document.exitPointerLock();
   endTitle.textContent = titleText;
-  endText.innerHTML = bodyText;
+  endText.innerHTML = bodyText + statsSummary();
   endMenu.classList.remove('hidden');
 }
 
@@ -3664,6 +3848,7 @@ document.getElementById('playBtn').addEventListener('click', () => {
 });
 document.getElementById('resumeBtn').addEventListener('click', resumeGame);
 document.getElementById('rematchBtn').addEventListener('click', () => {
+  if (online) { pauseMenu.classList.add('hidden'); onlineRematch(); return; }
   startNewMatch();
   resumeGame();
 });
@@ -3673,7 +3858,33 @@ document.getElementById('pauseMainBtn').addEventListener('click', () => {
   setHudVisible(false);
   mainMenu.classList.remove('hidden');
 });
+/* Online: play again with the same people, in the same room */
+function onlineRematch() {
+  const note = document.getElementById('rematchNote');
+  note.classList.remove('hidden');
+
+  if (!isHost) {
+    note.textContent = 'Waiting for the host to start another match…';
+    return;
+  }
+  if (!socket || !socket.connected) {
+    note.textContent = '⚠️ Lost connection — go back to the main menu.';
+    return;
+  }
+
+  // Re-roll the map if the host asked for Random, so rematches vary
+  const nextMap = pickMapKey(mapChoice);
+  pendingMapKey = nextMap;
+  socket.emit('rerollMap', { map: nextMap });
+
+  note.textContent = 'Starting a new match…';
+  socket.emit('rematch', null, res => {
+    if (res && !res.ok) note.textContent = '⚠️ ' + res.error;
+  });
+}
+
 document.getElementById('endRematchBtn').addEventListener('click', () => {
+  if (online) { onlineRematch(); return; }
   state = 'starting';
   startNewMatch();
   endMenu.classList.add('hidden');
@@ -4207,6 +4418,9 @@ function pointScored(byPlayer, customMsg) {
   roundPause = 1.6;
   Sound.point();
   addShake(0.16);
+  const iScored = online ? (teamOf(myNum) === byPlayer) : (byPlayer === 1);
+  if (iScored) award('point');
+  stats.streak = 0;
   if (online && isHost && socket) socket.emit('event', { t: 'score', s1: score1, s2: score2, msg });
 }
 
