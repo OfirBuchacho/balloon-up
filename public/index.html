@@ -78,7 +78,9 @@
     position: absolute; left: 50%; transform: translateX(-50%); bottom: -17px;
     font-size: 11px; letter-spacing: 2px; font-weight: 800; color: #ffd166;
   }
-  .dashInd.cooling .dashFill { stroke: #7b7b9c; }
+  .dashInd.cooling .dashFill { stroke: #ffb03a; }
+  .dashInd.empty .dashFill { stroke: #7b7b9c; }
+  .dashInd.empty .dashWord, .dashInd.empty .dashSecs { color: #7b7b9c; }
   .dashInd.cooling .dashIcon { display: none; }
   .dashInd.cooling .dashSecs { display: flex; }
   .dashInd.cooling .dashWord { color: #7b7b9c; }
@@ -522,7 +524,7 @@
   </svg>
   <span class="dashIcon">⚡</span>
   <span class="dashSecs"></span>
-  <span class="dashWord">DASH</span>
+  <span class="dashWord">BOOST</span>
 </div>
 <div id="dash2" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
@@ -531,7 +533,7 @@
   </svg>
   <span class="dashIcon">⚡</span>
   <span class="dashSecs"></span>
-  <span class="dashWord">DASH</span>
+  <span class="dashWord">BOOST</span>
 </div>
 
 <!-- MAIN MENU -->
@@ -891,9 +893,15 @@ const WIN_SCORE = 5;
 const CHARGE_TIME = 1.1;
 const POWER_MIN = 0.55;
 const POWER_MAX = 2.1;
-const DASH_MULT = 1.9;      // speed multiplier while dashing
-const DASH_TIME = 0.6;      // dash duration (s)
-const DASH_CD   = 4.0;      // cooldown between dashes (s)
+/* Boost works like Rocket League: a meter that burns while you hold the key and
+   refills over time. Tap it early and you get a short burst; wait and you get a
+   full one. Diving spends from the same tank. */
+const DASH_MULT   = 1.9;    // speed multiplier while boosting
+const BOOST_FULL  = 1.0;    // a full tank
+const BOOST_BURN  = 1.6;    // tank per second while held  (~0.6s of boost)
+const BOOST_FILL  = 0.10;   // tank per second while recharging (~10s to full)
+const BOOST_MIN   = 0.12;   // you need at least this much to start
+const DIVE_COST   = 0.45;   // a dive spends nearly half a tank
 
 const DIFFICULTY = {
   easy:   { gravity: -1.7, drag: 0.50 },
@@ -1082,7 +1090,102 @@ const fabricTex = canvasTexture(128, 128, (ctx, w, h) => {
    can be switched between matches without reloading the page. */
 const mapMeshes = [];        // everything the current map added to the scene
 
+/* ---------------- Interactive map elements ----------------
+   Bounce pads, portals and laser beams. All three are declared per map and
+   simulated centrally, so adding them to a new map is one line each. */
+const pads = [];      // { x, z, r, power, mesh, cool }
+const portals = [];   // { a:{x,z}, b:{x,z}, r, meshA, meshB, cool }
+const lasers = [];    // { axis, pos, y|x, len, mode, period, phase, on, mesh }
+
+function clearElements() {
+  pads.length = 0;
+  portals.length = 0;
+  lasers.length = 0;
+}
+
+/* A pad that launches whatever lands on it — balloon or player */
+function addBouncePad(x, z, power = 9, r = 1.5) {
+  const base = new THREE.Mesh(
+    new THREE.CylinderGeometry(r, r * 1.1, 0.28, 20),
+    new THREE.MeshStandardMaterial({ color: 0x1f8a5c, roughness: 0.5, emissive: 0x0d3a26 })
+  );
+  base.position.set(x, 0.14, z);
+  base.receiveShadow = true;
+  scene.add(base); trackMap(base);
+
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(r * 0.72, 0.09, 10, 24),
+    new THREE.MeshStandardMaterial({ color: 0x6bffb0, emissive: 0x2fbf7f })
+  );
+  ring.rotation.x = Math.PI / 2;
+  ring.position.set(x, 0.32, z);
+  scene.add(ring); trackMap(ring);
+
+  pads.push({ x, z, r, power, mesh: ring, cool: 0, base });
+}
+
+/* Two linked rings: enter one, come out of the other */
+function addPortal(ax, az, bx, bz, r = 1.4) {
+  function ringAt(px, pz, colour) {
+    const m = new THREE.Mesh(
+      new THREE.TorusGeometry(r, 0.16, 12, 28),
+      new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.6 })
+    );
+    m.position.set(px, r + 0.3, pz);
+    scene.add(m); trackMap(m);
+    return m;
+  }
+  portals.push({
+    a: { x: ax, z: az }, b: { x: bx, z: bz }, r,
+    meshA: ringAt(ax, az, 0x9b5cff),
+    meshB: ringAt(bx, bz, 0xff9f43),
+    cool: 0
+  });
+}
+
+/* Laser beams fired from wall sconces.
+   'horizontal' beams stop the balloon falling past them (it can still rise
+   through from below); 'vertical' beams rise from the floor and block players. */
+function addLaser(opts) {
+  const o = Object.assign({
+    mode: 'horizontal', axis: 'x', y: 3.2, pos: 0,
+    len: ROOM.w, period: 0, phase: 0, on: true
+  }, opts);
+
+  const thick = 0.16;
+  const geo = o.mode === 'vertical'
+    ? new THREE.BoxGeometry(thick, o.height || 4.5, thick)
+    : (o.axis === 'x'
+        ? new THREE.BoxGeometry(o.len, thick, thick)
+        : new THREE.BoxGeometry(thick, thick, o.len));
+
+  const mat = new THREE.MeshStandardMaterial({
+    color: 0xff4d6d, emissive: 0xff2d55, emissiveIntensity: 0.9, transparent: true, opacity: 0.85
+  });
+  const beam = new THREE.Mesh(geo, mat);
+  if (o.mode === 'vertical') beam.position.set(o.x, (o.height || 4.5) / 2, o.z);
+  else beam.position.set(o.axis === 'x' ? 0 : o.pos, o.y, o.axis === 'x' ? o.pos : 0);
+  scene.add(beam); trackMap(beam);
+
+  // Little emitters so the beam reads as coming from the wall
+  if (o.mode !== 'vertical') {
+    const sconce = new THREE.MeshStandardMaterial({ color: 0x555a66, roughness: 0.6 });
+    const half = (o.axis === 'x' ? ROOM.w : ROOM.d) / 2;
+    [-1, 1].forEach(sgn => {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 10), sconce);
+      c.rotation.z = Math.PI / 2;
+      if (o.axis === 'x') c.position.set(sgn * half, o.y, o.pos);
+      else { c.rotation.z = 0; c.rotation.x = Math.PI / 2; c.position.set(o.pos, o.y, sgn * half); }
+      scene.add(c); trackMap(c);
+    });
+  }
+
+  o.mesh = beam;
+  lasers.push(o);
+}
+
 function clearMap() {
+  clearElements();
   mapMeshes.forEach(m => {
     scene.remove(m);
     if (m.geometry) m.geometry.dispose();
@@ -1325,6 +1428,14 @@ obstacles.push({
 });
 
 
+
+  // --- interactive elements ---
+  addBouncePad(-6.0, 4.5, 9.5);                    // launch pad on the open floor
+  addBouncePad(6.5, -3.5, 9.0);
+  addPortal(-11.5, 8.0, 11.5, -8.0);               // corner to corner
+  addLaser({ mode: 'horizontal', axis: 'x', y: 3.4, pos: -4.0, len: ROOM.w });
+  addLaser({ mode: 'horizontal', axis: 'z', y: 4.2, pos: 6.0, len: ROOM.d,
+             period: 5, phase: 1.5, duty: 0.6 });
 }
 
 /* Shared furniture helpers, used by several maps */
@@ -1464,6 +1575,14 @@ function buildGym() {
   addBox(0.5, 0, 6.8, 1.5, 0.8, 1.5, 0x6b3fa0, { extra: true });   // foam roller crate
   addBox(-6.5, 0, 4.2, 2.6, 0.45, 1.2, 0x2f7d6d, { extra: true }); // step platform
   addBox(-6.5, 0.45, 4.2, 2.4, 0.4, 1.0, 0x246054, { extra: true });
+
+  // --- interactive elements ---
+  addBouncePad(0, 1.5, 10.5, 1.8);                 // the big platform launcher
+  addBouncePad(-9.5, -2.0, 9.0);
+  addPortal(-11.0, 7.5, 11.0, -6.0);
+  addLaser({ mode: 'horizontal', axis: 'x', y: 3.8, pos: 2.0, len: ROOM.w });
+  addLaser({ mode: 'vertical', x: 4.5, z: 0.5, height: 5.0, period: 4, phase: 0, duty: 0.5 });
+  addLaser({ mode: 'vertical', x: -4.5, z: 0.5, height: 5.0, period: 4, phase: 2, duty: 0.5 });
 }
 
 /* ---------------- shared helpers for the new maps ---------------- */
@@ -1580,6 +1699,13 @@ function buildOffice() {
   addBox(2.0, 0, 7.5, 2.0, 1.2, 2.0, 0x8a6a3f, { extra: true });    // cardboard box
   addBox(4.6, 0, 7.9, 1.8, 2.1, 1.8, 0x94734a, { extra: true });
   addBox(-2.5, 0, 5.0, 2.4, 0.6, 1.6, 0x5d6570, { extra: true });   // stacked files
+
+  // --- interactive elements ---
+  addBouncePad(5.5, 5.5, 9.0);
+  addBouncePad(-8.0, 1.5, 9.0);
+  addPortal(-11.0, -7.0, 10.5, 7.5);
+  addLaser({ mode: 'horizontal', axis: 'z', y: 3.6, pos: 3.0, len: ROOM.d });
+  addLaser({ mode: 'vertical', x: 0, z: 4.5, height: 4.5, period: 5, phase: 1, duty: 0.45 });
 }
 
 /* ---------------- KITCHEN 🍳 ---------------- */
@@ -1663,6 +1789,14 @@ function buildKitchen() {
   addBox(7.5, 0, 6.5, 1.8, 1.4, 1.8, 0xb5563f, { extra: true });   // crate of veg
   addBox(9.6, 0, 4.2, 1.6, 2.2, 1.6, 0x6f8f5f, { extra: true });   // water bottles
   addBox(-9.5, 0, 1.5, 2.2, 1.0, 2.2, 0xcfc6b2, { extra: true });  // flour sacks
+
+  // --- interactive elements ---
+  addBouncePad(-6.5, 5.5, 9.5);
+  addBouncePad(8.5, 1.0, 9.0);
+  addPortal(-11.5, -6.0, 11.5, 6.5);
+  addLaser({ mode: 'horizontal', axis: 'x', y: 4.0, pos: 4.5, len: ROOM.w,
+             period: 6, phase: 2, duty: 0.55 });
+  addLaser({ mode: 'vertical', x: -2.0, z: -4.5, height: 5.0, period: 4.5, phase: 0.5, duty: 0.5 });
 }
 
 /* ---------------- KIDS ROOM 🧸 ---------------- */
@@ -1738,6 +1872,14 @@ function buildKidsRoom() {
   addBox(-2.0, 0, 8.0, 1.6, 1.0, 1.6, 0xd95f43, { extra: true });
   addBox(-4.2, 0, 7.2, 1.4, 1.9, 1.4, 0x8c4fb0, { extra: true });
   addBox(0.5, 0, 2.5, 1.8, 0.7, 1.8, 0x4f9d5c, { extra: true });
+
+  // --- interactive elements ---
+  addBouncePad(2.0, 3.0, 11.0, 1.8);               // the trampoline of the room
+  addBouncePad(-3.0, -2.0, 9.5);
+  addPortal(-11.0, 8.0, 11.0, -4.0);
+  addLaser({ mode: 'horizontal', axis: 'x', y: 3.2, pos: 1.5, len: ROOM.w });
+  addLaser({ mode: 'horizontal', axis: 'z', y: 4.6, pos: -2.0, len: ROOM.d,
+             period: 5, phase: 2.5, duty: 0.5 });
 }
 
 /* ---------------- BEDROOM 🛏️ ---------------- */
@@ -1808,6 +1950,13 @@ function buildBedroom() {
   addBox(-6.0, 0, 7.5, 1.8, 1.2, 1.8, 0x8a6a3f, { extra: true });
   addBox(1.5, 0, 8.2, 2.2, 0.9, 1.6, 0x5a8c6e, { extra: true });
   addBox(8.5, 0, 3.0, 1.4, 1.8, 1.4, 0x9a6b3f, { extra: true });
+
+  // --- interactive elements ---
+  addBouncePad(-2.5, 6.0, 9.5);
+  addBouncePad(6.0, -1.0, 9.0);
+  addPortal(-11.0, 7.0, 11.0, -7.5);
+  addLaser({ mode: 'horizontal', axis: 'x', y: 3.6, pos: 2.5, len: ROOM.w });
+  addLaser({ mode: 'vertical', x: 2.0, z: 3.0, height: 4.5, period: 5, phase: 1.5, duty: 0.45 });
 }
 
 /* ---------------- map registry ---------------- */
@@ -2068,6 +2217,17 @@ const Sound = (() => {
     dive() {                        // committing to the leap
       noise({ dur: 0.36, gain: 0.07, freq: 260, sweepTo: 2200 });
       tone({ freq: 180, to: 90, dur: 0.22, type: 'triangle', gain: 0.08 });
+    },
+    pad() {                          // a bounce pad launches something
+      tone({ freq: 420, to: 980, dur: 0.20, type: 'sine', gain: 0.11 });
+      noise({ dur: 0.10, gain: 0.05, freq: 800, sweepTo: 2200 });
+    },
+    portal() {                       // stepping through a portal
+      tone({ freq: 700, to: 250, dur: 0.24, type: 'sine', gain: 0.09 });
+      tone({ freq: 350, to: 1100, dur: 0.24, type: 'sine', gain: 0.07, delay: 0.05 });
+    },
+    laser() {                        // the balloon striking a beam
+      tone({ freq: 1500, to: 700, dur: 0.10, type: 'square', gain: 0.05 });
     },
     dashReady() {                    // dash is charged again
       tone({ freq: 880, dur: 0.07, type: 'sine', gain: 0.05 });
@@ -2381,7 +2541,7 @@ function makePlayer(slot, color) {
     pos: new THREE.Vector3(sp.x, 0, sp.z), vy: 0, onGround: true,
     yaw: sp.yaw, pitch: 0, slapTimer: 0, punchAnim: 0,
     charging: false, charge: 0, dashTimer: 0, dashCd: 0,
-  diveTimer: 0, diveCd: 0, getUpTimer: 0, diveDir: new THREE.Vector3(0, 0, -1),
+  diveTimer: 0, diveCd: 0, getUpTimer: 0, boost: BOOST_FULL, boosting: false, diveDir: new THREE.Vector3(0, 0, -1),
     active: slot < 2,
     body: makeBody(color)
   };
@@ -2399,11 +2559,22 @@ const p2 = players[1];
 function activePlayers() { return players.filter(p => p.active); }
 function playerByNum(n) { return players[n - 1]; }
 
+/* Called every frame: burn while held, refill otherwise */
+function updateBoost(pl, held, dt) {
+  if (held && pl.boost > 0 && !pl.getUpTimer) {
+    pl.boosting = true;
+    pl.boost = Math.max(0, pl.boost - BOOST_BURN * dt);
+    if (pl.boost <= 0) pl.boosting = false;
+  } else {
+    if (pl.boosting) pl.boosting = false;
+    pl.boost = Math.min(BOOST_FULL, pl.boost + BOOST_FILL * dt);
+  }
+}
+
 function tryDash(pl) {
-  if (pl.dashCd > 0) return;
-  if (!online || pl === myPlayer()) Sound.dash();
-  pl.dashTimer = DASH_TIME;
-  pl.dashCd = DASH_CD;
+  if (pl.boost < BOOST_MIN) return;       // not enough in the tank to be worth it
+  if (!pl.boosting && (!online || pl === myPlayer())) Sound.dash();
+  pl.boosting = true;
 }
 
 /* ================= INPUT ================= */
@@ -2697,6 +2868,114 @@ function formatTime(t) {
 }
 
 /* ================= MENU LOGIC ================= */
+/* ---------- Map element simulation ---------- */
+let elementClock = 0;
+function updateElements(dt) {
+  elementClock += dt;
+  const now = elementClock;
+
+  /* Lasers: some pulse on and off so players must time their runs */
+  lasers.forEach(L => {
+    if (L.period > 0) {
+      const t = (now + (L.phase || 0)) % L.period;
+      L.on = t < L.period * (L.duty || 0.55);
+    }
+    if (L.mesh) {
+      L.mesh.visible = L.on;
+      L.mesh.material.opacity = L.on ? (0.7 + Math.sin(now * 9) * 0.15) : 0;
+    }
+  });
+
+  /* Bounce pads: launch the balloon, and players who land on them */
+  pads.forEach(pad => {
+    if (pad.cool > 0) pad.cool -= dt;
+    pad.mesh.scale.setScalar(1 + Math.sin(now * 3) * 0.05);
+
+    const bx = balloon.position.x - pad.x, bz = balloon.position.z - pad.z;
+    if (pad.cool <= 0 &&
+        Math.hypot(bx, bz) < pad.r + BALLOON_R &&
+        balloon.position.y < 1.4 && balloonVel.y < 1) {
+      balloonVel.y = pad.power;
+      balloonVel.x += bx * 0.5;
+      balloonVel.z += bz * 0.5;
+      pad.cool = 0.35;
+      Sound.pad();
+      spawnImpact(new THREE.Vector3(pad.x, 0.5, pad.z), 1.2);
+    }
+
+    players.forEach(pl => {
+      if (online && !pl.active) return;
+      const px = pl.pos.x - pad.x, pz = pl.pos.z - pad.z;
+      if (Math.hypot(px, pz) < pad.r && pl.pos.y < 0.6 && pl.vy <= 0.1) {
+        pl.vy = pad.power * 0.85;
+        pl.onGround = false;
+        if (!online || pl === myPlayer()) Sound.pad();
+      }
+    });
+  });
+
+  /* Portals: step in one side, appear at the other */
+  portals.forEach(pt => {
+    if (pt.cool > 0) { pt.cool -= dt; return; }
+    const spin = now * 1.6;
+    pt.meshA.rotation.z = spin;
+    pt.meshB.rotation.z = -spin;
+
+    const tryPair = (from, to) => {
+      const d2 = Math.hypot(balloon.position.x - from.x, balloon.position.z - from.z);
+      if (d2 < pt.r && balloon.position.y < pt.r * 2 + 0.6) {
+        balloon.position.set(to.x, balloon.position.y, to.z);
+        balloonNet.target.set(to.x, balloon.position.y, to.z);
+        pt.cool = 0.8;
+        Sound.portal();
+        return true;
+      }
+      players.forEach(pl => {
+        if (online && !pl.active) return;
+        const pd = Math.hypot(pl.pos.x - from.x, pl.pos.z - from.z);
+        if (pd < pt.r && pl.pos.y < pt.r * 2) {
+          pl.pos.x = to.x; pl.pos.z = to.z;
+          pt.cool = 0.8;
+          if (!online || pl === myPlayer()) Sound.portal();
+        }
+      });
+      return false;
+    };
+    if (!tryPair(pt.a, pt.b)) tryPair(pt.b, pt.a);
+  });
+}
+
+/* Lasers act on the balloon inside the physics step */
+function laserCollide() {
+  lasers.forEach(L => {
+    if (!L.on) return;
+    const p = balloon.position;
+
+    if (L.mode === 'vertical') {
+      const d2 = Math.hypot(p.x - L.x, p.z - L.z);
+      if (d2 < BALLOON_R + 0.2 && p.y < (L.height || 4.5)) {
+        const n = new THREE.Vector3(p.x - L.x, 0, p.z - L.z).normalize();
+        p.addScaledVector(n, (BALLOON_R + 0.25) - d2);
+        if (balloonVel.dot(n) < 0) balloonVel.addScaledVector(n, -balloonVel.dot(n) * 1.6);
+        Sound.laser();
+      }
+      return;
+    }
+
+    /* Horizontal beam: a floor in the air. The balloon can rise through it from
+       below, but never fall past it — that's what keeps rallies alive up high. */
+    const along = (L.axis === 'x') ? p.z : p.x;
+    if (Math.abs(along - L.pos) > BALLOON_R + 0.25) return;
+    const gap = p.y - L.y;
+    if (gap < BALLOON_R && gap > -BALLOON_R && balloonVel.y < 0) {
+      p.y = L.y + BALLOON_R;
+      balloonVel.y = Math.abs(balloonVel.y) * 0.55 + 0.6;
+      Sound.laser();
+      spawnImpact(p.clone(), 0.8);
+    }
+  });
+}
+
 /* ---------- Action scoring ----------
    Points for playing well, not just for winning the rally. Each award pops on
    screen and is tallied for the end-of-match summary. */
@@ -2778,8 +3057,9 @@ const DIVE_REACH = 1.6;             // extra slap range while diving
 /* A dive: dash while aiming down and you launch forward and low, with extra
    reach, at the cost of a longer cooldown and a moment on the floor afterwards. */
 function tryDive(pl, cam) {
-  if (pl.diveCd > 0 || pl.diveTimer > 0) return false;
+  if (pl.diveTimer > 0 || pl.getUpTimer > 0) return false;
   if (!pl.onGround) return false;
+  if (pl.boost < DIVE_COST) return false;        // dives come out of the same tank
 
   const dir = new THREE.Vector3();
   cam.getWorldDirection(dir);
@@ -2790,7 +3070,7 @@ function tryDive(pl, cam) {
   flat.normalize();
 
   pl.diveTimer = DIVE_TIME;
-  pl.diveCd = DIVE_CD;
+  pl.boost = Math.max(0, pl.boost - DIVE_COST);
   pl.diveDir = flat;
   pl.vy = 2.2;                                   // a shallow leap, not a jump
   pl.getUpTimer = 0;
@@ -4271,7 +4551,12 @@ function refreshControlsHint() {
     ['Slap',   'Hold <span class="howKey">Left Click</span> to charge, release to hit. ' +
                'A longer charge sends the balloon further.'],
     ['Jump',   k(binds.jump)],
-    ['Boost',  k(binds.dash) + ' for a burst of speed'],
+    ['Boost',  'Hold ' + k(binds.dash) + '. The meter burns while held and refills over ' +
+               'about ten seconds — a short tap spends only part of it.'],
+    ['Pads',    'Green pads launch you and the balloon high into the air.'],
+    ['Portals', 'Step into a glowing ring to appear at its partner across the room.'],
+    ['Lasers',  'Red beams stop the balloon falling past them, so rallies stay high. ' +
+                'Upright beams pulse on and off and will block your path.'],
     ['Save',   'A balloon below chest height is scooped upward automatically — ' +
                'you cannot spike it into the floor by mistake.'],
     ['Dive',   'Aim down and press ' + k(binds.dash) +
@@ -4724,6 +5009,7 @@ function updateBalloon(dt) {
     if (box.extra && !extrasEnabled) continue;
     collideBalloonWithBox(box);
   }
+  laserCollide();
   nudgeRestingBalloon(dt);
   balloonSafetyValve(dt);
   floorWatchdog(dt);
@@ -4833,6 +5119,12 @@ function resolvePlayerBoxCollision(pl, box) {
 }
 
 function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
+  // Update the boost tank first so this frame moves at the right speed
+  const boostHeld = (!online || pl === myPlayer())
+    ? (!!keys[binds.dash] || !!pl.touchBoost)
+    : !!pl.netBoosting;
+  updateBoost(pl, boostHeld, dt);
+
   const forward = new THREE.Vector3(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw));
   const rightv  = new THREE.Vector3(-forward.z, 0, forward.x);
   const move = new THREE.Vector3();
@@ -4870,12 +5162,11 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   if (committed) move.set(0, 0, 0);              // no steering mid-dive or while getting up
   pl.moving = pl.moving || move.lengthSq() > 0;
   if (move.lengthSq() > 0) {
-    const spd = PLAYER.speed * (pl.dashTimer > 0 ? DASH_MULT : 1) * analog;
+    const spd = PLAYER.speed * (pl.boosting ? DASH_MULT : 1) * analog;
     move.normalize().multiplyScalar(spd * dt);
     pl.pos.add(move);
   }
-  if (pl.dashTimer > 0) pl.dashTimer -= dt;
-  if (pl.dashCd > 0) pl.dashCd -= dt;
+
 
   const m = PLAYER.radius + 0.05;
   pl.pos.x = Math.max(-ROOM.w/2 + m, Math.min(ROOM.w/2 - m, pl.pos.x));
@@ -5009,6 +5300,7 @@ function stepGame(dt) {
     }
 
     applyTouchLook();
+    if (!online || isHost) updateElements(dt);   // host owns element physics
     netTick(dt);
     updateImpacts(dt);
     updateTrail(dt, balloonVel.length(), balloon.position);
@@ -5036,39 +5328,25 @@ function stepGame(dt) {
       const secs = el.querySelector('.dashSecs');
       const CIRC = 201;                       // circumference of the r=32 ring
 
-      if (pl.dashTimer > 0) {
-        // Actively dashing: ring full and bright so you can see the burst
-        el.classList.remove('cooling');
-        if (fill) fill.style.strokeDashoffset = '0';
+      const tank = pl.boost / BOOST_FULL;
+      if (fill) fill.style.strokeDashoffset = String(CIRC * (1 - tank));
+      if (secs) secs.textContent = Math.round(tank * 100) + '%';
+      el.classList.toggle('cooling', tank < 0.999);
+      el.classList.toggle('empty', tank < BOOST_MIN);
+      if (IS_TOUCH && pl === myPlayer()) {
+        const b = document.getElementById('btnDash');
+        if (b) {
+          b.classList.toggle('disabled', tank < BOOST_MIN);
+          b.textContent = tank >= 0.999 ? 'BOOST' : Math.round(tank * 100) + '%';
+        }
+      }
+      if (tank >= 0.999 && !pl.dashWasReady) {
+        pl.dashWasReady = true;
+        el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready');
+        if (!online || pl === myPlayer()) Sound.dashReady();
+        setTimeout(() => el.classList.remove('ready'), 500);
+      } else if (tank < 0.999) {
         pl.dashWasReady = false;
-      } else if (pl.dashCd > 0) {
-        // Recharging: the ring fills back up as the cooldown runs down
-        el.classList.add('cooling');
-        if (IS_TOUCH && pl === myPlayer()) {
-          const b = document.getElementById('btnDash');
-          if (b) { b.classList.add('disabled'); b.textContent = pl.dashCd.toFixed(1); }
-        }
-        el.classList.remove('ready');
-        const progress = 1 - (pl.dashCd / DASH_CD);
-        if (fill) fill.style.strokeDashoffset = String(CIRC * (1 - progress));
-        if (secs) secs.textContent = pl.dashCd.toFixed(1);
-        pl.dashWasReady = false;
-      } else {
-        // Ready — flash once at the moment it recharges
-        el.classList.remove('cooling');
-        if (fill) fill.style.strokeDashoffset = '0';
-        if (IS_TOUCH && pl === myPlayer()) {
-          const b = document.getElementById('btnDash');
-          if (b) { b.classList.remove('disabled'); b.textContent = 'DASH'; }
-        }
-        if (!pl.dashWasReady) {
-          pl.dashWasReady = true;
-          el.classList.remove('ready');
-          void el.offsetWidth;               // restart the animation
-          el.classList.add('ready');
-          if (!online || pl === myPlayer()) Sound.dashReady();
-          setTimeout(() => el.classList.remove('ready'), 500);
-        }
       }
     });
 
