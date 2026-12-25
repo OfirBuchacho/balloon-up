@@ -26,6 +26,7 @@ A 3D browser game: you're tiny, the living room is giant, and the balloon must n
 | Look | Mouse | auto-aims at balloon |
 | Slap | Hold Left Click, release | Hold Right Shift, release |
 | Pause | Esc | Esc |
+| Switch view (first / third person) | V | V (both halves) |
 
 ## Running locally
 
@@ -41,3 +42,23 @@ Then open http://localhost:3000
 Three.js (r128) for 3D, Node.js + Express + Socket.io for the online rooms.
 Balloon physics are host-authoritative; the guest predicts locally and is
 corrected 20 times a second.
+
+## Art
+
+The models are made with Blender and exported as `.glb`:
+
+- `public/models` — what the game loads: player, first-person hands, balloon, and for every finished map its room and its baked light
+- `public/js/art.js` — loads the models and dresses the game with them. If a model is missing, the game falls back to its original look
+- `art` — the sources: `.blend` files to open in Blender 5.3 or newer, and the Python code that builds the models
+- `art/MAPS.md` — how to build the next map, step by step (Hebrew)
+
+`<map>.glb` and `<map>_light.jpg` belong together: always replace both.
+
+## Tests
+
+They play the real game in a browser without a window. Linux only; running the game itself needs none of this.
+
+```bash
+bash art/tools/setup.sh
+node tests/run.mjs
+```

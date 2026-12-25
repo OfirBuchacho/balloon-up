@@ -34,6 +34,17 @@
     font-size: 18px; backdrop-filter: blur(4px);
   }
   #hudFree .big { font-size: 26px; font-weight: 700; }
+  #btnView {
+    position: fixed; left: 16px; bottom: 16px; z-index: 8; display: flex; align-items: center; gap: 9px;
+    background: rgba(20,20,30,0.55); color: #fff; border: none; border-radius: 12px; padding: 8px 13px 8px 9px;
+    font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
+  }
+  #btnView .viewKey {
+    min-width: 26px; box-sizing: border-box; padding: 3px 7px; border-radius: 6px; text-align: center;
+    background: #ffd166; color: #1a1626; font-weight: 800;
+  }
+  #btnView svg { display: none; }
+  #btnView:active { filter: brightness(1.25); }
   #roundMsg {
     position: fixed; top: 84px; left: 50%; transform: translateX(-50%); z-index: 6;
     color: #ffd166; font-size: 28px; font-weight: 800;
@@ -388,11 +399,11 @@
     .chargeWrap { bottom: 148px; width: 140px; }
     .menu h1 { font-size: clamp(28px, 8vw, 44px); }
     .modeCards { flex-direction: column; gap: 10px; }
-    .modeCard { width: min(88vw, 340px); padding: 12px 14px; }
+    .modeCard { width: min(88vw, 340px); box-sizing: border-box; padding: 12px 14px; }
     .modeCard .icon { font-size: 30px; }
     .modeCard .name { font-size: 19px; margin: 4px 0 3px; }
     .modeCard .desc { font-size: 12px; }
-    .matchCard, .setGroup { width: 94vw; padding: 12px 14px; }
+    .matchCard, .setGroup { width: 100%; max-width: 94vw; box-sizing: border-box; padding: 12px 14px; }
     .matchCard .settingLabel, .setLabel { min-width: 96px; max-width: 96px; font-size: 14px; }
     .pill { font-size: 14px; padding: 6px 13px; }
     #playBtn { font-size: 22px; padding: 13px 46px; }
@@ -400,6 +411,20 @@
     #roomCode { font-size: 44px; letter-spacing: 8px; }
     #hudFree, #scoreboard { font-size: 15px; padding: 6px 12px; }
     #scoreboard .p1, #scoreboard .p2, #scoreRow { font-size: 17px; }
+  }
+  @media (pointer: coarse) {              /* on a phone the view button sits under the pause button */
+    #btnView {
+      left: auto; bottom: auto; right: 14px; top: 68px; width: 46px; height: 46px; padding: 0;
+      justify-content: center; border-radius: 50%; background: rgba(20,20,32,0.7); touch-action: none;
+    }
+    #btnView .viewKey, #btnView .viewName { display: none; }
+    #btnView svg { display: block; }
+    #hudFree { left: 14px; right: auto; top: 14px; }
+  }
+  @media (pointer: coarse) and (orientation: portrait) {
+    .chargeWrap { bottom: 252px !important; }      /* above the buttons, not behind them */
+    #timingMsg { top: 126px !important; }
+    #awardFeed { top: 160px !important; }
   }
   #boardList {
     width: min(640px, 94vw); margin: 14px 0 6px;
@@ -442,9 +467,24 @@
     75% { transform: translateX(7px); }
   }
   #awardFeed {
-    position: fixed; right: 18px; top: 96px; z-index: 6;
-    display: flex; flex-direction: column; gap: 6px; align-items: flex-end;
+    position: fixed; left: 50%; transform: translateX(-50%); top: 72px; z-index: 6;
+    display: flex; flex-direction: column; gap: 6px; align-items: center;
     pointer-events: none;
+  }
+  #timingMsg {
+    position: fixed; left: 50%; transform: translateX(-50%) scale(0.8); top: 22px;
+    z-index: 7; pointer-events: none; opacity: 0;
+    font-size: 30px; font-weight: 900; letter-spacing: 4px;
+    text-shadow: 0 3px 12px rgba(0,0,0,0.75);
+  }
+  body.duel #timingMsg { top: 104px; }       /* below the scoreboard */
+  body.duel #awardFeed { top: 156px; }
+  #timingMsg.show { animation: timingPop 0.8s ease-out; }
+  @keyframes timingPop {
+    0%   { opacity: 0; transform: translateX(-50%) scale(0.8); }
+    18%  { opacity: 1; transform: translateX(-50%) scale(1.14); }
+    75%  { opacity: 1; transform: translateX(-50%) scale(1); }
+    100% { opacity: 0; transform: translateX(-50%) scale(1); }
   }
   .awardItem {
     display: flex; align-items: center; gap: 12px;
@@ -452,15 +492,16 @@
     font-weight: 800; letter-spacing: 1px; font-size: 16px;
     animation: awardIn 0.28s ease-out; transition: opacity 0.5s, transform 0.5s;
   }
-  .awardItem.fade { opacity: 0; transform: translateX(28px); }
+  .awardItem.fade { opacity: 0; transform: translateY(-14px); }
   .awardPts { font-family: monospace; font-size: 15px; opacity: 0.85; }
   @keyframes awardIn {
-    from { opacity: 0; transform: translateX(34px); }
-    to   { opacity: 1; transform: translateX(0); }
+    from { opacity: 0; transform: translateY(-16px) scale(0.92); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
   }
   #scoreTotal { font-size: 15px; color: #ffd166; font-weight: 700; }
   @media (max-width: 900px), (pointer: coarse) {
-    #awardFeed { top: 70px; right: 10px; }
+    #awardFeed, body.duel #awardFeed { top: 104px; }
+    #timingMsg, body.duel #timingMsg { font-size: 22px; top: 70px; }
     .awardItem { font-size: 13px; padding: 4px 10px; }
   }
   .sumBox {
@@ -507,6 +548,7 @@
   <div>Air time: <span id="airTime" class="big">0.0</span>s</div>
   <div>Style: <span id="stylePts" class="big">0</span></div>
 </div>
+<button id="btnView" class="hidden" type="button"><span class="viewKey">V</span><span class="viewName">1st person</span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2.6-4.6 6-7 10-7s7.4 2.4 10 7c-2.6 4.6-6 7-10 7s-7.4-2.4-10-7z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
 <div id="roundMsg"></div>
 <div id="divider" class="hidden"></div>
 <div id="frame1" class="playerFrame hidden"></div>
@@ -783,6 +825,11 @@
   <div class="setGroup">
     <div class="setTitle">Display</div>
     <div class="setRow">
+      <span class="setLabel">Camera view</span>
+      <button class="pill vBtn selected" data-v="first">1st person</button>
+      <button class="pill vBtn" data-v="third">3rd person</button>
+    </div>
+    <div class="setRow">
       <span class="setLabel">Shadows</span>
       <button id="shadowBtn" class="pill toggle on">ON</button>
     </div>
@@ -848,6 +895,7 @@
 
 <div id="confetti" class="hidden"></div>
 <div id="saveMsg"></div>
+<div id="timingMsg"></div>
 <div id="awardFeed"></div>
 <div id="netMsg"></div>
 <div id="clickToPlay" class="hidden">
@@ -860,6 +908,12 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<!-- The new look: models made in Blender, loaded from public/models. Without them the game keeps its original look. -->
+<script src="js/GLTFLoader.js"></script>
+<script src="js/player-anim.js"></script>
+<script src="js/hand-view.js"></script>
+<script src="js/room.js"></script>
+<script src="js/art.js"></script>
 <script>
 "use strict";
 
@@ -949,7 +1003,8 @@ document.body.appendChild(renderer.domElement);
 const camera1 = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, 0.05, 90);
 const camera2 = new THREE.PerspectiveCamera(74, (innerWidth/2)/innerHeight, 0.05, 90);
 
-scene.add(new THREE.AmbientLight(0xffe6cf, 0.22));
+const ambient = new THREE.AmbientLight(0xffe6cf, 0.22);
+scene.add(ambient);
 // Warm/cool hemisphere: lamp glow from above, wooden floor bounce from below
 const hemi = new THREE.HemisphereLight(0xffe0b3, 0x5a3d26, 0.5);
 scene.add(hemi);
@@ -1090,109 +1145,22 @@ const fabricTex = canvasTexture(128, 128, (ctx, w, h) => {
    can be switched between matches without reloading the page. */
 const mapMeshes = [];        // everything the current map added to the scene
 
-/* ---------------- Interactive map elements ----------------
-   Bounce pads, portals and laser beams. All three are declared per map and
-   simulated centrally, so adding them to a new map is one line each. */
-const pads = [];      // { x, z, r, power, mesh, cool }
-const portals = [];   // { a:{x,z}, b:{x,z}, r, meshA, meshB, cool }
-const lasers = [];    // { axis, pos, y|x, len, mode, period, phase, on, mesh }
-
-function clearElements() {
-  pads.length = 0;
-  portals.length = 0;
-  lasers.length = 0;
-}
-
-/* A pad that launches whatever lands on it — balloon or player */
-function addBouncePad(x, z, power = 9, r = 1.5) {
-  const base = new THREE.Mesh(
-    new THREE.CylinderGeometry(r, r * 1.1, 0.28, 20),
-    new THREE.MeshStandardMaterial({ color: 0x1f8a5c, roughness: 0.5, emissive: 0x0d3a26 })
-  );
-  base.position.set(x, 0.14, z);
-  base.receiveShadow = true;
-  scene.add(base); trackMap(base);
-
-  const ring = new THREE.Mesh(
-    new THREE.TorusGeometry(r * 0.72, 0.09, 10, 24),
-    new THREE.MeshStandardMaterial({ color: 0x6bffb0, emissive: 0x2fbf7f })
-  );
-  ring.rotation.x = Math.PI / 2;
-  ring.position.set(x, 0.32, z);
-  scene.add(ring); trackMap(ring);
-
-  pads.push({ x, z, r, power, mesh: ring, cool: 0, base });
-}
-
-/* Two linked rings: enter one, come out of the other */
-function addPortal(ax, az, bx, bz, r = 1.4) {
-  function ringAt(px, pz, colour) {
-    const m = new THREE.Mesh(
-      new THREE.TorusGeometry(r, 0.16, 12, 28),
-      new THREE.MeshStandardMaterial({ color: colour, emissive: colour, emissiveIntensity: 0.6 })
-    );
-    m.position.set(px, r + 0.3, pz);
-    scene.add(m); trackMap(m);
-    return m;
-  }
-  portals.push({
-    a: { x: ax, z: az }, b: { x: bx, z: bz }, r,
-    meshA: ringAt(ax, az, 0x9b5cff),
-    meshB: ringAt(bx, bz, 0xff9f43),
-    cool: 0
-  });
-}
-
-/* Laser beams fired from wall sconces.
-   'horizontal' beams stop the balloon falling past them (it can still rise
-   through from below); 'vertical' beams rise from the floor and block players. */
-function addLaser(opts) {
-  const o = Object.assign({
-    mode: 'horizontal', axis: 'x', y: 3.2, pos: 0,
-    len: ROOM.w, period: 0, phase: 0, on: true
-  }, opts);
-
-  const thick = 0.16;
-  const geo = o.mode === 'vertical'
-    ? new THREE.BoxGeometry(thick, o.height || 4.5, thick)
-    : (o.axis === 'x'
-        ? new THREE.BoxGeometry(o.len, thick, thick)
-        : new THREE.BoxGeometry(thick, thick, o.len));
-
-  const mat = new THREE.MeshStandardMaterial({
-    color: 0xff4d6d, emissive: 0xff2d55, emissiveIntensity: 0.9, transparent: true, opacity: 0.85
-  });
-  const beam = new THREE.Mesh(geo, mat);
-  if (o.mode === 'vertical') beam.position.set(o.x, (o.height || 4.5) / 2, o.z);
-  else beam.position.set(o.axis === 'x' ? 0 : o.pos, o.y, o.axis === 'x' ? o.pos : 0);
-  scene.add(beam); trackMap(beam);
-
-  // Little emitters so the beam reads as coming from the wall
-  if (o.mode !== 'vertical') {
-    const sconce = new THREE.MeshStandardMaterial({ color: 0x555a66, roughness: 0.6 });
-    const half = (o.axis === 'x' ? ROOM.w : ROOM.d) / 2;
-    [-1, 1].forEach(sgn => {
-      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.28, 0.5, 10), sconce);
-      c.rotation.z = Math.PI / 2;
-      if (o.axis === 'x') c.position.set(sgn * half, o.y, o.pos);
-      else { c.rotation.z = 0; c.rotation.x = Math.PI / 2; c.position.set(o.pos, o.y, sgn * half); }
-      scene.add(c); trackMap(c);
-    });
-  }
-
-  o.mesh = beam;
-  lasers.push(o);
-}
-
 function clearMap() {
-  clearElements();
-  mapMeshes.forEach(m => {
-    scene.remove(m);
-    if (m.geometry) m.geometry.dispose();
-  });
+  mapMeshes.forEach(dropFromMap);
   mapMeshes.length = 0;
   obstacles.length = 0;
   extraMeshes.length = 0;
+}
+
+/* Takes something out of the world and frees it, except models that are reused */
+function dropFromMap(m) {
+  scene.remove(m);
+  m.traverse(o => {
+    if (o.userData.ownMaterial) o.material.dispose();
+    if (o.userData.shared || !o.geometry) return;
+    o.geometry.dispose();
+    [].concat(o.material).forEach(k => k && k.dispose());
+  });
 }
 
 function trackMap(o) { if (o) mapMeshes.push(o); return o; }
@@ -1426,16 +1394,6 @@ obstacles.push({
   min: new THREE.Vector3(-5.5 - 0.7, 0, 4.5 - 0.7),
   max: new THREE.Vector3(-5.5 + 0.7, 1.5, 4.5 + 0.7)
 });
-
-
-
-  // --- interactive elements ---
-  addBouncePad(-6.0, 4.5, 9.5);                    // launch pad on the open floor
-  addBouncePad(6.5, -3.5, 9.0);
-  addPortal(-11.5, 8.0, 11.5, -8.0);               // corner to corner
-  addLaser({ mode: 'horizontal', axis: 'x', y: 3.4, pos: -4.0, len: ROOM.w });
-  addLaser({ mode: 'horizontal', axis: 'z', y: 4.2, pos: 6.0, len: ROOM.d,
-             period: 5, phase: 1.5, duty: 0.6 });
 }
 
 /* Shared furniture helpers, used by several maps */
@@ -1575,14 +1533,6 @@ function buildGym() {
   addBox(0.5, 0, 6.8, 1.5, 0.8, 1.5, 0x6b3fa0, { extra: true });   // foam roller crate
   addBox(-6.5, 0, 4.2, 2.6, 0.45, 1.2, 0x2f7d6d, { extra: true }); // step platform
   addBox(-6.5, 0.45, 4.2, 2.4, 0.4, 1.0, 0x246054, { extra: true });
-
-  // --- interactive elements ---
-  addBouncePad(0, 1.5, 10.5, 1.8);                 // the big platform launcher
-  addBouncePad(-9.5, -2.0, 9.0);
-  addPortal(-11.0, 7.5, 11.0, -6.0);
-  addLaser({ mode: 'horizontal', axis: 'x', y: 3.8, pos: 2.0, len: ROOM.w });
-  addLaser({ mode: 'vertical', x: 4.5, z: 0.5, height: 5.0, period: 4, phase: 0, duty: 0.5 });
-  addLaser({ mode: 'vertical', x: -4.5, z: 0.5, height: 5.0, period: 4, phase: 2, duty: 0.5 });
 }
 
 /* ---------------- shared helpers for the new maps ---------------- */
@@ -1699,13 +1649,6 @@ function buildOffice() {
   addBox(2.0, 0, 7.5, 2.0, 1.2, 2.0, 0x8a6a3f, { extra: true });    // cardboard box
   addBox(4.6, 0, 7.9, 1.8, 2.1, 1.8, 0x94734a, { extra: true });
   addBox(-2.5, 0, 5.0, 2.4, 0.6, 1.6, 0x5d6570, { extra: true });   // stacked files
-
-  // --- interactive elements ---
-  addBouncePad(5.5, 5.5, 9.0);
-  addBouncePad(-8.0, 1.5, 9.0);
-  addPortal(-11.0, -7.0, 10.5, 7.5);
-  addLaser({ mode: 'horizontal', axis: 'z', y: 3.6, pos: 3.0, len: ROOM.d });
-  addLaser({ mode: 'vertical', x: 0, z: 4.5, height: 4.5, period: 5, phase: 1, duty: 0.45 });
 }
 
 /* ---------------- KITCHEN 🍳 ---------------- */
@@ -1789,14 +1732,6 @@ function buildKitchen() {
   addBox(7.5, 0, 6.5, 1.8, 1.4, 1.8, 0xb5563f, { extra: true });   // crate of veg
   addBox(9.6, 0, 4.2, 1.6, 2.2, 1.6, 0x6f8f5f, { extra: true });   // water bottles
   addBox(-9.5, 0, 1.5, 2.2, 1.0, 2.2, 0xcfc6b2, { extra: true });  // flour sacks
-
-  // --- interactive elements ---
-  addBouncePad(-6.5, 5.5, 9.5);
-  addBouncePad(8.5, 1.0, 9.0);
-  addPortal(-11.5, -6.0, 11.5, 6.5);
-  addLaser({ mode: 'horizontal', axis: 'x', y: 4.0, pos: 4.5, len: ROOM.w,
-             period: 6, phase: 2, duty: 0.55 });
-  addLaser({ mode: 'vertical', x: -2.0, z: -4.5, height: 5.0, period: 4.5, phase: 0.5, duty: 0.5 });
 }
 
 /* ---------------- KIDS ROOM 🧸 ---------------- */
@@ -1872,14 +1807,6 @@ function buildKidsRoom() {
   addBox(-2.0, 0, 8.0, 1.6, 1.0, 1.6, 0xd95f43, { extra: true });
   addBox(-4.2, 0, 7.2, 1.4, 1.9, 1.4, 0x8c4fb0, { extra: true });
   addBox(0.5, 0, 2.5, 1.8, 0.7, 1.8, 0x4f9d5c, { extra: true });
-
-  // --- interactive elements ---
-  addBouncePad(2.0, 3.0, 11.0, 1.8);               // the trampoline of the room
-  addBouncePad(-3.0, -2.0, 9.5);
-  addPortal(-11.0, 8.0, 11.0, -4.0);
-  addLaser({ mode: 'horizontal', axis: 'x', y: 3.2, pos: 1.5, len: ROOM.w });
-  addLaser({ mode: 'horizontal', axis: 'z', y: 4.6, pos: -2.0, len: ROOM.d,
-             period: 5, phase: 2.5, duty: 0.5 });
 }
 
 /* ---------------- BEDROOM 🛏️ ---------------- */
@@ -1950,18 +1877,13 @@ function buildBedroom() {
   addBox(-6.0, 0, 7.5, 1.8, 1.2, 1.8, 0x8a6a3f, { extra: true });
   addBox(1.5, 0, 8.2, 2.2, 0.9, 1.6, 0x5a8c6e, { extra: true });
   addBox(8.5, 0, 3.0, 1.4, 1.8, 1.4, 0x9a6b3f, { extra: true });
-
-  // --- interactive elements ---
-  addBouncePad(-2.5, 6.0, 9.5);
-  addBouncePad(6.0, -1.0, 9.0);
-  addPortal(-11.0, 7.0, 11.0, -7.5);
-  addLaser({ mode: 'horizontal', axis: 'x', y: 3.6, pos: 2.5, len: ROOM.w });
-  addLaser({ mode: 'vertical', x: 2.0, z: 3.0, height: 4.5, period: 5, phase: 1.5, duty: 0.45 });
 }
 
 /* ---------------- map registry ---------------- */
+/* art: true means the map was rebuilt in Blender: public/models/<key>.glb and <key>_light.jpg.
+   Its builder here still places every collider, the model only changes what you see. */
 const MAPS = {
-  living: { name: 'Living Room', emoji: '🛋️', build: buildLivingRoom,
+  living: { name: 'Living Room', emoji: '🛋️', build: buildLivingRoom, art: true,
             preview: { pos: [11, 7.5, 13], look: [0, 2.5, -1] } },
   gym:    { name: 'The Gym',     emoji: '💪', build: buildGym,
             preview: { pos: [12, 8, 12], look: [0, 2.5, -1] } },
@@ -1979,9 +1901,17 @@ let currentMapKey = 'living';
 
 function buildMap(key) {
   const def = MAPS[key] || MAPS.living;
-  clearMap();
-  def.build();
   currentMapKey = MAPS[key] ? key : 'living';
+  clearMap();
+  ART.enter(currentMapKey);                        // light and colours of this map
+  def.build();                                     // the colliders, and the original look
+  if (ART.has(currentMapKey)) {                    // the finished model sits on exactly the same colliders
+    mapMeshes.splice(0).forEach(dropFromMap);
+    extraMeshes.length = 0;
+    ART.addMap(currentMapKey);
+  } else {
+    ART.prepare(currentMapKey);                    // dresses the map as soon as its files are here
+  }
   return def;
 }
 
@@ -1992,7 +1922,6 @@ function pickMapKey(choice) {
   return choice;
 }
 
-buildMap('living');       // the world exists from load; matches rebuild it as needed
 
 /* ================= CONFETTI ================= */
 function fireConfetti() {
@@ -2218,16 +2147,10 @@ const Sound = (() => {
       noise({ dur: 0.36, gain: 0.07, freq: 260, sweepTo: 2200 });
       tone({ freq: 180, to: 90, dur: 0.22, type: 'triangle', gain: 0.08 });
     },
-    pad() {                          // a bounce pad launches something
-      tone({ freq: 420, to: 980, dur: 0.20, type: 'sine', gain: 0.11 });
-      noise({ dur: 0.10, gain: 0.05, freq: 800, sweepTo: 2200 });
-    },
-    portal() {                       // stepping through a portal
-      tone({ freq: 700, to: 250, dur: 0.24, type: 'sine', gain: 0.09 });
-      tone({ freq: 350, to: 1100, dur: 0.24, type: 'sine', gain: 0.07, delay: 0.05 });
-    },
-    laser() {                        // the balloon striking a beam
-      tone({ freq: 1500, to: 700, dur: 0.10, type: 'square', gain: 0.05 });
+    perfect(combo) {                 // a cleanly timed strike
+      const step = Math.min(4, combo || 1);
+      tone({ freq: 700 + step * 90, dur: 0.09, type: 'square', gain: 0.07 });
+      tone({ freq: 1050 + step * 120, dur: 0.11, type: 'square', gain: 0.05, delay: 0.06 });
     },
     dashReady() {                    // dash is charged again
       tone({ freq: 880, dur: 0.07, type: 'sine', gain: 0.05 });
@@ -2285,7 +2208,7 @@ function updateNameTags() {
 const rings = [];
 for (let i = 0; i < 6; i++) {
   const m = new THREE.Mesh(
-    new THREE.RingGeometry(0.35, 0.5, 24),
+    new THREE.RingGeometry(0.41, 0.5, 20),
     new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, side: THREE.DoubleSide })
   );
   m.visible = false;
@@ -2299,7 +2222,7 @@ function spawnImpact(pos, power) {
   r.mesh.visible = true;
   r.life = r.max;
   r.power = power;
-  r.mesh.material.color.setHex(power > 1.4 ? 0xffd166 : 0xffffff);
+  ART.color(r.mesh.material.color, power > 1.4 ? 0xffd166 : 0xffffff);
 }
 
 function updateImpacts(dt) {
@@ -2307,7 +2230,7 @@ function updateImpacts(dt) {
     if (r.life <= 0) return;
     r.life -= dt;
     const t = 1 - r.life / r.max;                   // 0 -> 1
-    const size = 0.6 + t * (2.2 + r.power * 1.6);
+    const size = 0.8 + t * (1.2 + r.power * 0.8);
     r.mesh.scale.set(size, size, size);
     r.mesh.material.opacity = (1 - t) * 0.75;
     if (camera1) r.mesh.quaternion.copy(camera1.quaternion);   // always face the viewer
@@ -2399,6 +2322,8 @@ let restTimer = 0;       // how long the balloon has been parked on furniture
 let strandedFor = 0;     // how long the balloon has been parked out of play
 let lastTickSec = -1;    // so the countdown beeps once per second
 let lastBounceAt = 0;    // when the balloon last struck something
+let lastTiming = 'good'; // grade of the most recent strike
+let comboCount = 0;      // consecutive perfect strikes
 let strandedAnchor = null;  // where it was when it stopped going anywhere
 let restPerchY = 0;      // height of the surface it's parked on (0 = not parked)
 const REST_GRACE = 2.5;  // seconds a parked balloon is left alone so players can reach it
@@ -2548,10 +2473,10 @@ function makePlayer(slot, color) {
 }
 
 const players = [
-  makePlayer(0, 0x4668b5),
-  makePlayer(1, 0xd97b2f),
-  makePlayer(2, 0x3f9d5c),
-  makePlayer(3, 0xc0392b)
+  makePlayer(0, 0x4c7df0),
+  makePlayer(1, 0xff8a34),
+  makePlayer(2, 0x3fae5f),
+  makePlayer(3, 0xe5483b)
 ];
 const p1 = players[0];
 const p2 = players[1];
@@ -2595,6 +2520,7 @@ addEventListener('keydown', e => {
   keys[e.code] = true;
   if (GAME_KEYS.includes(e.code) || Object.values(binds).includes(e.code)) e.preventDefault();
   if (state !== 'playing') return;
+  if (e.code === binds.view && !e.repeat) toggleView();
   if (e.code === binds.dash && !e.repeat) {
     const me = online ? myPlayer() : p1;
     // Aiming down turns the dash into a diving save
@@ -2652,6 +2578,24 @@ function startCharge(pl) {
   pl.charge = 0;
 }
 
+/* Is the balloon where this player is aiming? In first person it has to be inside the
+   swing in front of his eyes. In third person the crosshair belongs to a camera that
+   stands behind him, so having the balloon under the crosshair counts as well. */
+function aimedAtBalloon(pl, cam, dir, toBalloon) {
+  if (toBalloon.clone().normalize().dot(dir) >= (pl.diveTimer > 0 ? 0.25 : 0.55)) return true;
+  if (!thirdPerson()) return false;
+  const from = balloon.position.clone().sub(cam.position);
+  const along = from.dot(dir);
+  return along > 0 && from.addScaledVector(dir, -along).length() < BALLOON_R * 1.6;
+}
+
+/* Every release swings the arm, also when it misses. A low balloon gets the underarm move. */
+function swingArm(pl) {
+  const eye = pl.pos.clone(); eye.y += PLAYER.height;
+  const near = balloon.position.distanceTo(eye) < SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0) + 0.5;
+  ART.swing(pl, near && scoopFactor(pl) > 0 ? 'scoop' : 'slap');
+}
+
 function releaseSlap(pl, cam) {
   if (!pl.charging) return;
   // Online guest: the host owns the balloon, so send the slap for the host to apply
@@ -2666,6 +2610,7 @@ function releaseSlap(pl, cam) {
       pl.slapTimer = 0.25;
       return;
     }
+    swingArm(pl);
 
     const eye = pl.pos.clone(); eye.y += PLAYER.height;
     const dir = new THREE.Vector3();
@@ -2673,7 +2618,7 @@ function releaseSlap(pl, cam) {
     const toBalloon = balloon.position.clone().sub(eye);
     const reach = SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0);
     if (toBalloon.length() > reach) return;
-    if (toBalloon.normalize().dot(dir) < (pl.diveTimer > 0 ? 0.25 : 0.55)) return;
+    if (!aimedAtBalloon(pl, cam, dir, toBalloon)) return;
     pl.slapTimer = SLAP_COOLDOWN;
     pl.punchAnim = PUNCH_TIME;
     // Feedback fires here, locally. Waiting for the server echo was the delay,
@@ -2691,12 +2636,18 @@ function releaseSlap(pl, cam) {
       judgeHit(pl, power);
     }
     registerTouch(myNum);      // optimistic: the host confirms with its next packet
-    socket.emit('event', { t: 'slapReq', power, dx: dir.x, dy: dir.y, dz: dir.z, by: myNum });
+    const at = strikeOffset(pl, dir, cam);
+    const timingG = judgeTiming(pl);        // graded here, where the balloon is what this player really saw
+    socket.emit('event', { t: 'slapReq', power, dx: dir.x, dy: dir.y, dz: dir.z, by: myNum,
+                           sr: at.right, su: at.up, tg: timingG.grade });
 
     // Predict the hit locally so it feels instant. The host is still authoritative —
     // its next packet corrects us — but without this the balloon only reacts a full
     // round trip later, which is what reads as lag.
-    const hitG = applyScoop(dir, power, pl);
+    applySpin(pl, dir, power, cam, at);
+    const hitG = applyScoop(dir, power * timingG.mult, pl);
+    lastTiming = timingG.grade;
+    if (!hitG.scooped) showTimingFeedback(timingG.grade, null);
     const predicted = hitG.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hitG.power);
     predicted.y += SLAP_POWER * (hitG.scooped ? 1.15 : 0.7) * hitG.power;
     balloonVel.add(predicted);
@@ -2707,6 +2658,7 @@ function releaseSlap(pl, cam) {
   pl.charging = false;
   pl.charge = 0;
   if (roundPause > 0) return;
+  swingArm(pl);
 
   const eye = pl.pos.clone(); eye.y += PLAYER.height;
   let dir;
@@ -2716,7 +2668,7 @@ function releaseSlap(pl, cam) {
     const toBalloon = balloon.position.clone().sub(eye);
     const reach = SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0);
     if (toBalloon.length() > reach) return;
-    if (toBalloon.normalize().dot(dir) < (pl.diveTimer > 0 ? 0.25 : 0.55)) return;
+    if (!aimedAtBalloon(pl, cam, dir, toBalloon)) return;
   } else {
     dir = balloon.position.clone().sub(eye);
     if (dir.length() > SLAP_RANGE) return;
@@ -2738,13 +2690,30 @@ function releaseSlap(pl, cam) {
     return;
   }
 
-  const hit = applyScoop(dir, power, pl);
+  if (online && isTeamMode()) {
+    const foul = checkSlapLegality(selfId);
+    if (foul) {
+      pl.punchAnim = PUNCH_TIME;
+      pointScored(foul.pointTo, foul.msg);
+      return;
+    }
+  }
+
+  const timing = judgeTiming(pl);
+  const spin = applySpin(pl, dir, power, cam);
+
+  const hit = applyScoop(dir, power * timing.mult, pl);
   const impulse = hit.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hit.power);
   impulse.y += SLAP_POWER * (hit.scooped ? 1.15 : 0.7) * hit.power;
-  const spread = hit.scooped ? 0.8 : 2.2;          // saves are accurate, slaps are wild
+
+  // Mistimed strikes scatter; a perfect one goes where you aimed
+  const spread = hit.scooped ? 0.8 : timing.spread;
   impulse.x += (Math.random()-0.5) * spread;
   impulse.z += (Math.random()-0.5) * spread;
   balloonVel.add(impulse);
+
+  lastTiming = timing.grade;
+  if (!hit.scooped) showTimingFeedback(timing.grade, spin);
 
   // Immediate local feedback for every successful hit, in every mode
   spawnImpact(balloon.position, power);
@@ -2765,6 +2734,7 @@ function releaseSlap(pl, cam) {
   balloonAngVel.y += (Math.random()-0.5) * 6 * power;
   balloonAngVel.z += (Math.random()-0.5) * 6 * power;
 
+  if (online) registerTouch(selfId);        // the same bookkeeping his guests get
   lastToucher = selfId;
   lastTouchTime = performance.now();
   updateTurnUI();
@@ -2807,6 +2777,7 @@ function registerTouch(byNum) {
 function applyRemoteSlap(d) {
   const pl = playerByNum(d.by) || p2;
   pl.punchAnim = PUNCH_TIME;
+  ART.remoteSwing(pl);
 
   const foul = checkSlapLegality(d.by);
   if (foul) {
@@ -2817,12 +2788,17 @@ function applyRemoteSlap(d) {
   }
 
   const dirRaw = new THREE.Vector3(d.dx, d.dy, d.dz).normalize();
-  const hitR = applyScoop(dirRaw, d.power, pl);
+  const timingR = ['perfect', 'good', 'weak'].includes(d.tg) ? gradeTiming(d.tg) : judgeTiming(pl);
+  const lim = v => Math.max(-6, Math.min(6, v));
+  applySpin(pl, dirRaw, d.power, null,
+            isFinite(d.sr) && isFinite(d.su) ? { right: lim(d.sr), up: lim(d.su) } : null);
+  const hitR = applyScoop(dirRaw, d.power * timingR.mult, pl);
   const dir = hitR.dir;
   const impulse = dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hitR.power);
   impulse.y += SLAP_POWER * (hitR.scooped ? 1.15 : 0.7) * hitR.power;
-  impulse.x += (Math.random()-0.5) * 2.2;
-  impulse.z += (Math.random()-0.5) * 2.2;
+  const spreadR = hitR.scooped ? 0.8 : timingR.spread;      // as accurate as the host's own hits
+  impulse.x += (Math.random()-0.5) * spreadR;
+  impulse.z += (Math.random()-0.5) * spreadR;
   balloonVel.add(impulse);
   balloonAngVel.x += (Math.random()-0.5) * 6 * d.power;
   balloonAngVel.y += (Math.random()-0.5) * 6 * d.power;
@@ -2868,112 +2844,125 @@ function formatTime(t) {
 }
 
 /* ================= MENU LOGIC ================= */
-/* ---------- Map element simulation ---------- */
-let elementClock = 0;
-function updateElements(dt) {
-  elementClock += dt;
-  const now = elementClock;
+/* ---------- Timing: the core skill ----------
+   Anyone can keep the balloon up. Controlling where it goes is the skill, and
+   that comes from striking it at the moment it is falling fastest toward you.
+   Hit it early or late and it flies off weakly and wide. */
+const TIMING = {
+  perfect: 0.16,      // window (in "closing speed" terms) for a perfect strike
+  good:    0.42,
+  perfectMult: 1.8,   // power multiplier
+  goodMult:    1.15,
+  weakMult:    0.55,
+  perfectSpread: 0.15,  // how much random sideways error each grade adds
+  goodSpread:    1.0,
+  weakSpread:    3.4
+};
 
-  /* Lasers: some pulse on and off so players must time their runs */
-  lasers.forEach(L => {
-    if (L.period > 0) {
-      const t = (now + (L.phase || 0)) % L.period;
-      L.on = t < L.period * (L.duty || 0.55);
-    }
-    if (L.mesh) {
-      L.mesh.visible = L.on;
-      L.mesh.material.opacity = L.on ? (0.7 + Math.sin(now * 9) * 0.15) : 0;
-    }
-  });
-
-  /* Bounce pads: launch the balloon, and players who land on them */
-  pads.forEach(pad => {
-    if (pad.cool > 0) pad.cool -= dt;
-    pad.mesh.scale.setScalar(1 + Math.sin(now * 3) * 0.05);
-
-    const bx = balloon.position.x - pad.x, bz = balloon.position.z - pad.z;
-    if (pad.cool <= 0 &&
-        Math.hypot(bx, bz) < pad.r + BALLOON_R &&
-        balloon.position.y < 1.4 && balloonVel.y < 1) {
-      balloonVel.y = pad.power;
-      balloonVel.x += bx * 0.5;
-      balloonVel.z += bz * 0.5;
-      pad.cool = 0.35;
-      Sound.pad();
-      spawnImpact(new THREE.Vector3(pad.x, 0.5, pad.z), 1.2);
-    }
-
-    players.forEach(pl => {
-      if (online && !pl.active) return;
-      const px = pl.pos.x - pad.x, pz = pl.pos.z - pad.z;
-      if (Math.hypot(px, pz) < pad.r && pl.pos.y < 0.6 && pl.vy <= 0.1) {
-        pl.vy = pad.power * 0.85;
-        pl.onGround = false;
-        if (!online || pl === myPlayer()) Sound.pad();
-      }
-    });
-  });
-
-  /* Portals: step in one side, appear at the other */
-  portals.forEach(pt => {
-    if (pt.cool > 0) { pt.cool -= dt; return; }
-    const spin = now * 1.6;
-    pt.meshA.rotation.z = spin;
-    pt.meshB.rotation.z = -spin;
-
-    const tryPair = (from, to) => {
-      const d2 = Math.hypot(balloon.position.x - from.x, balloon.position.z - from.z);
-      if (d2 < pt.r && balloon.position.y < pt.r * 2 + 0.6) {
-        balloon.position.set(to.x, balloon.position.y, to.z);
-        balloonNet.target.set(to.x, balloon.position.y, to.z);
-        pt.cool = 0.8;
-        Sound.portal();
-        return true;
-      }
-      players.forEach(pl => {
-        if (online && !pl.active) return;
-        const pd = Math.hypot(pl.pos.x - from.x, pl.pos.z - from.z);
-        if (pd < pt.r && pl.pos.y < pt.r * 2) {
-          pl.pos.x = to.x; pl.pos.z = to.z;
-          pt.cool = 0.8;
-          if (!online || pl === myPlayer()) Sound.portal();
-        }
-      });
-      return false;
-    };
-    if (!tryPair(pt.a, pt.b)) tryPair(pt.b, pt.a);
-  });
+/* What each grade does to the hit */
+function gradeTiming(grade) {
+  return { grade, mult: TIMING[grade + 'Mult'], spread: TIMING[grade + 'Spread'] };
 }
 
-/* Lasers act on the balloon inside the physics step */
-function laserCollide() {
-  lasers.forEach(L => {
-    if (!L.on) return;
-    const p = balloon.position;
+/* Grade a strike from how fast the balloon is closing on the player.
+   Returns 'perfect' | 'good' | 'weak' plus the numbers to apply. */
+function judgeTiming(pl) {
+  const eye = pl.pos.clone();
+  eye.y += PLAYER.height;
+  const toPlayer = eye.clone().sub(balloon.position);
+  const dist = toPlayer.length() || 0.001;
+  toPlayer.multiplyScalar(1 / dist);
 
-    if (L.mode === 'vertical') {
-      const d2 = Math.hypot(p.x - L.x, p.z - L.z);
-      if (d2 < BALLOON_R + 0.2 && p.y < (L.height || 4.5)) {
-        const n = new THREE.Vector3(p.x - L.x, 0, p.z - L.z).normalize();
-        p.addScaledVector(n, (BALLOON_R + 0.25) - d2);
-        if (balloonVel.dot(n) < 0) balloonVel.addScaledVector(n, -balloonVel.dot(n) * 1.6);
-        Sound.laser();
-      }
-      return;
-    }
+  // Positive when the balloon is travelling toward the player
+  const closing = balloonVel.dot(toPlayer);
+  const speed = balloonVel.length();
 
-    /* Horizontal beam: a floor in the air. The balloon can rise through it from
-       below, but never fall past it — that's what keeps rallies alive up high. */
-    const along = (L.axis === 'x') ? p.z : p.x;
-    if (Math.abs(along - L.pos) > BALLOON_R + 0.25) return;
-    const gap = p.y - L.y;
-    if (gap < BALLOON_R && gap > -BALLOON_R && balloonVel.y < 0) {
-      p.y = L.y + BALLOON_R;
-      balloonVel.y = Math.abs(balloonVel.y) * 0.55 + 0.6;
-      Sound.laser();
-      spawnImpact(p.clone(), 0.8);
+  // A stationary balloon can't be timed, so treat it as an ordinary hit
+  if (speed < 1.2) return { grade: 'good', mult: TIMING.goodMult, spread: TIMING.goodSpread, closing };
+
+  const ratio = closing / speed;          // 1 = heading straight at you
+  if (ratio > 1 - TIMING.perfect) {
+    return { grade: 'perfect', mult: TIMING.perfectMult, spread: TIMING.perfectSpread, closing };
+  }
+  if (ratio > 1 - TIMING.good) {
+    return { grade: 'good', mult: TIMING.goodMult, spread: TIMING.goodSpread, closing };
+  }
+  return { grade: 'weak', mult: TIMING.weakMult, spread: TIMING.weakSpread, closing };
+}
+
+/* ---------- Spin: where on the balloon you strike ----------
+   Catch it on the left and it curves left, like a bent free kick. The harder the
+   hit and the further from centre, the more the flight bends. */
+const SPIN_STRENGTH = 3.4;      // how much sideways offset becomes spin
+const MAGNUS = 1.45;            // how strongly spin curves the flight
+
+function strikeOffset(pl, dir, cam) {
+  // The aim line starts at the eyes, or at the camera when it stands behind the player
+  const from = (cam && thirdPerson()) ? cam.position.clone() : pl.pos.clone();
+  if (!(cam && thirdPerson())) from.y += PLAYER.height;
+
+  // Where the strike lands relative to the balloon's centre, across the aim line
+  const toBall = balloon.position.clone().sub(from);
+  const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+  const up = new THREE.Vector3().crossVectors(right, dir).normalize();
+  return { right: toBall.dot(right) / BALLOON_R,   // -1 (left edge) .. +1 (right edge)
+           up: toBall.dot(up) / BALLOON_R };
+}
+
+/* at: where it was struck, when the player who hit it already measured that himself */
+function applySpin(pl, dir, power, cam, at) {
+  const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
+  const o = at || strikeOffset(pl, dir, cam);
+  const offRight = o.right, offUp = o.up;
+
+  // Spin about the vertical axis bends the path sideways; about the side axis
+  // makes it dip or float.
+  balloonAngVel.y += -offRight * power * SPIN_STRENGTH;
+  balloonAngVel.addScaledVector(right, -offUp * power * SPIN_STRENGTH * 0.6);
+
+  return { offRight: Math.max(-1, Math.min(1, offRight)),
+           offUp: Math.max(-1, Math.min(1, offUp)) };
+}
+
+/* Spinning balloons curve in flight (the Magnus effect) */
+function applyMagnus(dt) {
+  const speed = balloonVel.length();
+  if (speed < 0.6) return;
+  const force = new THREE.Vector3().crossVectors(balloonAngVel, balloonVel);
+  balloonVel.addScaledVector(force, MAGNUS * dt * 0.02);
+}
+
+/* Tell the player how well they struck it, and reward strings of perfect hits */
+function showTimingFeedback(grade, spin) {
+  if (grade === 'perfect') {
+    comboCount++;
+    if (comboCount >= 3) {
+      award('perfectCombo', { suffix: 'x' + comboCount, mult: Math.min(3, comboCount / 3) });
+    } else {
+      award('perfect');
     }
-  });
+    if (spin && Math.abs(spin.offRight) > 0.45) award('curve');
+    Sound.perfect(comboCount);
+    addShake(0.18);
+    flashTiming('PERFECT!', '#ffd166');
+  } else if (grade === 'weak') {
+    comboCount = 0;
+    flashTiming('MISTIMED', '#8a8aa0');
+  } else {
+    comboCount = 0;
+  }
+}
+
+/* A short banner at the top middle, Rocket League style */
+function flashTiming(text, colour) {
+  const el = document.getElementById('timingMsg');
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = colour;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 800);
 }
 
 /* ---------- Action scoring ----------
@@ -2987,7 +2976,11 @@ const AWARDS = {
   clear:     { pts: 40,  label: 'CLEAR',       colour: '#ff9f43' },
   wallShot:  { pts: 20,  label: 'OFF THE WALL',colour: '#d45d9e' },
   rally:     { pts: 15,  label: 'RALLY',       colour: '#c9c9e0' },
-  point:     { pts: 100, label: 'POINT',       colour: '#ffd166' }
+  point:     { pts: 100, label: 'POINT',       colour: '#ffd166' },
+  // Skill awards: timing and spin are the core mechanic
+  perfect:      { pts: 35, label: 'PERFECT HIT',   colour: '#ffd166' },
+  perfectCombo: { pts: 70, label: 'PERFECT COMBO', colour: '#ff9f43' },
+  curve:        { pts: 25, label: 'CURVE SHOT',    colour: '#9b5cff' }
 };
 
 const stats = { score: 0, counts: {}, streak: 0, bestStreak: 0 };
@@ -3264,7 +3257,7 @@ function setupTouchControls() {
     if (state !== 'playing') return;
     for (const t of e.changedTouches) {
       if (t.clientX < innerWidth * 0.45) continue;      // that side is the stick
-      if (t.target.closest && t.target.closest('.touchBtn')) continue;
+      if (t.target.closest && t.target.closest('.touchBtn, #btnView')) continue;
       lookId = t.identifier;
       lookLast = { x: t.clientX, y: t.clientY };
     }
@@ -3301,12 +3294,15 @@ function setupTouchControls() {
   press(jumpBtn, () => { keys[binds.jump] = true; setTimeout(() => { keys[binds.jump] = false; }, 90); });
   press(dashBtn, () => {
     const me = online ? myPlayer() : p1;
-    if (!tryDive(me, myCamera())) tryDash(me);
-  });
+    if (tryDive(me, myCamera())) return;
+    tryDash(me);
+    me.touchBoost = true;
+  }, () => { players.forEach(pl => { pl.touchBoost = false; }); });
   press(slapBtn,
     () => { startCharge(myPlayer()); slapBtn.classList.add('charging'); },
     () => { releaseSlap(myPlayer(), myCamera()); slapBtn.classList.remove('charging'); });
   press(pauseBtn, () => { if (state === 'playing') pauseGame(); });
+  press(document.getElementById('btnView'), toggleView);
 
   ui.classList.remove('hidden');
   document.body.style.touchAction = 'none';
@@ -3354,12 +3350,12 @@ function sideName(side) {
 /* Player 1 can rebind anything; player 2's local split-screen keys stay fixed. */
 const DEFAULT_BINDS = {
   forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD',
-  jump: 'Space', dash: 'ShiftLeft'
+  jump: 'Space', dash: 'ShiftLeft', view: 'KeyV'
 };
 const binds = Object.assign({}, DEFAULT_BINDS);
 const BIND_LABELS = {
   forward: 'Move forward', back: 'Move back', left: 'Strafe left',
-  right: 'Strafe right', jump: 'Jump', dash: 'Dash'
+  right: 'Strafe right', jump: 'Jump', dash: 'Dash', view: 'Switch view'
 };
 
 /* Turn a KeyboardEvent code into something readable */
@@ -3387,9 +3383,28 @@ const settings = {
   sfx: 70,
   shadows: true,
   showStats: false,
-  quality: 'high'
+  quality: 'high',
+  view: 'first'                    // 'first' = through his eyes, 'third' = from behind
 };
 const DEFAULT_SETTINGS = Object.assign({}, settings);
+try { if (localStorage.getItem('balloonup.view') === 'third') settings.view = 'third'; } catch (e) {}
+
+/* ---------- First person / third person ---------- */
+function thirdPerson() { return settings.view === 'third'; }
+function setView(view) {
+  settings.view = view === 'third' ? 'third' : 'first';
+  try { localStorage.setItem('balloonup.view', settings.view); } catch (e) {}
+  ART.resetHands();
+  showView();
+}
+function toggleView() { setView(thirdPerson() ? 'first' : 'third'); Sound.blip(); }
+function showView() {
+  document.querySelectorAll('.vBtn').forEach(b => b.classList.toggle('selected', b.dataset.v === settings.view));
+  document.querySelector('#btnView .viewKey').textContent = keyName(binds.view);
+  document.querySelector('#btnView .viewName').textContent = thirdPerson() ? '3rd person' : '1st person';
+  document.getElementById('btnView').setAttribute('aria-label',
+    'Switch view, now ' + (thirdPerson() ? 'third' : 'first') + ' person');
+}
 
 function applySettings() {
   camera1.fov = settings.fov;
@@ -3398,6 +3413,7 @@ function applySettings() {
   camera2.updateProjectionMatrix();
 
   renderer.shadowMap.enabled = settings.shadows;
+  ART.shadows(settings.shadows, settings.quality);
 
   renderer.setPixelRatio(settings.quality === 'high'
     ? Math.min(devicePixelRatio, 2) : 1);
@@ -3433,6 +3449,7 @@ function syncSettingsUI() {
   st.classList.toggle('on', settings.showStats);
   document.querySelectorAll('.qBtn').forEach(b =>
     b.classList.toggle('selected', b.dataset.q === settings.quality));
+  showView();
 }
 
 const settingsMenu = document.getElementById('settingsMenu');
@@ -3502,6 +3519,9 @@ document.getElementById('statsBtn').addEventListener('click', () => {
 document.querySelectorAll('.qBtn').forEach(b => b.addEventListener('click', () => {
   settings.quality = b.dataset.q; applySettings(); syncSettingsUI();
 }));
+document.querySelectorAll('.vBtn').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+document.getElementById('btnView').addEventListener('click', () => { if (!IS_TOUCH) toggleView(); });
+
 /* ---------- Rebinding ---------- */
 let listeningFor = null;          // which action is waiting for a key
 
@@ -3624,6 +3644,7 @@ document.getElementById('setBackBtn').addEventListener('click', closeSettings);
 document.getElementById('setResetBtn').addEventListener('click', () => {
   Object.assign(settings, DEFAULT_SETTINGS);
   Object.assign(binds, DEFAULT_BINDS);
+  setView(settings.view);
   applySettings(); syncSettingsUI(); refreshBindRows();
 });
 
@@ -3663,8 +3684,8 @@ document.querySelectorAll('.mapBtn').forEach(btn => {
 /* Render the freshly built map from a fixed scenic camera and use that frame as
    the loading-screen artwork — so every future map gets a preview for free. */
 function captureMapShot(def) {
-  const cam = new THREE.PerspectiveCamera(52, 16/9, 0.1, 120);
-  const p = def.preview || { pos: [12, 8, 12], look: [0, 2.5, 0] };
+  const p = ART.preview(currentMapKey) || def.preview || { pos: [12, 8, 12], look: [0, 2.5, 0] };
+  const cam = new THREE.PerspectiveCamera(p.fov || 52, 16/9, 0.1, 120);
   cam.position.set(p.pos[0], p.pos[1], p.pos[2]);
   cam.lookAt(new THREE.Vector3(p.look[0], p.look[1], p.look[2]));
 
@@ -3672,6 +3693,7 @@ function captureMapShot(def) {
   players.forEach(pl => { pl.body.visible = false; });
   const balloonWasVisible = balloon.visible;
   balloon.visible = false;
+  ART.showBalloonParts(false);
 
   renderer.setScissorTest(false);
   renderer.setViewport(0, 0, w, h);
@@ -3681,6 +3703,7 @@ function captureMapShot(def) {
   renderer.setScissorTest(true);
 
   balloon.visible = balloonWasVisible;
+  ART.showBalloonParts(balloonWasVisible);
   players.forEach(pl => { pl.body.visible = !!pl.active; });
   return url;
 }
@@ -3697,6 +3720,9 @@ function showMapLoading(def, ms, onDone) {
   bar.style.width = '0%';
   mapLoading.classList.remove('hidden');
   setTimeout(() => { bar.style.width = '100%'; }, 60);
+  if (!ART.has(currentMapKey)) ART.prepare(currentMapKey).then(ok => {      // the finished look came in late: show it
+    if (ok && !mapLoading.classList.contains('hidden')) img.src = captureMapShot(def) || img.src;
+  });
   setTimeout(() => {
     mapLoading.classList.add('hidden');
     if (onDone) onDone();
@@ -3882,14 +3908,14 @@ document.querySelectorAll('.timeBtn').forEach(btn => {
 
 /* Colors */
 const PALETTE = [
-  { name: 'Blue',   hex: 0x4668b5, css: '#4668b5' },
-  { name: 'Orange', hex: 0xd97b2f, css: '#d97b2f' },
-  { name: 'Green',  hex: 0x3f9d5c, css: '#3f9d5c' },
-  { name: 'Red',    hex: 0xc0392b, css: '#c0392b' },
-  { name: 'Purple', hex: 0x8c4fb0, css: '#8c4fb0' },
-  { name: 'Teal',   hex: 0x2f8d8d, css: '#2f8d8d' },
-  { name: 'Pink',   hex: 0xd45d9e, css: '#d45d9e' },
-  { name: 'Yellow', hex: 0xd9b13a, css: '#d9b13a' }
+  { name: 'Blue',   hex: 0x4c7df0, css: '#4c7df0' },
+  { name: 'Orange', hex: 0xff8a34, css: '#ff8a34' },
+  { name: 'Green',  hex: 0x3fae5f, css: '#3fae5f' },
+  { name: 'Red',    hex: 0xe5483b, css: '#e5483b' },
+  { name: 'Purple', hex: 0x9359cf, css: '#9359cf' },
+  { name: 'Teal',   hex: 0x23a39c, css: '#23a39c' },
+  { name: 'Pink',   hex: 0xee6fae, css: '#ee6fae' },
+  { name: 'Yellow', hex: 0xf7c02f, css: '#f7c02f' }
 ];
 const playerColorIdx = [0, 1];
 
@@ -3981,6 +4007,8 @@ function setHudVisible(on) {
   document.getElementById('ch2').classList.toggle('hidden', !on || !split);
   document.getElementById('chargeWrap2').classList.toggle('hidden', !on || !split);
   document.getElementById('ch1').classList.toggle('hidden', !on);
+  document.getElementById('btnView').classList.toggle('hidden', !on);
+  document.body.classList.toggle('duel', duel);
   document.getElementById('chargeWrap1').classList.toggle('hidden', !on);
   document.getElementById('dash1').classList.toggle('hidden', !on);
   document.getElementById('dash2').classList.toggle('hidden', !on || !split);
@@ -3989,6 +4017,8 @@ function setHudVisible(on) {
   document.getElementById('chargeWrap1').style.left = split ? '25%' : '50%';
   document.getElementById('dash1').style.left = split ? 'calc(25% + 158px)' : 'calc(50% + 158px)';
   document.getElementById('dash2').style.left = 'calc(75% + 158px)';
+  document.getElementById('ch2').style.left = '75%';          // these two were left at the screen's edge
+  document.getElementById('chargeWrap2').style.left = '75%';
 }
 
 function requestLock() {
@@ -4154,6 +4184,7 @@ document.getElementById('rematchBtn').addEventListener('click', () => {
 });
 document.getElementById('pauseMainBtn').addEventListener('click', () => {
   state = 'menu';
+  leaveRoom();
   pauseMenu.classList.add('hidden');
   setHudVisible(false);
   mainMenu.classList.remove('hidden');
@@ -4193,6 +4224,7 @@ document.getElementById('endRematchBtn').addEventListener('click', () => {
 });
 document.getElementById('endMainBtn').addEventListener('click', () => {
   state = 'menu';
+  leaveRoom();
   endMenu.classList.add('hidden');
   mainMenu.classList.remove('hidden');
 });
@@ -4323,6 +4355,10 @@ function connectSocket() {
     const rp = playerByNum(d.n || (myNum === 1 ? 2 : 1));
     if (!rp || rp.num === myNum) return;
     rp.active = true;
+    if (d.sw !== undefined) {
+      if (rp.sawSwing !== undefined && d.sw !== rp.sawSwing) ART.remoteSwing(rp, d.sk ? 'scoop' : 'slap');
+      rp.sawSwing = d.sw;
+    }
     rp.netTarget = d;
     rp.snaps = rp.snaps || [];
     rp.snaps.push({ t: performance.now(), d });
@@ -4364,12 +4400,12 @@ function connectSocket() {
     if (d.t === 'slapAnim') {
       if (d.by === myNum) return;              // mine already played, don't double it
       const rp = playerByNum(d.by) || ((myNum === 1) ? p2 : p1);
-      if (rp) rp.punchAnim = PUNCH_TIME;
+      if (rp) { rp.punchAnim = PUNCH_TIME; ART.remoteSwing(rp); }
       spawnImpact(balloon.position, d.power || 1.2);
       Sound.slap(d.power || 1.2);
     } else if (d.t === 'slapReq' && isHost) {
       applyRemoteSlap(d);
-    } else if (d.t === 'guestColor' && isHost) {
+    } else if (d.t === 'guestColor' && isHost && (d.by || 2) === 2) {
       playerColorIdx[1] = d.idx;
       applyColors();
     } else if (d.t === 'score') {
@@ -4430,7 +4466,29 @@ let applyRemoteSettings = function (s) {
   applyColors();
 };
 
+/* A fresh connection knows nothing about the old room, so nothing from it can follow us */
+function leaveRoom() {
+  if (!online && !roomCode) return;
+  const old = socket;
+  socket = null;
+  roomCode = '';
+  myPrevId = null;
+  online = false;
+  isHost = false;
+  myNum = 1;
+  balloonNet.has = false;
+  roundPause = 0;
+  players.forEach((pl, i) => { pl.active = i < 2; pl.snaps = null; pl.net = null; pl.charging = false; });
+  if (old) {
+    if (boardSocket === old) boardSocket = null;
+    old.off();
+    old.disconnect();
+  }
+  connectSocket();
+}
+
 function backToMenu() {
+  leaveRoom();
   lobbyMenu.classList.add('hidden');
   mainMenu.classList.remove('hidden');
   isHost = false;
@@ -4486,13 +4544,13 @@ function doJoin() {
   socket.emit('joinRoom', { code, name: myDisplayName(), color: myColor }, res => {
     if (!res.ok) { joinError.textContent = res.error; return; }
     isHost = false;
-    myNum = 2;
+    myNum = res.you || 2;                 // in 2 vs 2 the guests are players 2, 3 and 4
     roomCode = res.code;
     if (res.settings) applyRemoteSettings(res.settings);
     playerColorIdx[1] = myColor;      // keep my chosen colour
     applyColors();
     refreshFormatUI();
-    socket.emit('event', { t: 'guestColor', idx: myColor });
+    socket.emit('event', { t: 'guestColor', idx: myColor, by: myNum });
     document.getElementById('waitCode').textContent = 'Room ' + res.code;
     showLobbyStep(lobbyWaiting);
   });
@@ -4541,6 +4599,7 @@ applyRemoteSettings = function (sv) {
 };
 
 function refreshControlsHint() {
+  showView();                              // the on-screen hint shows the current key
   const el = document.getElementById('howToPlay');
   if (!el) return;
 
@@ -4551,16 +4610,19 @@ function refreshControlsHint() {
     ['Slap',   'Hold <span class="howKey">Left Click</span> to charge, release to hit. ' +
                'A longer charge sends the balloon further.'],
     ['Jump',   k(binds.jump)],
+    ['View',   k(binds.view) + ' switches between first person (your own hands) and third person (from behind).'],
     ['Boost',  'Hold ' + k(binds.dash) + '. The meter burns while held and refills over ' +
                'about ten seconds — a short tap spends only part of it.'],
-    ['Pads',    'Green pads launch you and the balloon high into the air.'],
-    ['Portals', 'Step into a glowing ring to appear at its partner across the room.'],
-    ['Lasers',  'Red beams stop the balloon falling past them, so rallies stay high. ' +
-                'Upright beams pulse on and off and will block your path.'],
     ['Save',   'A balloon below chest height is scooped upward automatically — ' +
                'you cannot spike it into the floor by mistake.'],
     ['Dive',   'Aim down and press ' + k(binds.dash) +
                ' to lunge for a balloon that is out of reach.'],
+    ['Timing', 'The heart of the game: strike the balloon at the moment it is dropping ' +
+               'straight toward you for a <b>PERFECT</b> hit — far more power and it goes ' +
+               'exactly where you aim. Too early or too late and it flies off weakly and wide.'],
+    ['Spin',   'Catch the balloon off-centre and it spins, curving in the air. Hit its left ' +
+               'side to bend it left. Harder hits curve more.'],
+    ['Combo',  'Three perfect hits in a row scores a combo bonus.'],
     ['Rule',   'You may not hit the balloon twice in a row — someone else must touch it first.']
   ];
 
@@ -4629,11 +4691,15 @@ function netTick(dt) {
   netSendTimer -= dt;
   if (netSendTimer <= 0) {
     netSendTimer = NET_RATE;
-    const mine = (myNum === 1) ? p1 : p2;
+    const mine = myPlayer();               // in 2v2 there are players 3 and 4 as well
     socket.emit('state', {
       n: myNum,
       x: mine.pos.x, y: mine.pos.y, z: mine.pos.z,
-      yaw: mine.yaw, mv: mine.moving ? 1 : 0, ch: mine.charging ? mine.charge : -1
+      yaw: mine.yaw, mv: mine.moving ? 1 : 0, ch: mine.charging ? mine.charge : -1,
+      // For the animation: looking up/down, on the ground, boosting, diving (1) or getting up (2), swings so far
+      pt: mine.pitch, g: mine.onGround ? 1 : 0, b: mine.boosting ? 1 : 0,
+      dv: mine.diveTimer > 0 ? 1 : (mine.getUpTimer > 0 ? 2 : 0),
+      sw: mine.swings || 0, sk: mine.swingKind === 'scoop' ? 1 : 0
     });
     if (performance.now() - (netDebug.lastPing || 0) > 1000) {
       netDebug.lastPing = performance.now();
@@ -4680,7 +4746,8 @@ function netTick(dt) {
         x: a.d.x + (b.d.x - a.d.x) * blend,
         y: a.d.y + (b.d.y - a.d.y) * blend,
         z: a.d.z + (b.d.z - a.d.z) * blend,
-        yaw: a.d.yaw, mv: b.d.mv, ch: b.d.ch
+        yaw: a.d.yaw, mv: b.d.mv, ch: b.d.ch,
+        pt: (a.d.pt || 0) + ((b.d.pt || 0) - (a.d.pt || 0)) * blend, g: b.d.g, b: b.d.b, dv: b.d.dv
       };
       let dy = b.d.yaw - a.d.yaw;
       while (dy > Math.PI) dy -= Math.PI*2;
@@ -4701,6 +4768,8 @@ function netTick(dt) {
     rp.moving = !!target.mv;
     rp.charging = target.ch >= 0;
     rp.charge = Math.max(0, target.ch);
+    rp.net = target.g === undefined ? null : target;   // jump, boost and dive for the animation
+    rp.pitch += ((target.pt || 0) - rp.pitch) * t;
     rp.body.position.set(rp.pos.x, rp.pos.y, rp.pos.z);
     rp.body.rotation.y = rp.yaw;
 
@@ -4746,6 +4815,7 @@ function pointScored(byPlayer, customMsg) {
   const iScored = online ? (teamOf(myNum) === byPlayer) : (byPlayer === 1);
   if (iScored) award('point');
   stats.streak = 0;
+  comboCount = 0;
   if (online && isHost && socket) socket.emit('event', { t: 'score', s1: score1, s2: score2, msg });
 }
 
@@ -5009,7 +5079,7 @@ function updateBalloon(dt) {
     if (box.extra && !extrasEnabled) continue;
     collideBalloonWithBox(box);
   }
-  laserCollide();
+  applyMagnus(dt);
   nudgeRestingBalloon(dt);
   balloonSafetyValve(dt);
   floorWatchdog(dt);
@@ -5121,7 +5191,7 @@ function resolvePlayerBoxCollision(pl, box) {
 function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   // Update the boost tank first so this frame moves at the right speed
   const boostHeld = (!online || pl === myPlayer())
-    ? (!!keys[binds.dash] || !!pl.touchBoost)
+    ? (!online && pl === p2 ? !!keys.ControlRight : (!!keys[binds.dash] || !!pl.touchBoost))
     : !!pl.netBoosting;
   updateBoost(pl, boostHeld, dt);
 
@@ -5143,6 +5213,8 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   } else if (pl.getUpTimer > 0) {
     pl.getUpTimer -= dt;                           // getting back up, can't steer
     pl.moving = false;
+  } else {
+    pl.moving = false;                             // until a key says otherwise, below
   }
   if (pl.diveCd > 0) pl.diveCd -= dt;
 
@@ -5233,11 +5305,83 @@ function updatePlayers(dt) {
   }
 }
 
+/* Third person: over the right shoulder, so the player never hides the crosshair */
+const TP = { back: 3.7, side: 0.66, up: 0.45, pad: 0.2 };
+
+/* How far a small ball can travel from a point before it meets a wall or furniture */
+function freePath(from, dir, len, pad) {
+  let best = len;
+  const wall = (o, d, lo, hi) => {
+    if (d > 1e-6) best = Math.min(best, (hi - o) / d);
+    else if (d < -1e-6) best = Math.min(best, (lo - o) / d);
+  };
+  wall(from.x, dir.x, -ROOM.w/2 + pad, ROOM.w/2 - pad);
+  wall(from.y, dir.y, 0.16, ROOM.h - pad);
+  wall(from.z, dir.z, -ROOM.d/2 + pad, ROOM.d/2 - pad);
+
+  for (const box of obstacles) {
+    if (box.extra && !extrasEnabled) continue;
+    const inside = m => from.x > box.min.x - m && from.x < box.max.x + m &&
+                        from.y > box.min.y - m && from.y < box.max.y + m &&
+                        from.z > box.min.z - m && from.z < box.max.z + m;
+    // Already closer than the margin (under the table, say): measure to the box itself
+    const m = !inside(pad) ? pad : !inside(0.03) ? 0.03 : 0;
+    if (inside(m)) continue;
+    let near = 0, far = best;
+    for (const k of ['x', 'y', 'z']) {
+      const lo = box.min[k] - m, hi = box.max[k] + m;
+      if (Math.abs(dir[k]) < 1e-6) {
+        if (from[k] < lo || from[k] > hi) { near = Infinity; break; }
+        continue;
+      }
+      const a = (lo - from[k]) / dir[k], b = (hi - from[k]) / dir[k];
+      near = Math.max(near, Math.min(a, b));
+      far = Math.min(far, Math.max(a, b));
+    }
+    if (near <= far && near < best) best = m ? near : near - 0.02;
+  }
+  return Math.max(0, best);
+}
+
+function placeBehind(cam, pl) {
+  const cp = Math.cos(pl.pitch);
+  const back = new THREE.Vector3(Math.sin(pl.yaw) * cp, -Math.sin(pl.pitch), Math.cos(pl.yaw) * cp);
+  // From the eyes out to the shoulder, then straight back along the aim
+  const out = new THREE.Vector3(Math.cos(pl.yaw) * TP.side, TP.up, -Math.sin(pl.yaw) * TP.side);
+  const reach = out.length();
+  out.divideScalar(reach);
+  cam.position.addScaledVector(out, freePath(cam.position, out, reach, TP.pad));
+  let free = freePath(cam.position, back, TP.back, TP.pad);
+
+  // Low furniture behind the player would hide him, so the camera also comes in for that
+  const waist = new THREE.Vector3(pl.pos.x, pl.pos.y + 0.8, pl.pos.z);
+  back.y = Math.max(0, back.y);
+  const low = freePath(waist, back.clone().normalize(), TP.back, 0.05);
+  back.set(Math.sin(pl.yaw) * cp, -Math.sin(pl.pitch), Math.cos(pl.yaw) * cp);
+  free = Math.min(free, Math.max(1.5, low));
+
+  // Something in the way pulls the camera in at once; it eases back out when the way is clear
+  const now = performance.now(), dt = Math.min(0.1, (now - (pl.camAt || 0)) / 1000);
+  pl.camAt = now;
+  pl.camBack = Math.min(free, (pl.camBack === undefined ? free : pl.camBack) + dt * 6);
+  cam.position.addScaledVector(back, pl.camBack);
+
+  // Squeezed against a wall the camera can end up inside the player: then he isn't drawn
+  const y = Math.max(pl.pos.y + 0.25, Math.min(pl.pos.y + 1.45, cam.position.y));
+  pl.camInside = Math.hypot(cam.position.x - pl.pos.x, cam.position.y - y, cam.position.z - pl.pos.z) < 0.46;
+}
+
 function setCamera(cam, pl) {
   cam.position.set(pl.pos.x, pl.pos.y + PLAYER.height, pl.pos.z);
   cam.rotation.order = 'YXZ';
   cam.rotation.y = pl.yaw;
   cam.rotation.x = pl.pitch;
+  cam.rotation.z = 0;
+  if (thirdPerson()) {
+    placeBehind(cam, pl);
+    applyShake(cam, 1/60);
+    return;
+  }
   applyShake(cam, 1/60);
   if (pl.punchAnim > 0) {
     const f = new THREE.Vector3();
@@ -5300,7 +5444,6 @@ function stepGame(dt) {
     }
 
     applyTouchLook();
-    if (!online || isHost) updateElements(dt);   // host owns element physics
     netTick(dt);
     updateImpacts(dt);
     updateTrail(dt, balloonVel.length(), balloon.position);
@@ -5354,6 +5497,7 @@ function stepGame(dt) {
     players.forEach(pl => {
       const b = pl.body;
       if (!b) return;
+      if (pl.rig) { b.position.y = pl.pos.y; return; }   // the new model has a real dive of its own
       const target = (pl.diveTimer > 0) ? -1.15 : (pl.getUpTimer > 0 ? -0.8 : 0);
       b.rotation.x += (target - b.rotation.x) * Math.min(1, dt * 9);
       const drop = (pl.diveTimer > 0 || pl.getUpTimer > 0) ? -0.35 : 0;
@@ -5361,7 +5505,9 @@ function stepGame(dt) {
     });
 
     const walkT = performance.now() * 0.012;
+    ART.animate(dt);
     for (const pl of players) {
+      if (pl.rig) continue;
       const ud = pl.body.userData;
       const sw = pl.moving ? Math.sin(walkT) * 0.55 : 0;
       const ease = Math.min(1, dt * 12);
@@ -5412,37 +5558,34 @@ function renderFrame() {
   const w = innerWidth, h = innerHeight;
 
   if (online) {
-    const cam = myCamera();
-    setCamera(cam, myPlayer());
-    myPlayer().body.visible = false;
-    ((myNum === 1) ? p2 : p1).body.visible = true;
-    renderer.setViewport(0, 0, w, h);
-    renderer.setScissor(0, 0, w, h);
-    renderer.render(scene, cam);
-    myPlayer().body.visible = true;
+    players.forEach(pl => { pl.body.visible = !!pl.active; });
+    drawView(myCamera(), myPlayer(), 0, w, h);
   } else if (mode === '1v1') {
-    setCamera(camera1, p1);
-    setCamera(camera2, p2);
-
-    p1.body.visible = false; p2.body.visible = true;
-    renderer.setViewport(0, 0, w/2, h);
-    renderer.setScissor(0, 0, w/2, h);
-    renderer.render(scene, camera1);
-
-    p1.body.visible = true; p2.body.visible = false;
-    renderer.setViewport(w/2, 0, w/2, h);
-    renderer.setScissor(w/2, 0, w/2, h);
-    renderer.render(scene, camera2);
-
-    p1.body.visible = true; p2.body.visible = true;
+    players.forEach((pl, i) => { pl.body.visible = i < 2; });
+    drawView(camera1, p1, 0, w/2, h);
+    renderer.shadowMap.autoUpdate = !p1.rig;     // both halves share the same shadows
+    drawView(camera2, p2, w/2, w/2, h);
+    renderer.shadowMap.autoUpdate = true;
   } else {
-    setCamera(camera1, p1);
-    p1.body.visible = false;
-    p2.body.visible = false;
-    renderer.setViewport(0, 0, w, h);
-    renderer.setScissor(0, 0, w, h);
-    renderer.render(scene, camera1);
+    players.forEach((pl, i) => { pl.body.visible = i === 0; });
+    drawView(camera1, p1, 0, w, h);
   }
+}
+
+/* One player's picture: the world from his camera, and in first person his own hands on top */
+function drawView(cam, pl, x, w, h) {
+  const third = thirdPerson();
+  setCamera(cam, pl);
+  renderer.setViewport(x, 0, w, h);
+  renderer.setScissor(x, 0, w, h);
+  const hide = !third || pl.camInside;
+  if (pl.rig) pl.rig.ghost(hide);                  // not drawn, but he still throws a shadow
+  else pl.body.visible = !hide;
+  renderer.render(scene, cam);
+  if (pl.rig) pl.rig.ghost(false);
+  else pl.body.visible = true;
+  const hand = third || state === 'menu' ? null : ART.hand(pl);
+  if (hand) hand.render(renderer, cam);
 }
 const netDebugEl = document.getElementById('netDebug');
 function updateNetDebug() {
@@ -5487,6 +5630,11 @@ addEventListener('keydown', e => {
 });
 
 if (location.search.indexOf('debug=1') !== -1) setDebug(true);
+
+/* The world exists from load, matches rebuild it as needed. The models arrive a moment
+   later and dress whatever is standing by then. */
+buildMap('living');
+ART.start();
 
 /* ---- Fixed-step driver: fed by rAF when visible, by a Worker timer when not ---- */
 let lastStep = performance.now();

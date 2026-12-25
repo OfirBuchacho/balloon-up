@@ -1,0 +1,7 @@
+{
+  "name": "balloon-up-tests",
+  "private": true,
+  "description": "Plays the game in a browser without a window. Not needed for running it. Playwright comes from art/tools/setup.sh.",
+  "scripts": { "test": "node run.mjs" },
+  "dependencies": { "three": "0.128.0" }
+}

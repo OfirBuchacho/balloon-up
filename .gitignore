@@ -9,6 +9,9 @@ npm-debug.log*
 .env
 .env.local
 
+# The leaderboard of this computer
+scores.json
+
 # OS junk
 Thumbs.db
 desktop.ini
