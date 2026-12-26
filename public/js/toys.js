@@ -12,14 +12,21 @@ const TOYS = (() => {
   const toys = { on: true, list, clock: 0 };
 
   /* ---------- a kind of toy ----------
-     solid     boxes players and balloon bump into: [x0, y0, z0, x1, y1, z1]
+     solid     boxes players and balloon bump into: [x0, y0, z0, x1, y1, z1], or a function of the line in MAPS
+     move      (toy, t, i, out) how far box i has moved from its place, for things that don't stand still
      awake     how many seconds it moves, rest: how many until it can wake up again
      near      (p, v, toy) is the balloon close enough? false, or a short list of numbers to aim with
      pose      (toy, t, p, dt) puts every part in its place. t: seconds since it woke up, -1 asleep
-     fist      (toy, t, out) the ball that hits: out.set(x, y, z), out.r its size, 0 when there is none
+     fist      (toy, t, out) the ball that hits: out.set(x, y, z), out.r its size, 0 when there is none.
+               Something long, like a door, has a second end: out.to.set(x, y, z), out.long = true
+     blow      (toy, t, p, v, dt) wind: changes the balloon's speed v and returns true if it did, or a number
+               when it was a hit that should be seen and heard, 1 is a normal one
+     ride      (toy, t, q, pl, dt) carries a player who stands on it: q are his feet, change them
      bounce, lift, max   how springy the hit is, the least speed upwards after it, the most speed at all
      cues      [[second, (toy, loud) => ...]] sounds, and whatever else has to happen at that moment
-     All positions are in the toy's own space: x to the right of whoever looks at it, y up, z towards him. */
+     All positions are in the toy's own space: x to the right of whoever looks at it, y up, z towards him.
+     A toy can take the place of simple furniture in a map's builder: { toy: '<kind>' } hides that box once
+     the toy is there, and its collider stays. */
   toys.define = (name, def) => { kinds[name] = def; };
   toys.kind = name => kinds[name];
 
@@ -77,19 +84,22 @@ const TOYS = (() => {
       root.add(body);
       mount(root, spec);
       scene.add(root); trackMap(root);
-      const c = new THREE.Vector3();
-      (def.solid || []).forEach(([x0, y0, z0, x1, y1, z1]) => {
+      mapMeshes.forEach(m => m.traverse(o => { if (o.userData.toy === spec.kind) o.visible = false; }));
+      const c = new THREE.Vector3(), solid = typeof def.solid === 'function' ? def.solid(spec) : def.solid || [];
+      const boxes = solid.map(([x0, y0, z0, x1, y1, z1]) => {
         const box = new THREE.Box3();
         for (const x of [x0, x1]) for (const y of [y0, y1]) for (const z of [z0, z1]) box.expandByPoint(c.set(x, y, z).applyMatrix4(root.matrixWorld));
-        obstacles.push({ min: box.min, max: box.max, toy: true });
+        const o = { min: box.min, max: box.max, toy: true };
+        obstacles.push(o);
+        return { o, min: box.min.clone(), max: box.max.clone() };
       });
-      const toy = { id, def, root, part, t: -1, rest: 1.5, aim: [], inverse: root.matrixWorld.clone().invert(), loud: 1, was: fist(), is: fist() };
+      const toy = { id, spec, def, root, part, boxes, t: -1, rest: 1.5, aim: [], inverse: root.matrixWorld.clone().invert(), loud: 1, was: fist(), is: fist() };
       if (def.setup) def.setup(toy);
       def.pose(toy, -1, c.set(0, 99, 99), 0);
       list.push(toy);
     });
   };
-  function fist() { const f = new THREE.Vector3(); f.r = 0; return f; }
+  function fist() { const f = new THREE.Vector3(); f.r = 0; f.to = new THREE.Vector3(); f.long = false; return f; }
 
   /* ---------- waking up ---------- */
   function wake(toy, aim, t) { toy.t = t; toy.aim = aim; toy.told = false; }
@@ -103,7 +113,7 @@ const TOYS = (() => {
   function tell(news) { if (online && isHost && socket) socket.emit('event', Object.assign({ t: 'toy' }, news)); }
 
   /* ---------- every simulation step ---------- */
-  const p = new THREE.Vector3(), v = new THREE.Vector3(), f = new THREE.Vector3(), n = new THREE.Vector3(), speed = new THREE.Vector3(), turnBack = new THREE.Quaternion();
+  const p = new THREE.Vector3(), v = new THREE.Vector3(), f = new THREE.Vector3(), g = new THREE.Vector3(), n = new THREE.Vector3(), speed = new THREE.Vector3(), q = new THREE.Vector3(), turnBack = new THREE.Quaternion();
   function look(toy) {                                              // the balloon as the toy sees it
     turnBack.copy(toy.root.quaternion).invert();
     p.copy(balloon.position).applyMatrix4(toy.inverse);
@@ -127,28 +137,52 @@ const TOYS = (() => {
         toy.loud = loudness(toy);
         (def.cues || []).forEach(([at, act]) => { if ((before < at && toy.t >= at) || (before === 0 && at === 0)) act(toy, toy.loud); });
         if (decides && live && def.fist) strike(toy, before, dt);
+        const push = decides && live && def.blow && def.blow(toy, toy.t, p, v, dt);
+        if (push) {
+          balloonVel.copy(v.clampLength(0, def.max)).applyQuaternion(toy.root.quaternion);
+          lastSlapAt = -99; restTimer = strandedFor = 0;
+          if (push !== true) { thump(toy, push); tell({ id: toy.id, hit: push }); }
+        }
+        if (def.ride) mine().forEach(pl => carry(toy, pl, dt));
         if (toy.t >= def.awake) { toy.t = -1; toy.rest = def.rest; }
       }
+      if (def.move) toy.boxes.forEach((b, i) => {
+        def.move(toy, toy.t, i, q.set(0, 0, 0)); q.applyQuaternion(toy.root.quaternion);
+        b.o.min.copy(b.min).add(q); b.o.max.copy(b.max).add(q);
+      });
       def.pose(toy, toy.t, p, dt);
     }
   };
+  const mine = toys.mine = () => online ? [myPlayer()] : mode === '1v1' ? [p1, p2] : [p1];      // the players this computer moves
+  function carry(toy, pl, dt) {
+    q.copy(pl.pos).applyMatrix4(toy.inverse);
+    const x = q.x, y = q.y, z = q.z;
+    toy.def.ride(toy, toy.t, q, pl, dt);
+    if (q.x !== x || q.y !== y || q.z !== z) pl.pos.copy(q.applyMatrix4(toy.root.matrixWorld));
+  }
   function loudness(toy) {                                          // further away is quieter
-    const ears = online ? [myPlayer()] : mode === '1v1' ? [p1, p2] : [p1];
-    const d = Math.min(...ears.map(pl => pl.pos.distanceTo(toy.root.position)));
+    const d = Math.min(...mine().map(pl => pl.pos.distanceTo(toy.root.position)));
     return 1 / (1 + (d / 10) * (d / 10));
   }
 
   /* The fist against the balloon, along the way it made in this step */
   function strike(toy, before, dt) {
     const def = toy.def, a = toy.was, b = toy.is;
-    a.r = b.r = 0;
+    a.r = b.r = 0; a.long = b.long = false;
     def.fist(toy, before, a); def.fist(toy, Math.min(toy.t, def.awake), b);
     if (!b.r) return;
-    if (!a.r) { a.copy(b); a.r = b.r; }
-    speed.copy(b).sub(a).divideScalar(dt).clampLength(0, 15);
-    const steps = Math.max(1, Math.ceil(a.distanceTo(b) / 0.15));
+    if (!a.r) { a.copy(b); a.to.copy(b.to); }
+    const steps = Math.max(1, Math.ceil(Math.max(a.distanceTo(b), b.long ? a.to.distanceTo(b.to) : 0) / 0.15));
     for (let i = 1; i <= steps; i++) {
       f.lerpVectors(a, b, i / steps);
+      speed.copy(b).sub(a);
+      if (b.long) {                                                 // the place along it that is closest to the balloon
+        g.lerpVectors(a.to, b.to, i / steps).sub(f);
+        const u = clamp01(n.copy(p).sub(f).dot(g) / Math.max(1e-6, g.lengthSq()));
+        f.addScaledVector(g, u);
+        speed.multiplyScalar(1 - u).addScaledVector(g.copy(b.to).sub(a.to), u);
+      }
+      speed.divideScalar(dt).clampLength(0, 15);
       n.copy(p).sub(f);
       const d = n.length(), reach = b.r + BALLOON_R;
       if (d >= reach) continue;

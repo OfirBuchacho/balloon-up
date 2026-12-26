@@ -85,7 +85,7 @@
   /* whoever this computer moves and stands on the lid goes up with it */
   function launch(toy) {
     const o = toy.root.position;
-    (online ? [myPlayer()] : mode === '1v1' ? [p1, p2] : [p1]).forEach(pl => {
+    TOYS.mine().forEach(pl => {
       if (Math.abs(pl.pos.x - o.x) > 1.05 || Math.abs(pl.pos.z - o.z) > 1.05 || Math.abs(pl.pos.y - o.y - 1.16) > 0.25) return;
       pl.vy = 9.2; pl.pos.y += 0.05; pl.onGround = false;
       Sound.jump();

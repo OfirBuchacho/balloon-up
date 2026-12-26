@@ -1,5 +1,6 @@
 /* A giant cat asleep in its basket. It hears the balloon, opens its eyes and follows it with its head.
-   When the balloon comes within reach it gets a paw. */
+   When the balloon comes within reach it gets a paw.
+   With { basket: false } in MAPS it lies on something that is already soft, such as a bed. */
 (() => {
   const { ramp, ease, hump, toward } = TOYS;
   const HEAD = [0, 0.92, 0.62], SHOULDER = new THREE.Vector3(0.40, 0.62, 0.62), HIT = 0.30, REACH = 3.3;
@@ -17,7 +18,7 @@
   }
 
   TOYS.define('cat', {
-    solid: [[-1.62, 0, -1.62, 1.62, 0.52, 1.62], [-0.72, 0.52, -1.3, 0.72, 1.5, 0.85]],
+    solid: spec => [[-0.72, 0.40, -1.3, 0.72, 1.5, 0.85]].concat(spec.basket === false ? [] : [[-1.62, 0, -1.62, 1.62, 0.52, 1.62]]),
     awake: 1.25, rest: 4.5, bounce: 0.3, lift: 2.4, max: 7,
     near(p, v) {
       const s = HIT, x = p.x + v.x * s, y = p.y + v.y * s, z = p.z + v.z * s;          // where it will be when the paw gets there
@@ -38,7 +39,7 @@
       }],
       [0.19, (toy, loud) => Sound.noise({ dur: 0.20, gain: 0.12 * loud, freq: 500, sweepTo: 2600 })]
     ],
-    setup(toy) { toy.alert = 0; toy.yaw = 0; toy.pitch = 0; toy.blink = 3; },
+    setup(toy) { toy.part.Basket.visible = toy.spec.basket !== false; toy.alert = 0; toy.yaw = 0; toy.pitch = 0; toy.blink = 3; },
     pose(toy, t, p, dt) {
       const q = toy.part, now = TOYS.clock;
       const close = Math.hypot(p.x - HEAD[0], p.y - HEAD[1], p.z - HEAD[2]);

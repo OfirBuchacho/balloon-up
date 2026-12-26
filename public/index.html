@@ -1036,6 +1036,7 @@ function addBox(x, y, z, w, h, d, color, opts = {}) {
   mesh.position.set(x, y + h/2, z);
   mesh.castShadow = true;
   mesh.receiveShadow = true;
+  if (opts.toy) mesh.userData.toy = opts.toy;      // hidden once that toy stands in its place
   scene.add(mesh);
   if (typeof trackMap === 'function') trackMap(mesh);
   if (opts.extra) extraMeshes.push(mesh);
@@ -1045,6 +1046,7 @@ function addBox(x, y, z, w, h, d, color, opts = {}) {
       max: new THREE.Vector3(x + w/2, y + h, z + d/2)
     };
     if (opts.extra) box.extra = true;
+    if (opts.toy) box.drawnBy = opts.toy;
     obstacles.push(box);
   }
   return mesh;
@@ -1505,10 +1507,11 @@ function buildGym() {
   addBox(7.6, 0, 5.6, 2.2, 2.5, 2.2, 0x515d6b);
 
   // Treadmill along the right wall — deck plus console, run underneath the frame
-  addBox(11.0, 0, 0.5, 2.4, 0.55, 5.5, 0x2a2f36);            // deck
-  addBox(11.0, 0.55, -1.9, 2.4, 0.12, 4.0, 0x15181c);        // belt
-  addBox(11.0, 0.55, 1.9, 2.2, 1.9, 0.35, STEEL);            // console post
-  addBox(11.0, 2.45, 1.9, 2.2, 0.9, 0.5, 0x111417);          // screen
+  const TREAD = { toy: 'treadmill' };
+  addBox(11.0, 0, 0.5, 2.4, 0.55, 5.5, 0x2a2f36, TREAD);     // deck
+  addBox(11.0, 0.55, -0.6, 2.2, 0.12, 3.3, 0x15181c, TREAD); // belt
+  addBox(11.0, 0.55, 1.9, 2.2, 1.9, 0.35, STEEL, TREAD);     // console post
+  addBox(11.0, 2.45, 1.9, 2.2, 0.9, 0.5, 0x111417, TREAD);   // screen
 
   // Dumbbell rack along the front wall
   addBox(-2.0, 0, 8.6, 7.0, 0.9, 1.4, 0x30363d);
@@ -1618,8 +1621,8 @@ function buildOffice() {
 
   // Office chairs — pass under the seat, climb onto it
   [[-3.0, -1.0], [3.0, -1.0]].forEach(([x, z]) => {
-    addLeggedTop(x, z, 1.7, 1.7, 1.7, 0.2, 0.25, CHAIR, 0x1b1f24);
-    addBox(x, 1.7, z - 0.75, 1.6, 1.6, 0.3, CHAIR);            // backrest
+    addLeggedTop(x, z, 1.7, 1.7, 1.7, 0.2, 0.25, CHAIR, 0x1b1f24, { toy: 'chair' });
+    addBox(x, 1.7, z - 0.75, 1.6, 1.6, 0.3, CHAIR, { toy: 'chair' });            // backrest
   });
 
   // Filing cabinets along the back wall — a tall ridge to fight over
@@ -1632,8 +1635,8 @@ function buildOffice() {
   }
 
   // Printer + paper stacks on the right
-  addBox(10.5, 0, 3.5, 2.6, 1.9, 2.2, 0x2f343b);
-  addBox(10.5, 1.9, 3.5, 2.2, 0.35, 1.8, 0x454b53);
+  addBox(10.5, 0, 3.5, 2.6, 1.9, 2.2, 0x2f343b, { toy: 'printer' });
+  addBox(10.5, 1.9, 3.5, 2.2, 0.35, 1.8, 0x454b53, { toy: 'printer' });
   addBox(8.2, 0, 5.6, 1.6, 0.9, 1.2, 0xf0ead8);                // paper ream
   addBox(8.2, 0.9, 5.6, 1.5, 0.85, 1.1, 0xe8e2cf);
 
@@ -1684,9 +1687,9 @@ function buildKitchen() {
   addBox(-6.5, 3.45, -9.2, 0.25, 1.0, 0.25, STEEL);            // tap
 
   // Fridge — the tallest thing in the room
-  addBox(9.5, 0, -8.0, 3.4, 6.5, 2.8, STEEL);
-  addBox(9.5, 3.2, -6.55, 3.0, 0.12, 0.14, 0x8f979f);          // door split
-  addBox(11.0, 3.6, -6.6, 0.16, 2.2, 0.16, 0x6d747c);          // handle
+  addBox(9.5, 0, -8.0, 3.4, 6.5, 2.8, STEEL, { toy: 'fridge' });
+  addBox(9.5, 3.2, -6.55, 3.0, 0.12, 0.14, 0x8f979f, { toy: 'fridge' });          // door split
+  addBox(11.0, 3.6, -6.6, 0.16, 2.2, 0.16, 0x6d747c, { toy: 'fridge' });          // handle
 
   // Oven + hob under the counter, on the right
   addBox(3.4, 0, -8.6, 3.0, 3.0, 2.2, 0x3a3f45);
@@ -1798,11 +1801,11 @@ function buildKidsRoom() {
   // Giant teddy in the corner
   const body = new THREE.Mesh(new THREE.SphereGeometry(1.5, 18, 14),
     new THREE.MeshStandardMaterial({ color: 0xb5793f, roughness: 0.9 }));
-  body.position.set(-9.5, 1.5, 6.5); body.castShadow = true; g.add(body);
+  body.position.set(-9.5, 1.5, 6.5); body.castShadow = true; body.userData.toy = 'teddy'; g.add(body);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.95, 16, 12),
     new THREE.MeshStandardMaterial({ color: 0xc78a4c, roughness: 0.9 }));
-  head.position.set(-9.5, 3.4, 6.5); head.castShadow = true; g.add(head);
-  obstacles.push({ min: new THREE.Vector3(-11.0, 0, 5.0), max: new THREE.Vector3(-8.0, 4.3, 8.0) });
+  head.position.set(-9.5, 3.4, 6.5); head.castShadow = true; head.userData.toy = 'teddy'; g.add(head);
+  obstacles.push({ min: new THREE.Vector3(-11.0, 0, 5.0), max: new THREE.Vector3(-8.0, 4.3, 8.0), drawnBy: 'teddy' });
 
   // Team-mode clutter
   addBox(-2.0, 0, 8.0, 1.6, 1.0, 1.6, 0xd95f43, { extra: true });
@@ -1892,15 +1895,26 @@ const MAPS = {
                    { kind: 'cat', at: [-1.9, 0, -8.15], turn: 8 },
                    { kind: 'fish', at: [0, 3.32, 9.16], turn: 180 }] },
   gym:    { name: 'The Gym',     emoji: '💪', build: buildGym,
-            preview: { pos: [12, 8, 12], look: [0, 2.5, -1] } },
+            preview: { pos: [12, 8, 12], look: [0, 2.5, -1] },
+            toys: [{ kind: 'bag', at: [-6.8, 10, -0.8] },
+                   { kind: 'treadmill', at: [11, 0, 0.5] }] },
   office: { name: 'The Office',   emoji: '🖥️', build: buildOffice,
-            preview: { pos: [12, 8.5, 12], look: [0, 2.5, -2] } },
+            preview: { pos: [12, 8.5, 12], look: [0, 2.5, -2] },
+            toys: [{ kind: 'printer', at: [10.5, 0, 3.5], turn: -90 },
+                   { kind: 'chair', at: [-3, 0, -1] }, { kind: 'chair', at: [3, 0, -1] }] },
   kitchen:{ name: 'The Kitchen',  emoji: '🍳', build: buildKitchen,
-            preview: { pos: [11, 8, 13], look: [0, 3, -3] } },
+            preview: { pos: [11, 8, 13], look: [0, 3, -3] },
+            toys: [{ kind: 'toaster', at: [-2.7, 3.25, -0.5] },
+                   { kind: 'fridge', at: [9.5, 0, -8] }] },
   kids:   { name: 'Kids Room',    emoji: '🧸', build: buildKidsRoom,
-            preview: { pos: [12, 8, 13], look: [-1, 3, -2] } },
+            preview: { pos: [12, 8, 13], look: [-1, 3, -2] },
+            toys: [{ kind: 'teddy', at: [-9.5, 0, 6.5], turn: 124 },
+                   { kind: 'train', at: [9.6, 0, 0.9] },
+                   { kind: 'jack', at: [-1.6, 0, -6.2], turn: 10 }] },
   bedroom:{ name: 'The Bedroom',  emoji: '🛏️', build: buildBedroom,
-            preview: { pos: [12, 8.5, 12], look: [0, 3, -4] } }
+            preview: { pos: [12, 8.5, 12], look: [0, 3, -4] },
+            toys: [{ kind: 'alarm', at: [-10.2, 3.2, 1.3], turn: 90 },
+                   { kind: 'cat', at: [2.3, 2.0, -3.8], turn: 12, basket: false }] }
 };
 const MAP_KEYS = Object.keys(MAPS);
 let currentMapKey = 'living';
@@ -2522,9 +2536,55 @@ function isTyping(e) {
   return tag === 'input' || tag === 'textarea' || el.isContentEditable;
 }
 
+/* A key can be let go without the browser telling us: another window or program takes the keyboard for a moment,
+   and the player would go on walking all by himself. So we remember when each key went down, and notice when the
+   one that was pressed last goes silent. */
+const held = { since: {}, last: null, at: 0, again: 0, gap: 0, repeats: {}, log: [], mouse: 0 };
+const ON_WINDOWS = /Win/.test(navigator.platform || '');
+function keyDown(e) {
+  const now = performance.now(), k = e.code;
+  if (!e.repeat || !held.since[k]) note(e.repeat ? '~' : '+', k);
+  if (!e.repeat) held.since[k] = { at: now, vk: e.keyCode };
+  else if (!held.since[k]) return;          // it was already down before we were listening: not meant for the game
+  keys[k] = true;
+  if (e.repeat && held.last === k) {
+    if (held.again++) held.gap = Math.max(held.gap, now - held.at);
+    held.repeats[k] = held.repeats.any = true;
+  } else { held.last = /Shift|Control|Alt|Meta/.test(k) ? null : k; held.again = 0; }
+  held.at = now;
+}
+function keyUp(e) {
+  note('-', e.code);
+  keys[e.code] = false;
+  delete held.since[e.code];
+  for (const k in held.since) if (e.keyCode && held.since[k].vk === e.keyCode) { keys[k] = false; delete held.since[k]; }
+  held.last = null;
+}
+function letGo(older = 0) {                 // of everything that has been down for longer than this (ms)
+  for (const k in keys) {
+    if (older && held.since[k] && performance.now() - held.since[k].at < older) continue;
+    keys[k] = false; delete held.since[k];
+  }
+  held.last = null;
+}
+/* A key that is held keeps repeating as long as no other key is touched. When that stops, it isn't held any more. */
+function dropLostKey() {
+  const k = held.last;
+  if (!k || !keys[k]) return;
+  const quiet = performance.now() - held.at;
+  const most = held.again ? Math.max(900, held.gap * 2.5) : held.repeats[k] || (ON_WINDOWS && held.repeats.any) ? 2500 : Infinity;
+  if (quiet > most) { keys[k] = false; delete held.since[k]; held.last = null; note('lost ', k); }
+}
+/* The last keys, for the debug box (F2): + down, - up, ~ held since before we were listening */
+function note(what, k) {
+  const s = what + (k || '?');
+  if (held.log[held.log.length - 1] !== s) held.log.push(s);
+  if (held.log.length > 7) held.log.shift();
+}
+
 addEventListener('keydown', e => {
   if (isTyping(e)) return;                 // let the field have the keystroke
-  keys[e.code] = true;
+  keyDown(e);
   if (GAME_KEYS.includes(e.code) || Object.values(binds).includes(e.code)) e.preventDefault();
   if (state !== 'playing') return;
   if (e.code === binds.view && !e.repeat) toggleView();
@@ -2541,12 +2601,12 @@ addEventListener('keydown', e => {
   if (e.code === 'Escape' && fallbackMode) pauseGame();
 });
 addEventListener('keyup', e => {
-  if (isTyping(e)) { keys[e.code] = false; return; }
-  keys[e.code] = false;
+  keyUp(e);
+  if (isTyping(e)) return;
   if (e.code === 'ShiftRight' && state === 'playing' && mode === '1v1') releaseSlap(p2, null);
 });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-document.addEventListener('visibilitychange', () => { for (const k in keys) keys[k] = false; });
+addEventListener('blur', () => letGo());
+document.addEventListener('visibilitychange', () => letGo());
 
 function myPlayer() { return online ? (playerByNum(myNum) || p1) : p1; }
 function myCamera() { return (online && myNum !== 1) ? camera2 : camera1; }
@@ -2557,6 +2617,7 @@ addEventListener('mousemove', e => {
   // movementX/Y is only reliable while the pointer is locked; without a lock the
   // browser clamps it at the window edges, which felt like lag and drift.
   const rawX = e.movementX || 0, rawY = e.movementY || 0;
+  held.mouse += rawX;
   // Check the RAW movement against the stray-jump limit first; scaling it by
   // sensitivity beforehand made high-sensitivity players' input get discarded.
   if (!document.pointerLockElement) {
@@ -3613,7 +3674,7 @@ nameInput.addEventListener('input', () => { myName = cleanName(nameInput.value);
 
 /* Focusing any text field clears held keys, so nothing keeps moving while you type */
 ['focusin'].forEach(ev => addEventListener(ev, e => {
-  if (isTyping(e)) for (const k in keys) keys[k] = false;
+  if (isTyping(e)) letGo();
 }));
 
 /* Map filter buttons come from the registry, like the match-setup picker */
@@ -4076,6 +4137,7 @@ renderer.domElement.addEventListener('mousedown', () => {
 
 function beginPlaying() {
   state = 'playing';
+  letGo(4000);                                     // whatever has been down since long before isn't a player running
   mainMenu.classList.add('hidden');
   pauseMenu.classList.add('hidden');
   endMenu.classList.add('hidden');
@@ -4124,7 +4186,13 @@ function startNewMatch() {
   airTimeEl.textContent = '0.0';
   roundPause = 0;
   resetPositions();
+  faceServe(online ? myPlayer() : p1);
   roundMsgEl.style.display = 'none';
+}
+/* A match starts looking at the balloon, which is served above the middle of the room */
+function faceServe(pl) {
+  pl.yaw = Math.atan2(pl.pos.x, pl.pos.z - 0.5);
+  pl.pitch = 0.3;
 }
 
 function resetPositions() {
@@ -4633,7 +4701,8 @@ function refreshControlsHint() {
                'side to bend it left. Harder hits curve more.'],
     ['Combo',  'Three perfect hits in a row scores a combo bonus.'],
     ['Rule',   'You may not hit the balloon twice in a row — someone else must touch it first.'],
-    ['Surprises', 'Some things in the room wake up when the balloon comes close, and may hit it. ' +
+    ['Surprises', 'Some things in the room wake up when the balloon comes close. They may hit it, ' +
+               'blow it away, or carry you along if you stand on them. ' +
                'That is nobody\'s touch, so it never changes whose turn it is.']
   ];
 
@@ -5291,6 +5360,7 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
 }
 
 function updatePlayers(dt) {
+  dropLostKey();
   if (online) {
     // Online: I always drive my own player with WASD + mouse; everyone else is
     // network-driven. With a menu open, movement keys are ignored but physics runs.
@@ -5607,6 +5677,7 @@ function updateNetDebug() {
     netDebug.rxRate = netDebug.rx; netDebug.txRate = netDebug.tx;
     netDebug.stepRate = netDebug.steps; netDebug.fps = netDebug.frames;
     netDebug.rx = netDebug.tx = netDebug.steps = netDebug.frames = 0;
+    netDebug.mouse = held.mouse; held.mouse = 0;
     netDebug.since = now;
   }
   const age = netDebug.lastRx ? Math.round(now - netDebug.lastRx) : -1;
@@ -5623,7 +5694,11 @@ function updateNetDebug() {
     'last rx   ' + (state === 'ended' ? 'match over' : (age < 0 ? 'never' : age + 'ms ago')) + '\n' +
     'netHas    ' + balloonNet.has + '   frozen ' + balloonNet.frozen + '\n' +
     'roundPause ' + roundPause.toFixed(2) + '   turn ' + lastToucher + '\n' +
-    'balloon y ' + balloon.position.y.toFixed(2);
+    'balloon y ' + balloon.position.y.toFixed(2) + '\n' +
+    'keys down  ' + (Object.keys(keys).filter(k => keys[k]).map(k => k + ' ' + (held.since[k] ? ((now - held.since[k].at) / 1000).toFixed(1) + 's' : '')).join(', ') || 'none') + '\n' +
+    'last keys  ' + (held.log.join(' ') || 'none') + '\n' +
+    'mouse x    ' + (netDebug.mouse || 0) + '/s   lock ' + (document.pointerLockElement ? 'yes' : 'no') + '\n' +
+    'my player  ' + myPlayer().pos.x.toFixed(2) + ', ' + myPlayer().pos.z.toFixed(2) + (myPlayer().moving ? '   walking' : '   standing');
 }
 
 function setDebug(on) {

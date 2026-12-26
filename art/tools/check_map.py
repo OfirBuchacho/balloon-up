@@ -48,7 +48,9 @@ def tree(names):
 
 
 T = tree(('Shell', 'Room', 'RoomExtra'))
-B = [(b['min'], b['max'], b['extra']) for b in json.loads((ROOT / f'art/maps/{key}.json').read_text())]
+COLLIDERS = json.loads((ROOT / f'art/maps/{key}.json').read_text())
+B = [(b['min'], b['max'], b['extra']) for b in COLLIDERS]
+TOY = {i for i, b in enumerate(COLLIDERS) if b.get('toy')}  # drawn by a thing that wakes up, not by the map's model
 name = lambda i: 'collider %d%s x %.2f..%.2f  y %.2f..%.2f  z %.2f..%.2f' % (
     i,
     ' (extra)' if B[i][2] else '',
@@ -75,7 +77,7 @@ if 'light' not in J['scenes'][0].get('extras', {}):
 # ---- surfaces you stand on
 n = 0
 for i, (m, M, _) in enumerate(B):
-    if M[1] > 7.5:
+    if M[1] > 7.5 or i in TOY:
         continue
     w, d = M[0] - m[0], M[2] - m[2]
     ex = min(0.2, w * 0.25)
@@ -108,6 +110,8 @@ print('tops checked:', n)
 # ---- sides you bump into
 n = 0
 for i, (m, M, _) in enumerate(B):
+    if i in TOY:
+        continue
     S = []
     for ax_, sg in ((0, -1), (0, 1), (2, -1), (2, 1)):
         o = 2 - ax_

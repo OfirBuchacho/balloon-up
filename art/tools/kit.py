@@ -269,7 +269,7 @@ def blockout(key, done=()):
     for i, b in enumerate(json.loads((pathlib.Path(__file__).resolve().parent.parent / 'maps' / f'{key}.json').read_text())):
         m, M = b['min'], b['max']
         y = max(0, m[1])
-        if i not in done:
+        if i not in done and not b.get('toy'):  # a thing that wakes up draws itself
             box(
                 f'block {i}',
                 E if b['extra'] else R,

@@ -1,5 +1,6 @@
 /* The solid boxes of every map, exactly as the running game places them -> art/maps/<key>.json
-   Run it again only if a builder in public/index.html changed. */
+   Run it again only if a builder in public/index.html changed.
+   toy: this one belongs to a thing that wakes up, which draws itself, so the map's model leaves it out. */
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -16,7 +17,12 @@ try {
     return Object.fromEntries(
       MAP_KEYS.map(k => {
         buildMap(k);
-        return [k, obstacles.filter(b => !b.toy).map(b => ({ min: b.min.toArray().map(n), max: b.max.toArray().map(n), extra: !!b.extra }))];
+        return [
+          k,
+          obstacles
+            .filter(b => !b.toy)
+            .map(b => ({ min: b.min.toArray().map(n), max: b.max.toArray().map(n), extra: !!b.extra, ...(b.drawnBy ? { toy: b.drawnBy } : {}) })),
+        ];
       }),
     );
   });
