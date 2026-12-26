@@ -46,13 +46,21 @@ window.T = (() => {
       balloonVel.set(0, 0, 0);
       balloonAngVel.set(0, 0, 0);
       balloon.position.set(x, y, z);
-      lastToucher = 0;
+      kit.fresh();
+    },
+    /* nobody has touched it, and it isn't lying on the floor */
+    fresh() {
+      balloonDown = null;
+      drift.set(0, 0, 0);
+      lastToucher = teamTouches = 0;
     },
     free(diff = 'normal') {
       balloonGravity = DIFFICULTY[diff].gravity;
       balloonDrag = DIFFICULTY[diff].drag;
     },
     ball(x, y, z, vx = 0, vy = 0, vz = 0) {
+      balloonDown = null;
+      drift.set(0, 0, 0);
       balloon.position.set(x, y, z);
       balloonVel.set(vx, vy, vz);
       balloonAngVel.set(0, 0, 0);

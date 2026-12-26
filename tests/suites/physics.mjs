@@ -76,6 +76,7 @@ export default async function (env, R) {
         const fl = [];
         for (let k = 0; k < 6; k++) {
           reset(map, extra);
+          clock = 90000 + k * 1000; // the breeze changes with the time
           T.free(['normal', 'easy', 'hard'][k % 3]);
           T.ball((r() - 0.5) * 22, 2 + r() * 7, (r() - 0.5) * 16, (r() - 0.5) * 16, (r() - 0.3) * 9, (r() - 0.5) * 16);
           for (let i = 0; i < 480; i++) {
@@ -231,13 +232,114 @@ export default async function (env, R) {
     o.curveAward = !!stats.counts.curve;
     comboCount = 2;
     mode = '1v1';
-    pointScored(1);
+    pointFor(1, 'missed', 1);
     o.comboAfterPoint = comboCount;
     mode = 'free';
     roundPause = 0;
     o.guide = document.getElementById('howToPlay').textContent;
     return o;
   });
+  // ---- a hard hit against the ceiling, a lamp from below, and the walls ----
+  const c = await p.evaluate(() => {
+    const o = {};
+    T.freeze();
+    buildMap('living');
+    extrasEnabled = true;
+    TOYS.list.length = 0;
+    state = 'playing';
+    mode = 'free';
+    online = false;
+    roundPause = 0;
+    T.put(p1, 11, 0, 8);
+    T.free();
+    const up = (v, x, z) => {
+      T.ball(x, 2, z, 0, v, 0);
+      let most = 0,
+        t = 0;
+      while (balloonVel.y > 0 && t++ < 400) T.step(1);
+      const top = balloon.position.y;
+      let back = 0;
+      while (balloon.position.y > 2 && back++ < 900) {
+        T.step(1);
+        most = Math.max(most, -balloonVel.y);
+        if (back === 1) o.first = -balloonVel.y;
+      }
+      return { top, first: o.first, back: back / 60 };
+    };
+    o.empty = [-2, 7];
+    o.hard = up(23, ...o.empty);
+    o.soft = up(6, ...o.empty);
+    // the box that hangs lowest over free floor, if this room has one: hit it from below
+    const lamp = obstacles.filter(b => b.min.y > 4 && b.max.x - b.min.x < 6).sort((a, b) => a.min.y - b.min.y)[0];
+    o.lamp = lamp && up(20, (lamp.min.x + lamp.max.x) / 2, (lamp.min.z + lamp.max.z) / 2);
+    T.ball(ROOM.w / 2 - 1, 8, 7, 12, 0, 0);
+    T.step(8);
+    o.wall = -balloonVel.x;
+    // the same flight in steps of 1/60 and of 1/120 second
+    const flight = hz => {
+      const real = performance.now;
+      let clock = 1000;
+      performance.now = () => clock;
+      T.ball(-8, 3, 7, 9, 7, -5);
+      for (let i = 0; i < 1.5 * hz; i++) {
+        clock += 1000 / hz;
+        stepGame(1 / hz);
+      }
+      performance.now = real;
+      return balloon.position.toArray();
+    };
+    const a = flight(60),
+      b = flight(120);
+    o.rate = Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    // the same nudge by a body, whatever the frame rate
+    const nudge = hz => {
+      T.put(p1, 0, 0, 5);
+      T.ball(0.5, 1.2, 5);
+      for (let i = 0; i < 0.4 * hz; i++) stepGame(1 / hz);
+      return balloonVel.x;
+    };
+    o.nudge = [nudge(60), nudge(120)];
+    // every hit saves it: afterwards the balloon is on its way up, however fast it was falling
+    o.saves = [];
+    for (const [y, fall, charge] of [
+      [0.7, -7, 0],
+      [1.3, -7, 0],
+      [1.6, -8, 0],
+      [2.4, -8, 0.3],
+      [1.0, -3, 1],
+    ]) {
+      T.put(p1, 0, 0, 5, 0, 0);
+      T.ball(0, y, 3.9, 0, fall, 0);
+      T.aim(p1);
+      startCharge(p1);
+      p1.charge = charge;
+      const before = lastSlapAt;
+      releaseSlap(p1, camera1);
+      let t = 0;
+      const hit = lastSlapAt !== before,
+        v = balloonVel.y;
+      T.put(p1, 11, 0, 8);
+      while (balloon.position.y > BALLOON_R * 1.12 + 0.01 && t++ < 600) fly(1 / 60, 0, true);
+      o.saves.push({ hit, v, air: t / 60 });
+    }
+    return o;
+  });
+  R.ok(
+    'the ceiling brakes the hardest hit: it comes down like any balloon',
+    c.hard.top > 9 && c.hard.first < 1.4 && c.hard.back > 1.8,
+    `leaves the ceiling at ${r2(c.hard.first)} m/s, ${r2(c.hard.back)} s down to 2 m`,
+  );
+  R.ok('a soft hit comes down just as calmly', c.soft.back > 1.5, r2(c.soft.back) + ' s');
+  if (c.lamp) R.ok('so does a lamp or a shelf that is hit from below', c.lamp.first < 1.4, r2(c.lamp.first) + ' m/s');
+  R.ok('the walls still throw it back', c.wall > 4, r2(c.wall) + ' m/s');
+  R.ok('the balloon flies the same at 60 and at 120 steps a second', c.rate < 0.12, r2(c.rate) + ' m apart after 1.5 s');
+  R.ok('and a body nudges it just as hard', c.nudge[0] > 0.5 && Math.abs(c.nudge[0] - c.nudge[1]) < 0.35, c.nudge.map(r2).join(' / ') + ' m/s');
+  R.ok(
+    'every hit is a save: the balloon goes up and stays up',
+    c.saves.every(q => q.hit && q.v >= 1.59 && q.air > 0.75),
+    c.saves.map(q => `${r2(q.v)} m/s, ${r2(q.air)} s`).join(' | '),
+  );
+  // ---- timing and spin ----
   R.ok('a balloon coming straight at you: perfect', t.at.grade === 'perfect', t.at.grade);
   R.ok('a balloon dropping on you while you look up: perfect', t.drop.grade === 'perfect', t.drop.grade);
   R.ok('mostly towards you: good', t.drift.grade === 'good', t.drift.grade);

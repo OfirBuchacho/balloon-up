@@ -218,8 +218,8 @@ export async function click(page, frames = 0) {
   await page.mouse.up();
 }
 
-/* host creates, others join, everybody plays; returns the room code */
-export async function online(pages, { map = 'living', format = '1v1', names = ['Dana', 'Noam', 'Gil', 'Tal'] } = {}) {
+/* The host creates a room and the others come in; returns its code */
+export async function online(pages, { map = 'living', names = ['Dana', 'Noam', 'Gil', 'Tal'] } = {}) {
   const [host, ...guests] = pages;
   for (let i = 0; i < pages.length; i++) {
     await pages[i].click('.modeCard[data-place="online"]');
@@ -227,22 +227,82 @@ export async function online(pages, { map = 'living', format = '1v1', names = ['
     await pages[i].waitForFunction(() => socket && socket.connected);
   }
   await host.click('#hostCard');
-  await host.click(`.fmtBtn[data-fmt="${format}"]`);
   await host.click(`.mapBtn[data-map="${map}"]`);
   await host.click('#playBtn');
-  await host.waitForFunction(() => /^[A-Z0-9]{4}$/.test(document.getElementById('roomCode').textContent));
+  await inRoom(host);
   const code = await host.textContent('#roomCode');
   for (const g of guests) {
     await g.click('#guestCard');
-    await g.click('#playBtn');
     await g.fill('#codeInput', code);
     await g.click('#confirmJoinBtn');
-    await g.waitForFunction(() => T.shown('lobbyWaiting'));
+    await inRoom(g);
   }
   return code;
 }
+export const inRoom = page => page.waitForFunction(() => T.shown('lobbyRoom') && /^[A-Z]{4}$/.test(document.getElementById('roomCode').textContent));
+/* START MATCH, until the first serve is in the air on every screen */
 export async function startOnline(pages) {
-  await pages[0].waitForFunction(() => T.shown('startMatchBtn'));
+  await pages[0].waitForFunction(() => room && !room.why);
   await pages[0].click('#startMatchBtn');
+  await served(pages);
+}
+export async function served(pages) {
   await Promise.all(pages.map(p => waitPlaying(p, 25000)));
+  await Promise.all(pages.map(p => p.waitForFunction(() => round > 0 && roundPause <= 0, null, { timeout: 20000 })));
+}
+
+/* A long line between one player and the server: everything needs ms to get through, and up to jitter more.
+   Use its result in place of the server for that player's page. */
+export async function longLine(server, ms, jitter = 0) {
+  const socks = new Set(),
+    line = { ms, jitter, cut: false };
+  const pipe = (from, to) => {
+    const queue = []; // in order, like a real connection: something late holds up everything behind it
+    const next = () => {
+      const wait = queue[0].at - performance.now();
+      if (wait > 0.5) return setTimeout(next, wait);
+      const { d } = queue.shift();
+      if (!to.destroyed && !line.cut) to.write(d);
+      if (queue.length) next();
+    };
+    from.on('data', d => {
+      if (line.cut) return;
+      queue.push({ d, at: performance.now() + line.ms + Math.random() * line.jitter });
+      if (queue.length === 1) next();
+    });
+  };
+  const proxy = net.createServer(a => {
+    if (line.cut) return a.destroy();
+    const b = net.connect(server.port, '127.0.0.1');
+    for (const s of [a, b]) {
+      s.setNoDelay(true);
+      socks.add(s);
+      s.on('error', () => {});
+      s.on('close', () => {
+        socks.delete(s);
+        a.destroy();
+        b.destroy();
+      });
+    }
+    pipe(a, b);
+    pipe(b, a);
+  });
+  await new Promise(r => proxy.listen(0, r));
+  const port = proxy.address().port;
+  return Object.assign(line, {
+    url: `http://localhost:${port}/`,
+    port,
+    /* the connection is gone, and stays away until it's mended */
+    break() {
+      line.cut = true;
+      socks.forEach(s => s.destroy());
+    },
+    mend() {
+      line.cut = false;
+    },
+    stop() {
+      socks.forEach(s => s.destroy());
+      proxy.close();
+    },
+  });
 }

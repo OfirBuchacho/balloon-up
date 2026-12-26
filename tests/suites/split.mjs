@@ -104,26 +104,24 @@ export default async function (env, R) {
   await click(p);
   s = await S();
   R.ok('player 1 hits with the mouse', s.last === 1 && s.b.vz < 0, 'last touch ' + s.last);
-  await p.evaluate(() => {
-    T.pin(0, 1.9, 2.4);
-    lastToucher = 1;
-    T.put(p1, 0, 0, 4, 0, 0.1);
-    T.aim(p1);
-  });
+  const again = n =>
+    p.evaluate(n => {
+      T.pin(0, 1.9, 2.4);
+      lastToucher = n;
+      T.put(p1, 0, 0, 4, 0, 0.1);
+      T.put(p2, 0, 0, 0.8, Math.PI, 0);
+      T.aim(p1);
+    }, n);
+  const pills = () => p.evaluate(() => [...document.querySelectorAll('.turnPill')].map(e => (e.classList.contains('hidden') ? '' : e.textContent)));
+  await again(1);
   await click(p);
   s = await S();
-  R.ok('touching twice in a row gives the rival the point', s.s[1] === 1 && s.s[0] === 0 && s.pause > 1, s.s.join(' : '));
-  R.ok('and the message says why', /Double touch/.test(await p.textContent('#roundMsg')), await p.textContent('#roundMsg'));
-  a = await S();
-  await hold(p, ['KeyW'], 30);
-  s = await S();
-  R.ok('nobody moves between rounds', a.p[0].z === s.p[0].z && a.p[1].x === s.p[1].x);
-  await p.evaluate(() => T.step(90));
-  s = await S();
   R.ok(
-    'then a new serve: balloon and players go back',
-    s.pause <= 0 && s.b.y > 4.5 && near(s.p[0].x, 6, 0.1) && near(s.p[1].x, -6, 0.3) && s.last === 0,
+    'hitting twice in a row does nothing: no hit, no point',
+    s.last === 1 && s.s.join() === '0,0' && s.pause <= 0 && Math.hypot(s.b.vx, s.b.vy, s.b.vz) < 0.2,
+    `score ${s.s.join(' : ')}, speed ${r2(Math.hypot(s.b.vx, s.b.vy, s.b.vz))}`,
   );
+  R.ok('and his half says why', /NOT TWICE.*Player 2/.test((await pills())[0]), (await pills())[0]);
   await serve();
   await p.keyboard.down('ShiftRight');
   await p.evaluate(() => {
@@ -136,39 +134,70 @@ export default async function (env, R) {
   await p.keyboard.up('ShiftRight');
   s = await S();
   R.ok('player 2 charges and hits with Right Shift', s.last === 2 && ch > 0.2 && s.b.vz > 0, 'charge ' + r2(ch));
-  await p.evaluate(() => {
-    T.pin(0, 1.9, 2.4);
-    lastToucher = 2;
-    T.put(p2, 0, 0, 0.8, Math.PI, 0);
-    T.frame();
-  });
+  await again(2);
   await p.keyboard.down('ShiftRight');
   await p.keyboard.up('ShiftRight');
   s = await S();
-  R.ok('the foul works for player 2 as well', s.s[0] === 1, s.s.join(' : '));
-  await p.evaluate(() => {
-    roundPause = 0;
-    T.pin();
-    T.put(p1, 9, 0, 3);
-    T.put(p2, -9, 0, 3);
-    T.free();
-    T.ball(0, 0.9, 5, 0, -2, 0);
-    lastToucher = 1;
-    lastSlapAt = -99;
-    T.step(40);
-  });
+  R.ok('player 2 may not hit twice either', s.last === 2 && s.s.join() === '0,0', s.s.join(' : '));
+  await p.waitForTimeout(1200);
+  await p.evaluate(() => HUD.turn());
+  R.ok(
+    'each half says whose turn it is',
+    /YOUR TURN/.test((await pills())[0]) && /PLAYER 1'S TURN/.test((await pills())[1]),
+    (await pills()).join(' | '),
+  );
+  // ---- the floor ----
+  const fall = (last, since = 9, more = {}) =>
+    p.evaluate(
+      ([last, since, more]) => {
+        roundPause = 0;
+        T.put(p1, 9, 0, 3);
+        T.put(p2, -9, 0, 3);
+        T.free();
+        T.ball(0, 0.9, 5, 0, -2, 0);
+        lastToucher = last;
+        lastSlapAt = NET.now() / 1000 - since;
+        if (more.s) [score1, score2] = more.s;
+        T.step(16);
+        return document.getElementById('roundMsg').innerText;
+      },
+      [last, since, more],
+    );
+  let msg = await fall(1);
   s = await S();
-  R.ok('floor after player 1 touched: his point', s.s[0] === 2, s.s.join(' : ') + ' ' + (await p.textContent('#roundMsg')));
-  await p.evaluate(() => {
-    roundPause = 0;
-    T.free();
-    T.ball(0, 0.9, 5, 0, -2, 0);
-    lastToucher = 0;
-  });
+  R.ok('it lands on the turn of player 2: a point for player 1', s.s.join() === '1,0' && s.pause > 1, s.s.join(' : '));
+  R.ok('and the message says who and why', /POINT FOR PLAYER 1/.test(msg) && /Player 2's turn/.test(msg), msg.replace(/\n+/g, ' / '));
   a = await S();
-  await p.evaluate(() => T.step(40));
+  await hold(p, ['KeyW'], 30);
   s = await S();
-  R.ok('floor with no touch: 10 seconds off, no point', s.s[0] === 2 && near(a.time - s.time, 10.5, 0.8), r2(a.time - s.time) + ' s');
+  R.ok('nobody moves between rounds', a.p[0].z === s.p[0].z && a.p[1].x === s.p[1].x);
+  await p.evaluate(() => T.step(110));
+  s = await S();
+  R.ok(
+    'then a new serve: the balloon in the middle, both equally far from it',
+    s.pause <= 0 && s.b.y > 4.5 && s.last === 0 && s.p[0].x > 5 && near(s.p[0].x, -s.p[1].x, 0.05) && near(s.p[0].z, s.p[1].z, 0.05),
+    `${r2(s.p[0].x)},${r2(s.p[0].z)} and ${r2(s.p[1].x)},${r2(s.p[1].z)}`,
+  );
+  R.ok(
+    'and player 1 looks at the balloon',
+    await p.evaluate(() => {
+      const d = new THREE.Vector3();
+      T.frame();
+      camera1.getWorldDirection(d);
+      return settings.view === 'third' || d.angleTo(balloon.position.clone().sub(camera1.position)) < 0.45;
+    }),
+  );
+  msg = await fall(1, 0.2);
+  s = await S();
+  R.ok(
+    "a hit that doesn't keep it up is no save: the point goes to the other side",
+    s.s.join() === '1,1' && /didn't keep it up/.test(msg),
+    msg.replace(/\n+/g, ' / '),
+  );
+  a = await S();
+  msg = await fall(0);
+  s = await S();
+  R.ok('floor with no touch: 10 seconds off, no point', s.s.join() === '1,1' && near(a.time - s.time, 10.3, 0.4), r2(a.time - s.time) + ' s');
   // ---- the clock, overtime, the end ----
   await p.evaluate(() => {
     roundPause = 0;
@@ -178,28 +207,22 @@ export default async function (env, R) {
     suddenDeath = false;
     T.step(30);
   });
-  R.ok('time up on a tie goes to overtime', await p.evaluate(() => suddenDeath && state === 'playing'));
-  await p.evaluate(() => {
-    T.free();
-    T.ball(0, 0.9, 5, 0, -2, 0);
-    lastToucher = 2;
-    lastSlapAt = -99;
-    T.step(40);
-  });
+  R.ok(
+    'time up on a tie goes to overtime',
+    await p.evaluate(() => suddenDeath && state === 'playing' && /OVERTIME/.test(document.getElementById('roundMsg').textContent)),
+  );
+  await fall(2);
   s = await S();
-  R.ok('and the next point wins', s.state === 'ended' && s.s[1] === 3 && /wins/.test(await p.textContent('#endText')), s.s.join(' : '));
+  R.ok('the next point wins, and everybody can read it first', s.s[1] === 3 && s.state === 'playing' && s.pause > 1, s.s.join(' : '));
+  await p.evaluate(() => T.step(130));
+  s = await S();
+  R.ok('then the match is over', s.state === 'ended' && /wins/.test(await p.textContent('#endText')), s.s.join(' : '));
   await p.click('#endRematchBtn');
   await waitPlaying(p);
   s = await S();
   R.ok('REMATCH: 0 : 0 and full time', s.state === 'playing' && s.s.join() === '0,0' && s.time > 298, r2(s.time));
-  await p.evaluate(() => {
-    score1 = 4;
-    T.free();
-    T.ball(0, 0.9, 5, 0, -2, 0);
-    lastToucher = 1;
-    lastSlapAt = -99;
-    T.step(40);
-  });
+  await fall(1, 9, { s: [4, 0] });
+  await p.evaluate(() => T.step(130));
   s = await S();
   R.ok('five points win the match', s.state === 'ended' && s.s[0] === 5, s.s.join(' : '));
   await p.click('#endMainBtn');
