@@ -50,6 +50,20 @@
     color: #ffd166; font-size: 28px; font-weight: 800;
     text-shadow: 0 2px 8px rgba(0,0,0,0.8); display: none; text-align: center;
   }
+  .ballTip, .ballWay {                       /* where the balloon is */
+    position: fixed; left: 0; top: 0; z-index: 5; display: none; pointer-events: none; will-change: transform;
+    fill: rgba(236,239,250,0.9); stroke: rgba(20,20,30,0.8); stroke-width: 2.5; stroke-linejoin: round;
+    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.35));
+  }
+  .ballTip.gold, .ballWay.gold { fill: #ffd166; }
+  .ballTip svg, .ballWay svg { display: block; overflow: visible; }
+  .ballWay circle { fill: rgba(20,20,30,0.78); stroke: rgba(236,239,250,0.7); stroke-width: 3; }
+  .ballWay.gold circle { stroke: #ffd166; }
+  .ballWay .red { fill: #e5483b; stroke: none; }
+  .ballWay .shine { fill: rgba(255,255,255,0.75); stroke: none; }
+  .ballWay .cord { fill: none; stroke: #fff1d6; stroke-width: 1.6; }
+  .ballWay.gold .aim { animation: wayPulse 0.7s ease-in-out infinite; }
+  @keyframes wayPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
   #divider {
     position: fixed; left: 50%; top: 0; bottom: 0; width: 3px; z-index: 4;
     background: rgba(0,0,0,0.85); transform: translateX(-50%);
@@ -915,6 +929,7 @@
 <script src="js/room.js"></script>
 <script src="js/art.js"></script>
 <script src="js/toys.js"></script>
+<script src="js/hud.js"></script>
 <script>
 "use strict";
 
@@ -4104,6 +4119,7 @@ function setHudVisible(on) {
   document.getElementById('chargeWrap1').classList.toggle('hidden', !on);
   document.getElementById('dash1').classList.toggle('hidden', !on);
   document.getElementById('dash2').classList.toggle('hidden', !on || !split);
+  HUD.show(on);
   // Crosshair / charge bar sit on the left half only in local split-screen
   document.getElementById('ch1').style.left = split ? '25%' : '50%';
   document.getElementById('chargeWrap1').style.left = split ? '25%' : '50%';
@@ -5670,15 +5686,19 @@ function renderFrame() {
   if (online) {
     players.forEach(pl => { pl.body.visible = !!pl.active; });
     drawView(myCamera(), myPlayer(), 0, w, h);
+    HUD.point(0, myCamera(), myPlayer(), 0, w, h);
   } else if (mode === '1v1') {
     players.forEach((pl, i) => { pl.body.visible = i < 2; });
     drawView(camera1, p1, 0, w/2, h);
     renderer.shadowMap.autoUpdate = !p1.rig;     // both halves share the same shadows
     drawView(camera2, p2, w/2, w/2, h);
     renderer.shadowMap.autoUpdate = true;
+    HUD.point(0, camera1, p1, 0, w/2, h);
+    HUD.point(1, camera2, p2, w/2, w/2, h);
   } else {
     players.forEach((pl, i) => { pl.body.visible = i === 0; });
     drawView(camera1, p1, 0, w, h);
+    HUD.point(0, camera1, p1, 0, w, h);
   }
 }
 
