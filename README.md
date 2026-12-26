@@ -2,6 +2,8 @@
 
 A 3D browser game: you're tiny, the living room is giant, and the balloon must never touch the floor.
 
+How it got here, step by step: [HISTORY.md](HISTORY.md) (Hebrew).
+
 ## Game modes
 
 - **Free Play** — solo practice. Keep the balloon up as long as you can.
