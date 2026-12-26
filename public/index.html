@@ -4936,6 +4936,9 @@ function timeExpired() {
 }
 
 /* ================= BALLOON PHYSICS ================= */
+/* A ceiling isn't a trampoline. It takes nearly all of the speed, and so does a lamp or a shelf that is hit from below. */
+const CEILING = { keep: 0.12, most: 1.2, slide: 0.7, centre: 0.6 };      // what is left of the speed back down, at most (m/s), and sideways
+
 function collideBalloonWithBox(box) {
   const p = balloon.position;
   const cx = Math.max(box.min.x, Math.min(p.x, box.max.x));
@@ -4949,7 +4952,7 @@ function collideBalloonWithBox(box) {
     p.addScaledVector(n, BALLOON_R - dist);
     const vn = balloonVel.dot(n);
     if (vn < -2.5) Sound.bounce(Math.min(1.6, -vn / 6));
-    if (vn < 0) balloonVel.addScaledVector(n, -vn * 1.55);
+    if (vn < 0) balloonVel.addScaledVector(n, (n.y < -0.7 ? Math.min(-vn * CEILING.keep, CEILING.most) : -vn * 0.55) - vn);
     const tangent = balloonVel.clone().sub(n.clone().multiplyScalar(balloonVel.dot(n)));
     balloonAngVel.add(new THREE.Vector3().crossVectors(n, tangent).multiplyScalar(1.2));
   } else if (dist <= 0.0001) {
@@ -5170,10 +5173,11 @@ function updateBalloon(dt) {
 
   if (balloon.position.y > ROOM.h - r*1.12) {
     balloon.position.y = ROOM.h - r*1.12;
-    balloonVel.y *= -0.4;
+    balloonVel.x *= CEILING.slide; balloonVel.z *= CEILING.slide;
+    balloonVel.y = -Math.min(Math.abs(balloonVel.y) * CEILING.keep, CEILING.most);
     const toCenter = new THREE.Vector3(-balloon.position.x, 0, -balloon.position.z);
     if (toCenter.lengthSq() > 0.01) {
-      toCenter.normalize().multiplyScalar(1.3);
+      toCenter.normalize().multiplyScalar(CEILING.centre);
       balloonVel.x += toCenter.x;
       balloonVel.z += toCenter.z;
     }
