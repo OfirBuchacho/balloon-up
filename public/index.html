@@ -2611,6 +2611,30 @@ document.addEventListener('visibilitychange', () => letGo());
 function myPlayer() { return online ? (playerByNum(myNum) || p1) : p1; }
 function myCamera() { return (online && myNum !== 1) ? camera2 : camera1; }
 
+/* Some mice, controllers and browsers keep reporting a tiny movement that nobody makes, and the view turns by itself.
+   No hand is like that: always the same way, this slowly and this evenly, without a pause, for almost two seconds.
+   Once it's found, that much is taken off every movement; whatever the hand adds goes through as it is. */
+const DRIFT = { slot: 250, slots: 7, most: 160, quiet: 300 };       // ms, how many, counts a second, ms
+const newDrift = () => ({ rate: 0, last: 0, from: 0, sum: 0, past: [] });
+const driftX = newDrift(), driftY = newDrift();
+function byHand(d, raw, now) {
+  const gap = now - d.last;
+  d.last = now;
+  if (!(gap >= 0 && gap < DRIFT.quiet)) {            // a pause: whatever moved it has stopped
+    d.rate = 0; d.sum = raw; d.from = now; d.past.length = 0;
+    return raw;
+  }
+  d.sum += raw;
+  if (now - d.from >= DRIFT.slot) {
+    d.past.push(d.sum / (now - d.from));             // counts a millisecond
+    if (d.past.length > DRIFT.slots) d.past.shift();
+    d.sum = 0; d.from = now;
+    const mean = d.past.reduce((a, b) => a + b, 0) / d.past.length, off = Math.max(Math.abs(mean) * 0.45, 1.5 / DRIFT.slot);
+    if (d.past.length === DRIFT.slots && mean && Math.abs(mean) * 1000 <= DRIFT.most && d.past.every(r => r * mean > 0 && Math.abs(r - mean) <= off)) d.rate = mean;
+  }
+  return raw - d.rate * gap;
+}
+
 addEventListener('mousemove', e => {
   if (state !== 'playing') return;
   const me = myPlayer();
@@ -2624,8 +2648,8 @@ addEventListener('mousemove', e => {
     if (Math.abs(rawX) > 120 || Math.abs(rawY) > 120) return;
   }
   const sens = settings.sensitivity;
-  const mx = rawX * sens;
-  const my = rawY * sens * (settings.invertY ? -1 : 1);
+  const mx = byHand(driftX, rawX, e.timeStamp) * sens;
+  const my = byHand(driftY, rawY, e.timeStamp) * sens * (settings.invertY ? -1 : 1);
   me.yaw   -= mx * 0.0023;
   me.pitch -= my * 0.0023;
   me.pitch = Math.max(-1.35, Math.min(1.35, me.pitch));
@@ -5697,7 +5721,7 @@ function updateNetDebug() {
     'balloon y ' + balloon.position.y.toFixed(2) + '\n' +
     'keys down  ' + (Object.keys(keys).filter(k => keys[k]).map(k => k + ' ' + (held.since[k] ? ((now - held.since[k].at) / 1000).toFixed(1) + 's' : '')).join(', ') || 'none') + '\n' +
     'last keys  ' + (held.log.join(' ') || 'none') + '\n' +
-    'mouse x    ' + (netDebug.mouse || 0) + '/s   lock ' + (document.pointerLockElement ? 'yes' : 'no') + '\n' +
+    'mouse x    ' + (netDebug.mouse || 0) + '/s, by itself ' + Math.round(driftX.rate * 1000) + '/s   lock ' + (document.pointerLockElement ? 'yes' : 'no') + '\n' +
     'my player  ' + myPlayer().pos.x.toFixed(2) + ', ' + myPlayer().pos.z.toFixed(2) + (myPlayer().moving ? '   walking' : '   standing');
 }
 

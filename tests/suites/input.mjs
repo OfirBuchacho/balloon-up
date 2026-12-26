@@ -116,6 +116,104 @@ export default async function (env, R) {
     await closePage(p);
   }
 
+  // ---- a mouse that moves by itself ----
+  const m = await openPage(env, { w: 480, h: 300 });
+  await playLocal(m);
+  await quiet(m);
+  const drift = await m.evaluate(() => {
+    let seed = 5;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    /* events: [time, hand, by itself]; gives back what came through, in counts */
+    const run = events => {
+      const d = newDrift();
+      return events.map(([t, hand, own]) => [t, hand, byHand(d, hand + own, t)]);
+    };
+    const sum = (list, k, from = 0, to = 1e9) => list.filter(e => e[0] >= from && e[0] < to).reduce((a, e) => a + e[k], 0);
+    const out = {};
+    // nobody touches it: 1 count every so often, as evenly or unevenly as real ones are
+    for (const every of [19, 8, 60, 120]) {
+      const e = [];
+      for (let t = 1000; t < 21000; t += every * (0.7 + 0.6 * rnd())) e.push([t, 0, 1]);
+      const r = run(e);
+      out['every ' + every + ' ms'] = [Math.round(sum(r, 2, 0, 3200)), +sum(r, 2, 3200).toFixed(1)];
+    }
+    // a hand that looks around while the mouse drifts
+    const hand = t => {
+      const s = (t / 1000) % 4;
+      return s < 0.25 ? 9 : s < 1.1 ? 0 : s < 1.5 ? -7 : s < 2.6 ? Math.round(3 * Math.sin(s * 9)) : 0;
+    };
+    let e = [];
+    for (let t = 1000; t < 4000; t += 19) e.push([t, 0, 1]);
+    for (let t = 4000, own = 0; t < 40000; t += 4) {
+      own += 4 / 19;
+      const o = Math.floor(own);
+      own -= o;
+      if (hand(t) || o) e.push([t, hand(t), o]);
+    }
+    let r = run(e);
+    out.both = [sum(r, 1, 4000), Math.round(sum(r, 2, 4000))];
+    // hands only: nothing may be changed, not even slow and careful aiming
+    const same = list => run(list).every(x => x[1] === x[2]);
+    const make = f => {
+      const l = [];
+      let carry = 0;
+      for (let t = 1000; t < 31000; t += 4) {
+        carry += f(t / 1000) * 0.004; // counts a second
+        const c = Math.trunc(carry);
+        carry -= c;
+        if (c) l.push([t, c, 0]);
+      }
+      return l;
+    };
+    out.flicks = same(make(s => (s % 1.7 < 0.2 ? 2500 : s % 1.7 < 0.5 ? -900 : 0)));
+    out.tracking = same(make(s => 420 * Math.sin(s * 3)));
+    out.careful = same(make(s => 70 * Math.sin(s * 2.2)));
+    out.turning = same(make(() => 300));
+    // it stops: from then on nothing is taken off
+    e = [];
+    for (let t = 1000; t < 6000; t += 19) e.push([t, 0, 1]);
+    for (let t = 6500; t < 7500; t += 8) e.push([t, 4, 0]);
+    r = run(e);
+    out.after = sum(r, 1, 6400) === sum(r, 2, 6400);
+    return out;
+  });
+  for (const k of ['every 19 ms', 'every 8 ms', 'every 60 ms', 'every 120 ms'])
+    R.ok(
+      `a mouse that creeps by itself, one count ${k}: the view stops turning`,
+      Math.abs(drift[k][1]) < 12,
+      `${drift[k][0]} counts until it's found, then ${drift[k][1]} in 18 s`,
+    );
+  R.ok('what the hand does on top of that goes through', Math.abs(drift.both[0] - drift.both[1]) < Math.abs(drift.both[0]) * 0.03 + 25, drift.both);
+  R.ok(
+    'without drift nothing is changed: flicks, tracking, careful aiming, turning',
+    drift.flicks && drift.tracking && drift.careful && drift.turning,
+    drift,
+  );
+  R.ok('when it stops, nothing is taken off any more', drift.after);
+  const real = await m.evaluate(async () => {
+    const wait = ms => new Promise(r => setTimeout(r, ms)),
+      go = async (n, ms, dx) => {
+        for (let i = 0; i < n; i++) {
+          dispatchEvent(new MouseEvent('mousemove', { movementX: dx, movementY: 0 }));
+          await wait(ms);
+        }
+      };
+    p1.yaw = 0;
+    await go(150, 16, 1);
+    const a = p1.yaw;
+    await go(100, 16, 1);
+    const b = p1.yaw;
+    await go(20, 8, -20);
+    return [a, b - a, p1.yaw - b];
+  });
+  R.ok(
+    'in the game: the view stands still again, and turns with the hand',
+    real[0] < -0.1 && Math.abs(real[1]) < 0.06 && real[2] > 0.85,
+    real.map(x => +x.toFixed(3)),
+  );
+  R.ok('no page or console errors with the mouse', !m.errs.length, m.errs.slice(0, 3));
+  await closePage(m);
+
   // ---- a match starts looking at the balloon ----
   const seen = pg =>
     pg.evaluate(() => {
