@@ -914,6 +914,7 @@
 <script src="js/hand-view.js"></script>
 <script src="js/room.js"></script>
 <script src="js/art.js"></script>
+<script src="js/toys.js"></script>
 <script>
 "use strict";
 
@@ -1881,10 +1882,15 @@ function buildBedroom() {
 
 /* ---------------- map registry ---------------- */
 /* art: true means the map was rebuilt in Blender: public/models/<key>.glb and <key>_light.jpg.
-   Its builder here still places every collider, the model only changes what you see. */
+   Its builder here still places every collider, the model only changes what you see.
+   toys: things that wake up when the balloon comes close, see js/toys.js. */
 const MAPS = {
   living: { name: 'Living Room', emoji: '🛋️', build: buildLivingRoom, art: true,
-            preview: { pos: [11, 7.5, 13], look: [0, 2.5, -1] } },
+            preview: { pos: [11, 7.5, 13], look: [0, 2.5, -1] },
+            toys: [{ kind: 'cuckoo', wall: 'R', at: -1.9, y: 5.35 },
+                   { kind: 'jack', at: [7.4, 0, 6.3], turn: 228 },
+                   { kind: 'cat', at: [-1.9, 0, -8.15], turn: 8 },
+                   { kind: 'fish', at: [0, 3.32, 9.16], turn: 180 }] },
   gym:    { name: 'The Gym',     emoji: '💪', build: buildGym,
             preview: { pos: [12, 8, 12], look: [0, 2.5, -1] } },
   office: { name: 'The Office',   emoji: '🖥️', build: buildOffice,
@@ -1912,6 +1918,7 @@ function buildMap(key) {
   } else {
     ART.prepare(currentMapKey);                    // dresses the map as soon as its files are here
   }
+  TOYS.place(currentMapKey);
   return def;
 }
 
@@ -2093,7 +2100,7 @@ const Sound = (() => {
   }
 
   return {
-    unlock, setVolume, startMusic, stopMusic, setMusicVolume,
+    unlock, setVolume, startMusic, stopMusic, setMusicVolume, tone, noise,
     get musicPlaying() { return !!musicTimer; },
     // A slap is a short airy thump — harder hits are lower and louder
     slap(power) {
@@ -4403,6 +4410,8 @@ function connectSocket() {
       if (rp) { rp.punchAnim = PUNCH_TIME; ART.remoteSwing(rp); }
       spawnImpact(balloon.position, d.power || 1.2);
       Sound.slap(d.power || 1.2);
+    } else if (d.t === 'toy') {
+      if (!isHost) TOYS.news(d);
     } else if (d.t === 'slapReq' && isHost) {
       applyRemoteSlap(d);
     } else if (d.t === 'guestColor' && isHost && (d.by || 2) === 2) {
@@ -4623,7 +4632,9 @@ function refreshControlsHint() {
     ['Spin',   'Catch the balloon off-centre and it spins, curving in the air. Hit its left ' +
                'side to bend it left. Harder hits curve more.'],
     ['Combo',  'Three perfect hits in a row scores a combo bonus.'],
-    ['Rule',   'You may not hit the balloon twice in a row — someone else must touch it first.']
+    ['Rule',   'You may not hit the balloon twice in a row — someone else must touch it first.'],
+    ['Surprises', 'Some things in the room wake up when the balloon comes close, and may hit it. ' +
+               'That is nobody\'s touch, so it never changes whose turn it is.']
   ];
 
   el.innerHTML = rows.map(([action, text]) =>
@@ -5443,6 +5454,7 @@ function stepGame(dt) {
       }
     }
 
+    TOYS.step(dt);
     applyTouchLook();
     netTick(dt);
     updateImpacts(dt);
@@ -5635,6 +5647,7 @@ if (location.search.indexOf('debug=1') !== -1) setDebug(true);
    later and dress whatever is standing by then. */
 buildMap('living');
 ART.start();
+TOYS.start().then(() => ART.ready).then(ART.redress);
 
 /* ---- Fixed-step driver: fed by rAF when visible, by a Worker timer when not ---- */
 let lastStep = performance.now();

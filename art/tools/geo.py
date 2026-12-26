@@ -127,6 +127,33 @@ def lathe(name, grp, x, y, z, prof, col, seg=8, phase=None, M=None, axis='y', sx
     return Part(name, grp, V, F, C, (M @ L) if M else L, **k)
 
 
+def loft(name, grp, rings, col, seg=10, colf=None, M=None, phase=None, **k):
+    """a soft body: oval rings (x, y, z, half width, half height) along z, back to front. A ring of size 0 closes the end;
+    colf(ring, side) can colour single faces, side 0 is on the right and they go on upwards"""
+    ph = math.pi / seg if phase is None else phase
+    V, R = [], []
+    for x, y, z, rx, ry in rings:
+        if max(rx, ry) < 1e-4:
+            R.append([len(V)])
+            V.append((x, y, z))
+        else:
+            R.append([len(V) + i for i in range(seg)])
+            V += [(x + rx * math.cos(ph + 2 * math.pi * i / seg), y + ry * math.sin(ph + 2 * math.pi * i / seg), z) for i in range(seg)]
+    F, C = [], []
+    for q, (a, b) in enumerate(zip(R, R[1:])):
+        for i in range(seg):
+            j = (i + 1) % seg
+            F.append([a[i], a[j], b[0]] if len(b) == 1 else [a[0], b[j], b[i]] if len(a) == 1 else [a[i], a[j], b[j], b[i]])
+            C.append(colf(q, i) if colf else col)
+    if len(R[0]) > 1:
+        F.append(R[0][::-1])
+        C.append(colf(0, 0) if colf else col)
+    if len(R[-1]) > 1:
+        F.append(R[-1])
+        C.append(colf(len(R) - 2, 0) if colf else col)
+    return Part(name, grp, V, F, C, M, **k)
+
+
 def flat(name, grp, pts, col, n, M=None, **k):
     """a flat polygon facing n"""
     P = [Vector(p) for p in pts]

@@ -79,25 +79,7 @@ def walls():
         ],
         fc=OAK,
     )
-    # right wall: clock, growth chart, picture, giant socket
-    M = wallM('R', -1.4, 6.35)
-    c = lathe('clock', R, 0, 0, 0, [(1.08, 0), (1.08, 0.07), (0.98, 0.12)], SOFA, 14, M=M, axis='z', caps=(False, True))
-    f = lambda pts, col, z: flat('clk', R, [(x, y, 0.12 + z) for x, y in pts], col, (0, 0, 1), M, uv=c, bake=False)
-    f(ngon(0, 0, 0.86, 14, pi / 14), CREAM, 0.006)
-    for i in range(12):
-        a = i * pi / 6
-        l = 0.15 if i % 3 == 0 else 0.08
-        w = 0.035
-        p = lambda d, s: (d * math.sin(a) + s * w * math.cos(a), d * math.cos(a) - s * w * math.sin(a))
-        f([p(0.78 - l, -1), p(0.78 - l, 1), p(0.78, 1), p(0.78, -1)], NAVY, 0.012)
-    for a, l, w, col, z in (
-        (math.radians(305), 0.46, 0.05, NAVY, 0.018),
-        (math.radians(62), 0.68, 0.035, NAVY, 0.023),
-        (math.radians(200), 0.62, 0.016, RED, 0.028),
-    ):
-        p = lambda d, s: (d * math.sin(a) + s * w * math.cos(a), d * math.cos(a) - s * w * math.sin(a))
-        f([p(-0.1, -1), p(-0.1, 1), p(l, 0.6), p(l, -0.6)], col, z)
-    f(ngon(0, 0, 0.085, 8), RED, 0.033)
+    # right wall: growth chart, picture, giant socket (the cuckoo clock is a toy, see art/toys)
     M = wallM('R', 2.9, 0)
     b = box('chart', R, 0, 2.95, 0.03, 1.05, 5.35, 0.06, CREAM, 0.02, M=M)
     f = lambda pts, col, z=0.006: flat('ch', R, [(x, y, 0.06 + z) for x, y in pts], col, (0, 0, 1), M, uv=b, bake=False)
@@ -124,7 +106,7 @@ def walls():
         ],
         fc=OAK,
     )
-    M = wallM('R', -2.9, 0.85)
+    M = wallM('R', -4.3, 0.85)
     b = box('sock', R, 0, 0, 0.075, 0.62, 0.62, 0.05, WHITE, 0.02, M=M)
     [flat('sk', R, [(x + s * 0.1, y + 0.31, 0.106) for x, y in ngon(0, 0, 0.05, 6)], NAVY, (0, 0, 1), M, uv=b, bake=False) for s in (-1, 1)]
     # TV wall: door, poster, bunting, light switch
@@ -303,11 +285,7 @@ def tv():
     g([(-2.43, -1.26), (2.43, -1.26), (2.43, -0.72), (1.2, -0.9), (-0.2, -0.62), (-1.4, -0.86), (-2.43, -0.6)], '#F0CF8A', 0.016)
     for q, h in ((-1.95, 0.9), (-1.7, 0.6), (1.9, 1.0), (2.15, 0.65)):
         g([(q - 0.1, -1.0), (q + 0.1, -1.0), (q + 0.13, -1.0 + h * 0.6), (q, -1.0 + h), (q - 0.13, -1.0 + h * 0.5)], '#3BA874', 0.020)
-    g(ngon(-0.15, 0.18, 0.78, 8, pi / 8, 0.72), '#FFC83D', 0.024)
-    g([(0.46, 0.18), (1.12, 0.66), (1.0, 0.18), (1.12, -0.32)], '#FF9A45', 0.022)
-    g([(-0.3, 0.70), (0.1, 1.0), (0.28, 0.62)], '#FF9A45', 0.021)
-    g(ngon(-0.52, 0.32, 0.13, 8), '#FFFFFF', 0.030)
-    g(ngon(-0.55, 0.32, 0.065, 6), '#22304F', 0.034)
+    # the fish itself is a toy: it swims here and can jump out, see art/toys
     for a, b, r in ((-1.25, 0.35, 0.10), (-1.42, 0.66, 0.07), (-1.2, 0.92, 0.05)):
         g(ngon(a, b, r, 7), '#BFE9FF', 0.026)
 

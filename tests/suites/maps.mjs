@@ -16,7 +16,7 @@ export default async function (env, R) {
       buildMap(key);
       const N = v => Math.round(v * 1e4) / 1e4,
         box = b => [b.min.x, b.min.y, b.min.z, b.max.x, b.max.y, b.max.z].map(N).concat(b.extra ? 1 : 0);
-      return { solid: obstacles.map(box), extras: extraMeshes.length > 0 };
+      return { solid: obstacles.filter(b => !b.toy).map(box), extras: extraMeshes.length > 0 };
     }, key);
     for (const extra of [true, false]) {
       const v = await p.evaluate(

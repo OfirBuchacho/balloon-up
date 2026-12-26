@@ -165,7 +165,8 @@ export async function ready(page, opt = {}) {
   });
   if (page.hasNew)
     await page.evaluate(async () => {
-      await Promise.race([ART.ready, new Promise(r => setTimeout(r, 30000))]);
+      const all = typeof TOYS === 'undefined' ? ART.ready : Promise.all([ART.ready, TOYS.ready]).then(() => new Promise(r => setTimeout(r, 0)));
+      await Promise.race([all, new Promise(r => setTimeout(r, 30000))]);
     });
 }
 export async function closePage(page) {

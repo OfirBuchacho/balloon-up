@@ -27,6 +27,7 @@ export default async function (env, R) {
         clock += D * 1000;
         stepGame(D);
       };
+    if (typeof TOYS !== 'undefined') TOYS.on = false; // the toys have a suite of their own
     const reset = (map, extra) => {
       buildMap(map);
       extrasEnabled = extra;

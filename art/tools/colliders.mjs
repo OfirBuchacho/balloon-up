@@ -16,7 +16,7 @@ try {
     return Object.fromEntries(
       MAP_KEYS.map(k => {
         buildMap(k);
-        return [k, obstacles.map(b => ({ min: b.min.toArray().map(n), max: b.max.toArray().map(n), extra: !!b.extra }))];
+        return [k, obstacles.filter(b => !b.toy).map(b => ({ min: b.min.toArray().map(n), max: b.max.toArray().map(n), extra: !!b.extra }))];
       }),
     );
   });

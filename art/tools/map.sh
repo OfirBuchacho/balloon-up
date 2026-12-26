@@ -6,6 +6,7 @@
 # bash art/tools/map.sh colliders            art/maps/*.json again, only if a builder in public/index.html changed
 # bash art/tools/map.sh balloon              public/models/elements.glb
 # bash art/tools/map.sh player | hand         public/models/player.glb | hand.glb, from art/player
+# bash art/tools/map.sh toy cuckoo           public/models/toys/cuckoo.glb, from art/toys/cuckoo.py
 set -o pipefail
 cd "$(dirname "$0")/../.." || exit 1
 what=$1; shift
@@ -18,7 +19,8 @@ case $what in
   balloon)   $PY art/tools/elements.py ;;
   player)    $PY art/player/build.py | grep -v '^Info: ' ;;
   hand)      $PY art/player/hand.py | grep -v '^Info: ' ;;
+  toy)       $PY art/tools/build_toy.py "$@" | grep -v '^Info: ' ;;
   shoot)     node art/tools/shoot.mjs "$@" ;;
   colliders) node art/tools/colliders.mjs ;;
-  *)         sed -n '2,8p' "$0"; exit 1 ;;
+  *)         sed -n '2,9p' "$0"; exit 1 ;;
 esac

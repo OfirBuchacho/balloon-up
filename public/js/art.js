@@ -125,6 +125,8 @@ const ART = (() => {
       done(t);
     }, undefined, fail));
   }
+  /* A model for somebody else, coloured for both looks */
+  art.model = url => load(url, url).then(g => { twoTone(g.scene); repaint(); return g; });
   /* Each model stands on its own: whatever arrives is used, whatever doesn't falls back */
   function tryLoad(what) { return what.then(() => true, err => { console.warn('Balloon Up: a model is missing, using the original look for it.', err && err.message || err); return false; }); }
 
@@ -151,6 +153,7 @@ const ART = (() => {
     buildMap(currentMapKey);
     extraMeshes.forEach(m => { m.visible = extrasEnabled; });
   }
+  art.redress = redress;
   /* The colliders were already placed by the map's own builder in index.html */
   art.addMap = key => {
     const r = rooms[key];

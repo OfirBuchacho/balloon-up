@@ -47,8 +47,9 @@ corrected 20 times a second.
 
 The models are made with Blender and exported as `.glb`:
 
-- `public/models` — what the game loads: player, first-person hands, balloon, and for every finished map its room and its baked light
+- `public/models` — what the game loads: player, first-person hands, balloon, the toys, and for every finished map its room and its baked light
 - `public/js/art.js` — loads the models and dresses the game with them. If a model is missing, the game falls back to its original look
+- `public/js/toys.js` — things in the room that wake up when the balloon comes close, such as the cuckoo clock
 - `art` — the sources: `.blend` files to open in Blender 5.3 or newer, and the Python code that builds the models
 - `art/MAPS.md` — how to build the next map, step by step (Hebrew)
 
