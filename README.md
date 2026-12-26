@@ -6,13 +6,14 @@ A 3D browser game: you're tiny, the living room is giant, and the balloon must n
 
 - **Free Play** — solo practice. Keep the balloon up as long as you can.
 - **Local 1v1** — split-screen duel on one keyboard.
-- **Online 1v1** — play a friend on another computer via a 4-letter room code.
+- **Online** — up to four friends in a room: 1 vs 1, 2 vs 1 or 2 vs 2. Join with a 4-letter code or a link.
 
 ## Rules
 
 - Slap the balloon to keep it airborne. Hold the button to charge a stronger hit.
-- **Alternating hits:** after you touch the balloon, your rival must hit it next.
-- Balloon lands and your rival failed to save it → you score.
+- **Alternating hits:** after you touch the balloon, the other side has to save it. Partners in a team of two may pass it to each other, up to three hits together.
+- Balloon lands and the other side failed to save it → you score.
+- Hitting it out of turn does nothing, and costs nothing.
 - Nobody touches a serve → 10 seconds come off the match clock.
 - First to 5 points, or whoever leads when time runs out. A tie goes to overtime.
 
@@ -40,8 +41,11 @@ Then open http://localhost:3000
 ## Tech
 
 Three.js (r128) for 3D, Node.js + Express + Socket.io for the online rooms.
-Balloon physics are host-authoritative; the guest predicts locally and is
-corrected 20 times a second.
+
+The players' computers talk to each other directly (WebRTC) and fall back to the server where a network doesn't
+allow that (`public/js/net.js`). The host's computer is the referee. Everybody flies the balloon by the same physics
+on the same clock, a player's own hit counts the way he saw it, and what was hit in time is a save even if the news
+arrives after the balloon has landed.
 
 ## Art
 

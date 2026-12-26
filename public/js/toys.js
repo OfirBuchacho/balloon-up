@@ -108,9 +108,9 @@ const TOYS = (() => {
     const toy = list.find(q => q.id === d.id);
     if (!toy) return;
     if (d.hit) thump(toy, d.hit);
-    else wake(toy, d.aim, Math.min(0.25, halfRTT / 1000));          // it is already one trip old
+    else wake(toy, d.aim, Math.max(0, Math.min(0.5, (NET.now() - d.at) / 1000)));      // the news is already a little old
   };
-  function tell(news) { if (online && isHost && socket) socket.emit('event', Object.assign({ t: 'toy' }, news)); }
+  function tell(news) { if (online && isHost) NET.send('toy', Object.assign({ m: room.match, at: NET.now() }, news)); }
 
   /* ---------- every simulation step ---------- */
   const p = new THREE.Vector3(), v = new THREE.Vector3(), f = new THREE.Vector3(), g = new THREE.Vector3(), n = new THREE.Vector3(), speed = new THREE.Vector3(), q = new THREE.Vector3(), turnBack = new THREE.Quaternion();
@@ -121,7 +121,7 @@ const TOYS = (() => {
   }
   toys.step = dt => {
     if (!list.length) return;
-    const decides = !online || isHost, live = roundPause <= 0 && (state === 'playing' || (online && state === 'paused'));
+    const decides = !online || isHost, live = begun() && !balloonDown && roundPause <= 0 && (state === 'playing' || (online && state === 'paused'));
     toys.clock += dt;
     for (const toy of list) {
       const def = toy.def;

@@ -26,6 +26,12 @@
     text-decoration: underline; text-underline-offset: 5px;
     filter: brightness(1.35) drop-shadow(0 0 6px currentColor);
   }
+  #scoreRow .me::after {                     /* which side is mine */
+    content: 'YOU'; margin-left: 7px; padding: 1px 6px; border-radius: 6px; vertical-align: 3px;
+    background: rgba(255,255,255,0.16); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 1px;
+  }
+  #scoreRow .up { display: inline-block; animation: scoreUp 0.7s ease-out; }
+  @keyframes scoreUp { 0% { transform: scale(1); } 30% { transform: scale(2); color: #ffd166; } 100% { transform: scale(1); } }
   #timer { color: #ffd166; font-size: 19px; font-weight: 600; }
   #timer.low { color: #ff6b6b; }
   #hudFree {
@@ -45,11 +51,29 @@
   }
   #btnView svg { display: none; }
   #btnView:active { filter: brightness(1.25); }
-  #roundMsg {
-    position: fixed; top: 84px; left: 50%; transform: translateX(-50%); z-index: 6;
-    color: #ffd166; font-size: 28px; font-weight: 800;
-    text-shadow: 0 2px 8px rgba(0,0,0,0.8); display: none; text-align: center;
+  #roundMsg {                                /* what just happened: a point, a new serve, somebody left */
+    position: fixed; top: 20%; left: 50%; transform: translateX(-50%); z-index: 7; display: none;
+    width: max-content; max-width: 92vw; text-align: center; pointer-events: none;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
   }
+  #roundMsg .big { font-size: clamp(26px, 4.4vw, 46px); font-weight: 900; letter-spacing: 1px; color: #ffd166; }
+  #roundMsg .why { font-size: clamp(16px, 1.9vw, 23px); font-weight: 700; color: #fff; margin-top: 4px; }
+  #roundMsg.good .big { color: #9be29b; }
+  #roundMsg.bad .big { color: #ff9a86; }
+  #roundMsg.show .big { animation: roundPop 0.32s ease-out; }
+  @keyframes roundPop { 0% { transform: scale(0.6); opacity: 0; } 65% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+  .turnPill {                                /* whose turn it is */
+    position: fixed; top: 98px; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none;
+    padding: 5px 18px; border-radius: 999px; white-space: nowrap;
+    font-size: 17px; font-weight: 800; letter-spacing: 0.5px;
+    background: rgba(20,20,30,0.6); color: #dfe3f5; border: 2px solid transparent; backdrop-filter: blur(4px);
+  }
+  .turnPill.left { left: 25%; top: 14px; }
+  .turnPill.right { left: 75%; top: 14px; }
+  .turnPill.you { background: #ffd166; color: #1a1626; box-shadow: 0 0 20px rgba(255,209,102,0.5); }
+  .turnPill.any, .turnPill.may { border-color: rgba(255,209,102,0.75); }
+  .turnPill.no { background: #b3402f; color: #fff; animation: pillShake 0.4s; }
+  @keyframes pillShake { 0%,100% { margin-left: 0; } 25%,75% { margin-left: -12px; } 50% { margin-left: 12px; } }
   .ballTip, .ballWay {                       /* where the balloon is */
     position: fixed; left: 0; top: 0; z-index: 5; display: none; pointer-events: none; will-change: transform;
     fill: rgba(236,239,250,0.9); stroke: rgba(20,20,30,0.8); stroke-width: 2.5; stroke-linejoin: round;
@@ -72,7 +96,9 @@
     position: fixed; top: 50%; width: 8px; height: 8px; border-radius: 50%;
     background: rgba(255,255,255,0.85); z-index: 5; pointer-events: none;
     transform: translate(-50%,-50%); box-shadow: 0 0 6px rgba(0,0,0,0.6);
+    transition: width 0.08s, height 0.08s, background 0.08s;
   }
+  .crosshair.hot { width: 16px; height: 16px; background: #ffd166; }      /* a hit would meet the balloon now */
   .chargeWrap {
     position: fixed; bottom: 30px; width: 190px; height: 12px; z-index: 5;
     transform: translateX(-50%); border-radius: 999px; overflow: hidden;
@@ -233,10 +259,38 @@
   .p2Key b { color: #d8d8e8; }
   .lobbyNote { font-size: 18px; color: #b8b8d0; margin: 14px 0 6px; }
   .lobbyErr { color: #ff6b6b; font-size: 16px; min-height: 22px; margin-top: 6px; }
+  /* the room: who is here, and who plays against whom */
+  #lobbyRoom, #lobbyGuest { display: flex; flex-direction: column; align-items: center; width: 100%; }
+  .roomTop { display: flex; align-items: center; gap: 22px; margin: 2px 0 6px; }
   #roomCode {
-    font-size: 66px; font-weight: 900; letter-spacing: 14px; color: #ffd166;
-    margin: 6px 0 12px; text-shadow: 0 4px 20px rgba(255,209,102,0.4);
+    font-size: 58px; font-weight: 900; letter-spacing: 12px; color: #ffd166; line-height: 1.1;
+    text-shadow: 0 4px 20px rgba(255,209,102,0.4); user-select: text; -webkit-user-select: text;
   }
+  .sides { display: flex; align-items: stretch; justify-content: center; gap: 14px; width: min(660px, 94vw); margin: 10px 0 4px; }
+  .side {
+    flex: 1 1 0; min-width: 0; padding: 12px 12px 14px; border-radius: 16px;
+    background: rgba(255,255,255,0.05); border: 2px solid #445; display: flex; flex-direction: column; gap: 8px;
+  }
+  .side.mine { border-color: #ffd166; background: rgba(255,209,102,0.08); }
+  .seats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .sideName { font-size: 17px; font-weight: 800; letter-spacing: 1px; margin-bottom: 2px; }
+  .seat {
+    display: flex; align-items: center; gap: 9px; min-height: 42px; box-sizing: border-box; padding: 6px 11px; border-radius: 11px;
+    background: rgba(255,255,255,0.07); font-size: 18px; font-weight: 700; text-align: left;
+  }
+  .seat.free { background: none; border: 2px dashed #445; color: #7f7f9c; font-weight: 600; font-size: 15px; justify-content: center; }
+  .seat .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
+  .seat .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .seat .ping { font-size: 12px; font-weight: 600; color: #9a9ab4; white-space: nowrap; }
+  .seat.away { opacity: 0.5; }
+  .sideBtn { font-size: 15px; padding: 6px 0; }
+  #versus { align-self: center; font-size: 22px; font-weight: 900; color: #ffd166; white-space: nowrap; min-width: 74px; }
+  #roomColors { display: flex; align-items: center; gap: 9px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+  #roomSetup { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 16px; color: #b8b8d0; flex-wrap: wrap; justify-content: center; }
+  #roomSetup .pill { font-size: 14px; padding: 4px 14px; }
+  #hostStatus { font-size: 20px; font-weight: 700; color: #ffd166; margin: 16px 0 2px; min-height: 27px; }
+  #hostStatus.shake { animation: nameShake 0.4s; }
+  #startMatchBtn.off { filter: grayscale(1) brightness(0.62); }
   #codeInput {
     font-family: inherit; font-size: 42px; font-weight: 900; letter-spacing: 12px;
     width: 250px; text-align: center; text-transform: uppercase; margin-top: 10px;
@@ -275,13 +329,14 @@
     background: rgba(20,20,32,0.9); border: 2px solid rgba(255,209,102,0.35);
     box-shadow: 0 20px 60px rgba(0,0,0,0.55);
   }
-  #mapShot { display: block; width: 100%; height: auto; background: #11111a; }
+  #mapShot { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: fill; background: #11111a; }   /* always taken as 16:9 */
   .mapMeta { padding: 16px 22px 20px; text-align: center; }
   #mapName {
     font-size: 34px; font-weight: 900; letter-spacing: 3px; color: #fff;
     text-transform: uppercase;
   }
   #mapSub { font-size: 15px; color: #9a9ab4; margin-top: 4px; letter-spacing: 1px; }
+  #mapTip { font-size: 17px; font-weight: 600; color: #ffe3a3; line-height: 1.5; margin-top: 10px; }
   .loadTrack {
     margin: 14px auto 0; width: 70%; height: 6px; border-radius: 999px;
     background: rgba(255,255,255,0.12); overflow: hidden;
@@ -422,7 +477,15 @@
     .pill { font-size: 14px; padding: 6px 13px; }
     #playBtn { font-size: 22px; padding: 13px 46px; }
     .setRow input[type=range] { flex: 1 1 120px; }
-    #roomCode { font-size: 44px; letter-spacing: 8px; }
+    #roomCode { font-size: 40px; letter-spacing: 7px; }
+    .roomTop { gap: 12px; }
+    .sides { gap: 7px; }
+    .side { padding: 9px 8px 10px; }
+    .seat { font-size: 15px; padding: 5px 8px; gap: 7px; min-height: 38px; }
+    #versus { font-size: 16px; min-width: 48px; }
+    .turnPill { font-size: 14px; padding: 4px 13px; top: 76px; }
+    #roundMsg { top: 24%; }
+    .ballWay svg { width: 84px; height: 84px; }
     #hudFree, #scoreboard { font-size: 15px; padding: 6px 12px; }
     #scoreboard .p1, #scoreboard .p2, #scoreRow { font-size: 17px; }
   }
@@ -434,6 +497,14 @@
     #btnView .viewKey, #btnView .viewName { display: none; }
     #btnView svg { display: block; }
     #hudFree { left: 14px; right: auto; top: 14px; }
+  }
+  @media (max-width: 560px) {              /* long names must not push the score under the pause button */
+    #scoreboard { max-width: calc(100vw - 150px); box-sizing: border-box; padding: 6px 10px; }
+    #scoreRow { gap: 8px; max-width: 100%; }
+    #name1, #name2 { max-width: 22vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #scoreRow .me::after { display: none; }
+    #scoreRow .me::before { content: '▸'; margin-right: 3px; }
+    .seat .ping { display: none; }
   }
   @media (pointer: coarse) and (orientation: portrait) {
     .chargeWrap { bottom: 252px !important; }      /* above the buttons, not behind them */
@@ -491,8 +562,9 @@
     font-size: 30px; font-weight: 900; letter-spacing: 4px;
     text-shadow: 0 3px 12px rgba(0,0,0,0.75);
   }
-  body.duel #timingMsg { top: 104px; }       /* below the scoreboard */
-  body.duel #awardFeed { top: 156px; }
+  body.duel #timingMsg { top: 140px; }       /* below the scoreboard and the turn */
+  body.duel #awardFeed { top: 188px; }
+  body.duel .awardPts { display: none; }     /* style points are no points in the match, and there they only confuse */
   #timingMsg.show { animation: timingPop 0.8s ease-out; }
   @keyframes timingPop {
     0%   { opacity: 0; transform: translateX(-50%) scale(0.8); }
@@ -514,8 +586,10 @@
   }
   #scoreTotal { font-size: 15px; color: #ffd166; font-weight: 700; }
   @media (max-width: 900px), (pointer: coarse) {
-    #awardFeed, body.duel #awardFeed { top: 104px; }
-    #timingMsg, body.duel #timingMsg { font-size: 22px; top: 70px; }
+    #awardFeed { top: 104px; }
+    body.duel #awardFeed { top: 146px; }
+    #timingMsg { font-size: 22px; top: 70px; }
+    body.duel #timingMsg { font-size: 22px; top: 110px; }
     .awardItem { font-size: 13px; padding: 4px 10px; }
   }
   .sumBox {
@@ -608,7 +682,7 @@
       <div class="modeCard" data-place="online">
         <div class="icon">🌐</div>
         <div class="name">ONLINE</div>
-        <div class="desc">Play against a friend on another computer. Create a room or join with a 4-letter code.</div>
+        <div class="desc">Play with friends on other computers: 1 vs 1, 2 vs 1 or 2 vs 2. Create a room or join with a 4-letter code.</div>
       </div>
     </div>
   </div>
@@ -624,7 +698,7 @@
       <div class="modeCard" data-mode="1v1">
         <div class="icon">🥊</div>
         <div class="name">1 VS 1</div>
-        <div class="desc">Split-screen duel with alternating hits — after you touch it, your rival MUST hit it next. Double touch = foul!</div>
+        <div class="desc">Split-screen duel. You hit it, then your rival has to: if it lands on his turn, the point is yours.</div>
       </div>
     </div>
   </div>
@@ -640,12 +714,12 @@
       <div class="modeCard" id="hostCard">
         <div class="icon">👑</div>
         <div class="name">CREATE ROOM</div>
-        <div class="desc">You're the host — you choose the match settings and start the game.</div>
+        <div class="desc">You're the host: you choose the map and start the match. Up to 4 players.</div>
       </div>
       <div class="modeCard" id="guestCard">
         <div class="icon">🔑</div>
         <div class="name">JOIN ROOM</div>
-        <div class="desc">Enter your friend's code. The host's settings apply to the match.</div>
+        <div class="desc" id="guestCardText">Enter the code your friend sent you.</div>
       </div>
     </div>
   </div>
@@ -654,14 +728,6 @@
   <div id="settingsStep" class="hidden">
     <div class="matchCard">
       <div class="matchCardTitle">Match setup</div>
-
-      <div class="settingRow" id="formatRow">
-        <span class="settingLabel">Format</span>
-        <div class="optWrap">
-          <button class="pill fmtBtn selected" data-fmt="1v1">1 vs 1</button>
-          <button class="pill fmtBtn" data-fmt="2v2">2 vs 2 👥</button>
-        </div>
-      </div>
 
       <div class="settingRow" id="mapRow">
         <span class="settingLabel">Map</span>
@@ -688,7 +754,7 @@
         </div>
       </div>
 
-      <div class="matchDivider"></div>
+      <div class="matchDivider" id="colorDivider"></div>
 
       <div class="settingRow" id="colorRow1">
         <span class="settingLabel">Player 1 colour</span>
@@ -697,14 +763,6 @@
         <span class="settingLabel">Player 2 colour</span>
       </div>
     </div>
-  </div>
-
-  <!-- STEP 3b: guest colour only -->
-  <div id="guestPrepStep" class="hidden">
-    <div class="settingRow" id="colorRowGuest">
-      <span class="settingLabel">Your colour:</span>
-    </div>
-    <div class="lobbyNote">Balloon weight and match time are set by the host.</div>
   </div>
 
   <button id="playBtn" class="hidden">▶ PLAY</button>
@@ -716,45 +774,32 @@
 
 <!-- ONLINE LOBBY -->
 <div id="lobbyMenu" class="menu hidden">
-  <h2 id="lobbyTitle">🌐 ONLINE 1v1</h2>
-
-  <!-- Host waiting with the code -->
-  <div id="lobbyHost" class="hidden">
-    <div class="lobbyNote">Share this code with your friend:</div>
-    <div id="roomCode">----</div>
-    <button class="menuBtn" id="copyCodeBtn" style="width:200px; font-size:17px; padding:9px 0">📋 COPY CODE</button>
-    <div id="hostStatus" class="lobbyNote">Waiting for a player to join…</div>
-    <div id="teamPick" class="settingRow hidden" style="justify-content:center">
-      <span class="settingLabel">Your team:</span>
-      <button class="pill teamBtn selected" data-team="1">TEAM 1 🔵</button>
-      <button class="pill teamBtn" data-team="2">TEAM 2 🔴</button>
-    </div>
-    <div id="roster" class="lobbyNote"></div>
-    <button class="menuBtn primary hidden" id="startMatchBtn">START MATCH</button>
-    <button class="menuBtn" id="hostCancelBtn">CANCEL</button>
-  </div>
-
-  <!-- Guest entering a code -->
+  <!-- Typing a friend's code -->
   <div id="lobbyGuest" class="hidden">
+    <h2>🔑 JOIN A ROOM</h2>
     <div class="lobbyNote">Enter your friend's room code:</div>
-    <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off">
+    <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
     <div id="joinError" class="lobbyErr"></div>
     <button class="menuBtn primary" id="confirmJoinBtn">JOIN</button>
     <button class="menuBtn" id="guestCancelBtn">BACK</button>
   </div>
 
-  <!-- Guest waiting for the host to start -->
-  <div id="lobbyWaiting" class="hidden">
-    <div id="waitCode" class="lobbyNote"></div>
-    <div class="lobbyNote">✅ Connected! Waiting for the host to start the match…</div>
-    <div id="guestFormatNote" class="lobbyNote"></div>
-    <div id="teamPickGuest" class="settingRow hidden" style="justify-content:center">
-      <span class="settingLabel">Your team:</span>
-      <button class="pill teamBtnG selected" data-team="1">TEAM 1 🔵</button>
-      <button class="pill teamBtnG" data-team="2">TEAM 2 🔴</button>
+  <!-- The room. Everybody sees the same: who is here, who plays against whom, and what is still missing. -->
+  <div id="lobbyRoom" class="hidden">
+    <div class="roomTop">
+      <div><div class="lobbyNote" style="margin:0">Room code</div><div id="roomCode">----</div></div>
+      <button class="pill" id="copyCodeBtn">📋 COPY LINK</button>
     </div>
-    <div id="rosterGuest" class="lobbyNote"></div>
-    <button class="menuBtn" id="waitCancelBtn">LEAVE</button>
+    <div class="sides">
+      <div class="side" id="side1"><div class="sideName">TEAM 1 🔵</div><div class="seats"></div><button class="pill sideBtn" data-team="1">PLAY HERE</button></div>
+      <div id="versus">1 vs 1</div>
+      <div class="side" id="side2"><div class="sideName">TEAM 2 🔴</div><div class="seats"></div><button class="pill sideBtn" data-team="2">PLAY HERE</button></div>
+    </div>
+    <div id="roomColors"><span class="lobbyNote" style="margin:0">Your colour</span></div>
+    <div id="roomSetup"><span id="setupText"></span><button class="pill" id="setupBtn">CHANGE</button></div>
+    <div id="hostStatus"></div>
+    <button class="menuBtn primary" id="startMatchBtn">START MATCH</button>
+    <button class="menuBtn" id="leaveRoomBtn">LEAVE</button>
   </div>
 </div>
 
@@ -878,6 +923,7 @@
   <div id="endText"></div>
   <button class="menuBtn primary" id="endRematchBtn">REMATCH</button>
   <div id="rematchNote" class="lobbyNote hidden"></div>
+  <button class="menuBtn hidden" id="endRoomBtn">BACK TO THE ROOM</button>
   <button class="menuBtn hidden" id="endBoardBtn">🏆 BEST RUNS</button>
   <button class="menuBtn" id="endMainBtn">MAIN MENU</button>
 </div>
@@ -890,6 +936,7 @@
     <div class="mapMeta">
       <div id="mapName">Living Room</div>
       <div id="mapSub">Loading…</div>
+      <div id="mapTip"></div>
       <div class="loadTrack"><div id="loadBar"></div></div>
     </div>
   </div>
@@ -915,8 +962,8 @@
 <div id="clickToPlay" class="hidden">
   <div class="ctpBox">
     <div class="ctpIcon">🖱️</div>
-    <div class="ctpTitle">Click to capture the mouse</div>
-    <div class="ctpSub">Your browser didn't lock the pointer, so the camera feels laggy and off-centre.<br>Click anywhere in the game to fix it.</div>
+    <div class="ctpTitle">Click to play</div>
+    <div class="ctpSub">One click anywhere, and the mouse turns your head.</div>
   </div>
 </div>
 
@@ -929,6 +976,7 @@
 <script src="js/room.js"></script>
 <script src="js/art.js"></script>
 <script src="js/toys.js"></script>
+<script src="js/net.js"></script>
 <script src="js/hud.js"></script>
 <script>
 "use strict";
@@ -947,7 +995,7 @@
 })();
 
 /* Diagnostics — press F3 in game to see what the network is actually doing */
-const netDebug = { on: false, worker: false, ping: -1, rx: 0, tx: 0, rxRate: 0, txRate: 0,
+const netDebug = { on: false, worker: false, lines: '', rx: 0, tx: 0, rxRate: 0, txRate: 0,
                    lastRx: 0, steps: 0, stepRate: 0, frames: 0, fps: 0, since: 0 };
 
 /* ================= SETTINGS ================= */
@@ -985,22 +1033,19 @@ let matchTime = 180;
 /* Game state: 'menu' | 'playing' | 'paused' | 'ended' */
 let state = 'menu';
 let mode = 'free';           // 'free' | '1v1' | 'online'
-let matchMode = '1v1';       // '1v1' | '2v2' — the online match format
+let matchMode = '1v1';       // how many against how many: '1v1' | '2v1' | '1v2' | '2v2'
 let fallbackMode = false;    // no pointer lock available (e.g. sandboxed preview)
 
-/* Online */
+/* Online. Who is in the room is the server's business; the match itself is run by the host's computer, the referee. */
 let socket = null;
+let room = null;             // the room as the server last described it, null when I'm in none
 let online = false;          // true while in an online match
-let isHost = false;          // host runs balloon physics
-let myNum = 1;               // 1 or 2 — which player I control
-let roomCode = '';
-let myPrevId = null;      // previous socket id, used to reclaim a slot after a reconnect
-let halfRTT = 0;          // smoothed one-way latency (ms), used to compensate stale packets
+let isHost = false;          // I'm the referee: turns, landings and points are decided here
+let myNum = 1;               // which player I control
 let netSendTimer = 0;
-const NET_RATE = 1/30;       // 30Hz player updates (smoother over the internet)
-const INTERP_DELAY = 50;     // ms: render the opponent slightly in the past (tuned)
+const NET_RATE = 1/30;       // seconds between two reports of where I am
 
-/* Duel = any mode with two players (local split-screen or online) */
+/* Duel = any mode with two sides (local split-screen or online) */
 function isDuel() { return mode === '1v1' || mode === 'online'; }
 
 /* ================= SCENE ================= */
@@ -2233,8 +2278,8 @@ function updateNameTags() {
 
     el.style.left = x + 'px';
     el.style.top = y + 'px';
-    el.textContent = displayName(slot);
-    el.style.color = PALETTE[playerColorIdx[(slot - 1) % playerColorIdx.length] || 0].css;
+    el.textContent = (isTeamMode() ? (pl.team === 1 ? '🔵 ' : '🔴 ') : '') + displayName(slot);     // who plays with whom
+    el.style.color = PALETTE[wears[slot - 1]].css;
     el.classList.remove('hidden');
   }
 }
@@ -2339,21 +2384,58 @@ knot.position.y = -BALLOON_R - 0.04;
 
 const balloonVel = new THREE.Vector3();
 const balloonAngVel = new THREE.Vector3();
-let lastToucher = 0;
+const drift = new THREE.Vector3(), driftVel = new THREE.Vector3();        // where it is drawn, minus where it is (see asSeen)
 
-/* Guest-side smoothing: predict locally, then ease toward the host's authoritative position */
-const balloonNet = { target: new THREE.Vector3(), quat: new THREE.Quaternion(), has: false, frozen: false, stamp: 0, predictedUntil: 0 };
-let lastTouchTime = 0;   // guards against late duplicate slap packets
-
-/* 2v2 rally bookkeeping */
+/* ================= THE RALLY =================
+   One rulebook for every match, on one computer or online:
+   - Nobody hits the balloon twice in a row. Partners may pass it to each other, up to three hits together.
+   - When it lands, the side that hit it last gets the point: the others had to save it.
+   - A hit has to keep it up. If it lands right after the hit, that saved nothing, and the point goes to the others.
+   - Whoever isn't allowed to hit it now simply doesn't move it. Trying never costs a point. */
 const MAX_TEAM_TOUCHES = 3;
-const SPIKE_WINDOW = 0.6;      // s — landing sooner than this after a slap is a spike
-let teamTouches = 0;           // consecutive slaps by the team currently holding the balloon
-let lastTeam = 0;
-let lastSlapAt = -99;          // performance.now()/1000 of the last slap
+const SPIKE_WINDOW = 0.6;        // s: landing sooner than this after a hit means that it saved nothing
+let round = 0;                   // the serves of this match, counted
+let touches = 0;                 // hits since the serve
+let lastToucher = 0;             // who hit it last, 0 after a serve
+let teamTouches = 0;             // how many hits in a row his side has had
+let lastSlapAt = -99;            // when that was, in seconds of NET.now()
+let balloonDown = null;          // it has landed: { at, wait }, until the referee has decided what that means
+let matchPoint = false;          // the point that was just shown was the last one
+
+const begun = () => !online || round > 0;              // online the first serve waits until everybody is here
 function teamOf(num) { const p = playerByNum(num); return p ? p.team : 0; }
 function otherTeam(t) { return t === 1 ? 2 : 1; }
-function isTeamMode() { return matchMode === '2v2'; }
+const lastSide = () => (lastToucher ? teamOf(lastToucher) : 0);
+function sideOf(team) { return activePlayers().filter(p => p.team === team); }
+function isTeamMode() { return online && activePlayers().length > 2; }
+
+function mayHit(num) {
+  if (mode === 'free' || !lastToucher) return true;
+  if (num === lastToucher) return false;
+  return teamOf(num) !== lastSide() || teamTouches < MAX_TEAM_TOUCHES;
+}
+/* What a player has to do now: 'you' his side must save it, 'them' the others must, 'may' the others must but he may
+   hit it as well, 'any' a new serve that belongs to nobody yet */
+function turnOf(num) {
+  if (!lastToucher) return 'any';
+  if (teamOf(num) !== lastSide()) return 'you';
+  return mayHit(num) ? 'may' : 'them';
+}
+function registerTouch(num, at = NET.now()) {
+  teamTouches = teamOf(num) === lastSide() ? teamTouches + 1 : 1;
+  lastToucher = num;
+  lastSlapAt = at / 1000;
+  touches++;
+  updateTurnUI();
+}
+/* Trying out of turn */
+function notNow(pl) {
+  pl.slapTimer = 0.25;
+  HUD.no(pl, lastToucher === pl.num
+    ? "NOT TWICE IN A ROW · it's " + (sideOf(otherTeam(pl.team)).length > 1 ? 'their turn' : displayName(sideOf(otherTeam(pl.team))[0].num) + "'s turn")
+    : 'THREE HITS ARE ENOUGH · now it\'s their turn');
+}
+
 let restTimer = 0;       // how long the balloon has been parked on furniture
 let strandedFor = 0;     // how long the balloon has been parked out of play
 let lastTickSec = -1;    // so the countdown beeps once per second
@@ -2366,42 +2448,16 @@ const REST_GRACE = 2.5;  // seconds a parked balloon is left alone so players ca
 const HIGH_PERCH = 2.2;  // above this, a perch may be genuinely unreachable
 let floorStuck = 0;      // watchdog: balloon lying on the floor with no round resolving
 
-function updateBalloonRemote(dt) {
-  if (!balloonNet.has) return;
-  // Predict only while the round is live and packets are fresh (<250ms)
-  const fresh = (performance.now() - balloonNet.stamp) < 250;
-  if (!balloonNet.frozen && fresh) {
-    balloon.position.addScaledVector(balloonVel, dt);
-    balloonNet.target.addScaledVector(balloonVel, dt);
-  }
-  // Correct: ease onto the host's position instead of snapping to it.
-  // Right after our own predicted slap the host's packets are still "pre-hit",
-  // so we correct much more softly for a moment to avoid a visible snap-back.
-  const predicting = performance.now() < (balloonNet.predictedUntil || 0);
-  const k = predicting ? 1.5 : 9;
-  balloon.position.lerp(balloonNet.target, Math.min(1, dt * k));
-  balloon.quaternion.slerp(balloonNet.quat, Math.min(1, dt * k));
-
-  // Keep the predicted balloon out of geometry — otherwise it visually sinks into the sofa
-  const r = BALLOON_R;
-  balloon.position.x = Math.max(-ROOM.w/2 + r, Math.min(ROOM.w/2 - r, balloon.position.x));
-  balloon.position.z = Math.max(-ROOM.d/2 + r, Math.min(ROOM.d/2 - r, balloon.position.z));
-  balloon.position.y = Math.max(r*1.12, Math.min(ROOM.h - r*1.12, balloon.position.y));
-  for (const box of obstacles) {
-    if (box.extra && !extrasEnabled) continue;
-    const p = balloon.position;
-    const cx = Math.max(box.min.x, Math.min(p.x, box.max.x));
-    const cy = Math.max(box.min.y, Math.min(p.y, box.max.y));
-    const cz = Math.max(box.min.z, Math.min(p.z, box.max.z));
-    const dx = p.x - cx, dy = p.y - cy, dz = p.z - cz;
-    const dist = Math.hypot(dx, dy, dz);
-    if (dist < r && dist > 0.0001) {
-      const k = (r - dist) / dist;
-      p.x += dx * k; p.y += dy * k; p.z += dz * k;
-    } else if (dist <= 0.0001) {
-      p.y = box.max.y + r;
-    }
-  }
+/* A new serve: the referee's decision, on a single computer too. The others hear about it. */
+function newServe() {
+  beginRound(round + 1);
+  if (online) { NET.send('serve', { m: room.match, r: round }); tellBalloon(); }
+}
+function beginRound(r) {
+  round = r;
+  roundPause = 0;
+  resetPositions();
+  HUD.turn();
 }
 
 function resetBalloon() {
@@ -2412,8 +2468,10 @@ function resetBalloon() {
   balloon.quaternion.identity();
   lastToucher = 0;
   teamTouches = 0;
-  lastTeam = 0;
   lastSlapAt = -99;
+  touches = 0;
+  balloonDown = null;
+  noDrift();
   restTimer = 0;
   strandedFor = 0;
   // resetBalloon runs once at load, before the players array is initialised
@@ -2421,10 +2479,32 @@ function resetBalloon() {
     players.forEach(pl => { pl.diveTimer = 0; pl.getUpTimer = 0; pl.diveCd = 0; });
   } catch (e) { /* first call, no players yet */ }
   floorStuck = 0;
-  if (typeof balloonNet !== 'undefined') balloonNet.has = false;
   if (typeof updateTurnUI === 'function') updateTurnUI();
 }
 resetBalloon();
+
+/* Online the balloon is sometimes corrected: news from another computer is always a little old. It doesn't jump then.
+   It is drawn a bit beside its real place, and that difference melts away within a few tenths of a second, starting
+   gently and ending gently. */
+function settle(dt) {
+  if (drift.lengthSq() + driftVel.lengthSq() < 1e-8) return;
+  const w = 2 / 0.16, x = w * dt, fade = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x);
+  for (const k of ['x', 'y', 'z']) {
+    const pull = (driftVel[k] + w * drift[k]) * dt;
+    driftVel[k] = (driftVel[k] - w * pull) * fade;
+    drift[k] = (drift[k] + pull) * fade;
+  }
+}
+function noDrift() { drift.set(0, 0, 0); driftVel.set(0, 0, 0); }
+function asSeen(draw) {
+  if (!drift.x && !drift.y && !drift.z) return draw();
+  const x = balloon.position.x, y = balloon.position.y, z = balloon.position.z;
+  balloon.position.add(drift);
+  balloon.position.y = Math.max(BALLOON_R * 1.12, balloon.position.y);
+  const r = draw();
+  balloon.position.set(x, y, z);
+  return r;
+}
 
 /* ================= PLAYERS ================= */
 /* Clean stylized human: skin head with eyes, shirt in player color, dark pants,
@@ -2705,124 +2785,27 @@ function swingArm(pl) {
 
 function releaseSlap(pl, cam) {
   if (!pl.charging) return;
-  // Online guest: the host owns the balloon, so send the slap for the host to apply
-  if (online && !isHost) {
-    const power = POWER_MIN + (POWER_MAX - POWER_MIN) * pl.charge;
-    pl.charging = false; pl.charge = 0;
-    if (roundPause > 0 || pl.slapTimer > 0) return;
-
-    // It's not your turn — refuse locally instead of sending a foul to the host
-    if (lastToucher === myNum) {
-      showNetMsg("Wait — it's your rival's turn!", 900);
-      pl.slapTimer = 0.25;
-      return;
-    }
-    swingArm(pl);
-
-    const eye = pl.pos.clone(); eye.y += PLAYER.height;
-    const dir = new THREE.Vector3();
-    cam.getWorldDirection(dir);
-    const toBalloon = balloon.position.clone().sub(eye);
-    const reach = SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0);
-    if (toBalloon.length() > reach) return;
-    if (!aimedAtBalloon(pl, cam, dir, toBalloon)) return;
-    pl.slapTimer = SLAP_COOLDOWN;
-    pl.punchAnim = PUNCH_TIME;
-    // Feedback fires here, locally. Waiting for the server echo was the delay,
-    // and it never played at all when the echo was filtered out.
-    spawnImpact(balloon.position, power);
-    addShake(0.10 + power * 0.09);
-    const sc = scoopFactor(pl);
-    if (sc > 0) {
-      Sound.scoop(sc); showSaveMsg(sc);
-      if (pl.diveTimer > 0) award('diveSave');
-      else if (sc > 0.65) award('epicSave');
-      else award('save');
-    } else {
-      Sound.slap(power);
-      judgeHit(pl, power);
-    }
-    registerTouch(myNum);      // optimistic: the host confirms with its next packet
-    const at = strikeOffset(pl, dir, cam);
-    const timingG = judgeTiming(pl);        // graded here, where the balloon is what this player really saw
-    socket.emit('event', { t: 'slapReq', power, dx: dir.x, dy: dir.y, dz: dir.z, by: myNum,
-                           sr: at.right, su: at.up, tg: timingG.grade });
-
-    // Predict the hit locally so it feels instant. The host is still authoritative —
-    // its next packet corrects us — but without this the balloon only reacts a full
-    // round trip later, which is what reads as lag.
-    applySpin(pl, dir, power, cam, at);
-    const hitG = applyScoop(dir, power * timingG.mult, pl);
-    lastTiming = timingG.grade;
-    if (!hitG.scooped) showTimingFeedback(timingG.grade, null);
-    const predicted = hitG.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hitG.power);
-    predicted.y += SLAP_POWER * (hitG.scooped ? 1.15 : 0.7) * hitG.power;
-    balloonVel.add(predicted);
-    balloonNet.predictedUntil = performance.now() + 260;   // trust our own prediction briefly
-    return;
-  }
   const power = POWER_MIN + (POWER_MAX - POWER_MIN) * pl.charge;
   pl.charging = false;
   pl.charge = 0;
-  if (roundPause > 0) return;
-  swingArm(pl);
+  if (roundPause > 0 || pl.slapTimer > 0) return;
+  asSeen(() => swingArm(pl));
+  if (balloonDown || !begun()) return;
 
-  const eye = pl.pos.clone(); eye.y += PLAYER.height;
-  let dir;
-  if (cam) {
-    dir = new THREE.Vector3();
-    cam.getWorldDirection(dir);
-    const toBalloon = balloon.position.clone().sub(eye);
-    const reach = SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0);
-    if (toBalloon.length() > reach) return;
-    if (!aimedAtBalloon(pl, cam, dir, toBalloon)) return;
-  } else {
-    dir = balloon.position.clone().sub(eye);
-    if (dir.length() > SLAP_RANGE) return;
-    dir.normalize();
-  }
-
+  // What counts is where the player sees the balloon
+  const dir = asSeen(() => aimOf(pl, cam));
+  if (!dir) return;
+  pl.punchAnim = PUNCH_TIME;
+  if (!mayHit(pl.num)) { notNow(pl); return; }
   pl.slapTimer = SLAP_COOLDOWN;
-  const selfId = pl === p1 ? 1 : 2;
+  balloon.position.add(drift);
+  noDrift();
 
-  // Alternating-hit rule (1v1): you may not hit twice in a row — that's a foul
-  if (online && isHost && lastToucher === selfId) {
-    showNetMsg("Wait — it's your rival's turn!", 900);
-    pl.slapTimer = 0.25;
-    return;
-  }
-  if (isDuel() && lastToucher === selfId) {
-    pl.punchAnim = PUNCH_TIME;
-    pointScored(selfId === 1 ? 2 : 1, 'Double touch by ' + displayName(selfId) + '! Point for ' + sideName(teamOf(selfId) === 1 ? 2 : 1));
-    return;
-  }
+  const hit = strike(pl, dir, power, cam);
+  registerTouch(pl.num);
+  if (online) tellHit(power, hit.scooped);
 
-  if (online && isTeamMode()) {
-    const foul = checkSlapLegality(selfId);
-    if (foul) {
-      pl.punchAnim = PUNCH_TIME;
-      pointScored(foul.pointTo, foul.msg);
-      return;
-    }
-  }
-
-  const timing = judgeTiming(pl);
-  const spin = applySpin(pl, dir, power, cam);
-
-  const hit = applyScoop(dir, power * timing.mult, pl);
-  const impulse = hit.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hit.power);
-  impulse.y += SLAP_POWER * (hit.scooped ? 1.15 : 0.7) * hit.power;
-
-  // Mistimed strikes scatter; a perfect one goes where you aimed
-  const spread = hit.scooped ? 0.8 : timing.spread;
-  impulse.x += (Math.random()-0.5) * spread;
-  impulse.z += (Math.random()-0.5) * spread;
-  balloonVel.add(impulse);
-
-  lastTiming = timing.grade;
-  if (!hit.scooped) showTimingFeedback(timing.grade, spin);
-
-  // Immediate local feedback for every successful hit, in every mode
+  // Seen and heard at once, on the computer of whoever did it
   spawnImpact(balloon.position, power);
   addShake(0.10 + power * 0.09);
   if (hit.scooped) {
@@ -2836,89 +2819,49 @@ function releaseSlap(pl, cam) {
     Sound.slap(power);
     judgeHit(pl, power);
   }
+  if (mode === 'free') { fpHits++; hitsEl.textContent = fpHits; }
+}
+
+/* The direction of a swing that meets the balloon, or null when it goes through the air */
+function aimOf(pl, cam) {
+  const eye = pl.pos.clone(); eye.y += PLAYER.height;
+  const toBalloon = balloon.position.clone().sub(eye);
+  if (toBalloon.length() > SLAP_RANGE + (cam && pl.diveTimer > 0 ? DIVE_REACH : 0)) return null;
+  if (!cam) return toBalloon.normalize();                // the second player on a split screen always looks at it
+  const dir = new THREE.Vector3();
+  cam.getWorldDirection(dir);
+  return aimedAtBalloon(pl, cam, dir, toBalloon) ? dir : null;
+}
+
+/* What a hit does to the balloon. Every hit is a save: afterwards it's on its way up. */
+const LIFT = { slap: 1.6, scoop: 2.4 };                  // m/s, at least
+function strike(pl, dir, power, cam) {
+  const timing = judgeTiming(pl);
+  const spin = applySpin(pl, dir, power, cam);
+  const hit = applyScoop(dir, power * timing.mult, pl);
+  const impulse = hit.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hit.power);
+  impulse.y += SLAP_POWER * (hit.scooped ? 1.15 : 0.7) * hit.power;
+
+  // Mistimed strikes scatter; a perfect one goes where you aimed
+  const spread = hit.scooped ? 0.8 : timing.spread;
+  impulse.x += (Math.random()-0.5) * spread;
+  impulse.z += (Math.random()-0.5) * spread;
+  balloonVel.add(impulse);
+  balloonVel.y = Math.max(balloonVel.y, hit.scooped ? LIFT.scoop : LIFT.slap);
 
   balloonAngVel.x += (Math.random()-0.5) * 6 * power;
   balloonAngVel.y += (Math.random()-0.5) * 6 * power;
   balloonAngVel.z += (Math.random()-0.5) * 6 * power;
 
-  if (online) registerTouch(selfId);        // the same bookkeeping his guests get
-  lastToucher = selfId;
-  lastTouchTime = performance.now();
-  updateTurnUI();
-  if (online && socket) socket.emit('event', { t: 'slapAnim', by: selfId, power });
-  if (mode === 'free') { fpHits++; hitsEl.textContent = fpHits; }
-  pl.punchAnim = PUNCH_TIME;
+  lastTiming = timing.grade;
+  if (!hit.scooped) showTimingFeedback(timing.grade, spin);
+  return hit;
 }
 
-/* The rulebook for a slap. Returns null when it's legal, or a foul description.
-   Shared by local slaps and slaps relayed from other players. */
-function checkSlapLegality(byNum) {
-  if (lastToucher === byNum) {
-    return { pointTo: isTeamMode() ? otherTeam(teamOf(byNum)) : (byNum === 1 ? 2 : 1),
-             msg: 'Double touch by ' + displayName(byNum) + '!' };
-  }
-  if (isTeamMode()) {
-    const team = teamOf(byNum);
-    if (team === lastTeam && teamTouches >= MAX_TEAM_TOUCHES) {
-      return { pointTo: otherTeam(team),
-               msg: 'Four touches by team ' + team + '! Point for team ' + otherTeam(team) };
-    }
-  }
-  return null;
-}
-
-/* Records a legal touch */
-function registerTouch(byNum) {
-  const team = teamOf(byNum);
-  if (isTeamMode()) {
-    if (team === lastTeam) teamTouches++;
-    else { lastTeam = team; teamTouches = 1; }
-  }
-  lastToucher = byNum;
-  lastTouchTime = performance.now();
-  lastSlapAt = performance.now() / 1000;
-  updateTurnUI();
-}
-
-/* Host applies a slap requested by the remote guest */
-function applyRemoteSlap(d) {
-  const pl = playerByNum(d.by) || p2;
-  pl.punchAnim = PUNCH_TIME;
-  ART.remoteSwing(pl);
-
-  const foul = checkSlapLegality(d.by);
-  if (foul) {
-    // Within 400ms a repeat is almost certainly a duplicate packet, not a real second hit
-    if (lastToucher === d.by && performance.now() - lastTouchTime < 400) return;
-    pointScored(foul.pointTo, foul.msg);
-    return;
-  }
-
-  const dirRaw = new THREE.Vector3(d.dx, d.dy, d.dz).normalize();
-  const timingR = ['perfect', 'good', 'weak'].includes(d.tg) ? gradeTiming(d.tg) : judgeTiming(pl);
-  const lim = v => Math.max(-6, Math.min(6, v));
-  applySpin(pl, dirRaw, d.power, null,
-            isFinite(d.sr) && isFinite(d.su) ? { right: lim(d.sr), up: lim(d.su) } : null);
-  const hitR = applyScoop(dirRaw, d.power * timingR.mult, pl);
-  const dir = hitR.dir;
-  const impulse = dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hitR.power);
-  impulse.y += SLAP_POWER * (hitR.scooped ? 1.15 : 0.7) * hitR.power;
-  const spreadR = hitR.scooped ? 0.8 : timingR.spread;      // as accurate as the host's own hits
-  impulse.x += (Math.random()-0.5) * spreadR;
-  impulse.z += (Math.random()-0.5) * spreadR;
-  balloonVel.add(impulse);
-  balloonAngVel.x += (Math.random()-0.5) * 6 * d.power;
-  balloonAngVel.y += (Math.random()-0.5) * 6 * d.power;
-  balloonAngVel.z += (Math.random()-0.5) * 6 * d.power;
-  registerTouch(d.by);
-}
-
-/* Turn indicator: glow the name of the player who must hit next */
+/* Glow the name of the side that has to save it now */
 function updateTurnUI() {
-  const n1 = document.getElementById('name1');
-  const n2 = document.getElementById('name2');
-  n1.classList.toggle('turn', isDuel() && lastToucher === 2);
-  n2.classList.toggle('turn', isDuel() && lastToucher === 1);
+  [1, 2].forEach(t => document.getElementById('name' + t).classList.toggle('turn', isDuel() && !!lastToucher && lastSide() !== t));
+  HUD.turn();
 }
 
 /* ================= UI ELEMENTS ================= */
@@ -2928,7 +2871,6 @@ const hitsEl = document.getElementById('hits');
 const airTimeEl = document.getElementById('airTime');
 const score1El = document.getElementById('score1');
 const score2El = document.getElementById('score2');
-const roundMsgEl = document.getElementById('roundMsg');
 const timerEl = document.getElementById('timer');
 const divider = document.getElementById('divider');
 const mainMenu = document.getElementById('mainMenu');
@@ -2965,11 +2907,6 @@ const TIMING = {
   goodSpread:    1.0,
   weakSpread:    3.4
 };
-
-/* What each grade does to the hit */
-function gradeTiming(grade) {
-  return { grade, mult: TIMING[grade + 'Mult'], spread: TIMING[grade + 'Spread'] };
-}
 
 /* Grade a strike from how fast the balloon is closing on the player.
    Returns 'perfect' | 'good' | 'weak' plus the numbers to apply. */
@@ -3016,10 +2953,9 @@ function strikeOffset(pl, dir, cam) {
            up: toBall.dot(up) / BALLOON_R };
 }
 
-/* at: where it was struck, when the player who hit it already measured that himself */
-function applySpin(pl, dir, power, cam, at) {
+function applySpin(pl, dir, power, cam) {
   const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0, 1, 0)).normalize();
-  const o = at || strikeOffset(pl, dir, cam);
+  const o = strikeOffset(pl, dir, cam);
   const offRight = o.right, offUp = o.up;
 
   // Spin about the vertical axis bends the path sideways; about the side axis
@@ -3033,10 +2969,10 @@ function applySpin(pl, dir, power, cam, at) {
 
 /* Spinning balloons curve in flight (the Magnus effect) */
 function applyMagnus(dt) {
-  const speed = balloonVel.length();
-  if (speed < 0.6) return;
-  const force = new THREE.Vector3().crossVectors(balloonAngVel, balloonVel);
-  balloonVel.addScaledVector(force, MAGNUS * dt * 0.02);
+  const v = balloonVel, w = balloonAngVel, k = MAGNUS * dt * 0.02;
+  if (v.length() < 0.6) return;
+  const x = w.y * v.z - w.z * v.y, y = w.z * v.x - w.x * v.z, z = w.x * v.y - w.y * v.x;
+  v.x += x * k; v.y += y * k; v.z += z * k;
 }
 
 /* Tell the player how well they struck it, and reward strings of perfect hits */
@@ -3097,6 +3033,7 @@ function resetStats() {
   stats.counts = {};
   stats.streak = 0;
   stats.bestStreak = 0;
+  document.getElementById('stylePts').textContent = '0';
 }
 
 /* Award a player action: adds points, shows a callout, remembers the tally */
@@ -3106,6 +3043,7 @@ function award(kind, extra) {
   const pts = Math.round(a.pts * (extra && extra.mult ? extra.mult : 1));
   stats.score += pts;
   stats.counts[kind] = (stats.counts[kind] || 0) + 1;
+  document.getElementById('stylePts').textContent = stats.score;
   showAward(a.label + (extra && extra.suffix ? ' ' + extra.suffix : ''), pts, a.colour);
 }
 
@@ -3431,8 +3369,8 @@ function applyTouchLook() {
 let myName = '';
 const nameOf = {};        // slot number -> display name
 
-function cleanName(raw) {
-  return (raw || '').replace(/[<>&"']/g, '').trim().slice(0, 14);
+function cleanName(raw, most = 14) {
+  return (raw || '').replace(/[<>"']/g, '').replace(/&(?! )/g, '').trim().slice(0, most);
 }
 
 function myDisplayName() {
@@ -3444,13 +3382,10 @@ function displayName(slot) {
   return nameOf[slot] || ('Player ' + slot);
 }
 
-/* In 2v2 the scoreboard shows teams; in 1v1 it shows the two players */
-function sideName(side) {
-  if (isTeamMode()) {
-    const mates = [1, 2, 3, 4].filter(n => teamOf(n) === side && nameOf[n]);
-    return mates.length ? mates.map(n => nameOf[n]).join(' & ') : ('TEAM ' + side);
-  }
-  return displayName(side);
+/* The names of a side, for the scoreboard and the messages */
+function sideName(team) {
+  const side = sideOf(team);
+  return side.length ? side.map(p => displayName(p.num)).join(' & ') : 'TEAM ' + team;
 }
 
 /* ---------- Key bindings ---------- */
@@ -3818,7 +3753,9 @@ function captureMapShot(def) {
 const mapLoading = document.getElementById('mapLoading');
 function showMapLoading(def, ms, onDone) {
   document.getElementById('mapName').textContent = def.emoji + '  ' + def.name;
-  document.getElementById('mapSub').textContent = isTeamMode() ? '2 vs 2' : (mode === 'free' ? 'Free Play' : '1 vs 1');
+  document.getElementById('mapSub').textContent = mode === 'free' ? 'Free Play' : online ? sideName(1) + ' against ' + sideName(2) : versus();
+  document.getElementById('mapTip').innerHTML = mode === 'free' ? 'Keep it off the floor as long as you can.'
+    : 'Hit the balloon, then the other side has to save it.<br>If it lands on their turn, the point is yours. First to ' + WIN_SCORE + '.';
   const shot = captureMapShot(def);
   const img = document.getElementById('mapShot');
   if (shot) img.src = shot; else img.removeAttribute('src');
@@ -3836,89 +3773,42 @@ function showMapLoading(def, ms, onDone) {
   }, ms);
 }
 
-/* ---------- Format (1v1 / 2v2) and team pickers ---------- */
-let myTeam = 1;
-
-function wireFormatButtons() {
-  document.querySelectorAll('.fmtBtn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.fmtBtn').forEach(b => b.classList.remove('selected'));
-      btn.classList.add('selected');
-      matchMode = btn.dataset.fmt;
-      refreshFormatUI();
-    });
-  });
-  ['teamBtn', 'teamBtnG'].forEach(cls => {
-    document.querySelectorAll('.' + cls).forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.' + cls).forEach(b => b.classList.remove('selected'));
-        btn.classList.add('selected');
-        myTeam = parseInt(btn.dataset.team, 10);
-        if (socket) socket.emit('setTeam', { team: myTeam });
-      });
-    });
-  });
-}
-
-/* Show who's in the room and which team they picked */
-function renderRoster(list) {
-  if (!list) return;
-  const line = t => list.filter(p => (p.team || 1) === t)
-                        .map(p => cleanName(p.name) || ('P' + p.num)).join(', ') || '—';
-  const txt = isTeamMode()
-    ? 'TEAM 1: ' + line(1) + '   |   TEAM 2: ' + line(2) + '   (' + list.length + '/4)'
-    : list.map(p => cleanName(p.name) || ('P' + p.num)).join('  vs  ') +
-      '   (' + list.length + '/2)';
-  const a = document.getElementById('roster');
-  const b = document.getElementById('rosterGuest');
-  if (a) a.textContent = txt;
-  if (b) b.textContent = txt;
-  document.getElementById('teamPick').classList.toggle('hidden', !isTeamMode());
-  document.getElementById('teamPickGuest').classList.toggle('hidden', !isTeamMode());
-}
-
 /* ---------- Main menu navigation: home -> place -> settings -> play ---------- */
-let menuStep = 'home';        // 'home' | 'local' | 'online' | 'hostSetup' | 'guestSetup'
-let onlineRole = null;        // 'host' | 'guest'
+let menuStep = 'home';        // 'home' | 'local' | 'online' | 'hostSetup' | 'roomSetup'
 
 const homeStep = document.getElementById('homeStep');
 const localStep = document.getElementById('localStep');
 const onlineStep = document.getElementById('onlineStep');
 const settingsStep = document.getElementById('settingsStep');
-const guestPrepStep = document.getElementById('guestPrepStep');
 const playBtn = document.getElementById('playBtn');
 const menuBackBtn = document.getElementById('menuBackBtn');
 
 function showMenuStep(step) {
   menuStep = step;
-  [homeStep, localStep, onlineStep, settingsStep, guestPrepStep].forEach(el => el.classList.add('hidden'));
+  [homeStep, localStep, onlineStep, settingsStep].forEach(el => el.classList.add('hidden'));
   playBtn.classList.add('hidden');
-  menuBackBtn.classList.toggle('hidden', step === 'home');
+  menuBackBtn.classList.toggle('hidden', step === 'home' || step === 'roomSetup');
+
+  const setup = step === 'hostSetup' || step === 'roomSetup', alone = step === 'local' && mode === 'free';
+  document.getElementById('timeRow').classList.toggle('hidden', alone);
+  document.getElementById('colorRow2').classList.toggle('hidden', alone || setup);
+  document.getElementById('colorRow1').classList.toggle('hidden', setup);           // online everybody picks his own in the room
+  document.getElementById('colorDivider').classList.toggle('hidden', setup);
 
   if (step === 'home') {
     homeStep.classList.remove('hidden');
   } else if (step === 'local') {
     localStep.classList.remove('hidden');
     settingsStep.classList.remove('hidden');
-    document.getElementById('formatRow').classList.add('hidden');   // online-only choice
     playBtn.classList.remove('hidden');
     playBtn.textContent = '▶ PLAY';
-    document.getElementById('timeRow').classList.toggle('hidden', mode === 'free');
-    document.getElementById('colorRow2').classList.toggle('hidden', mode === 'free');
   } else if (step === 'online') {
     onlineStep.classList.remove('hidden');
     connectSocket();
-  } else if (step === 'hostSetup') {
+  } else if (setup) {
     settingsStep.classList.remove('hidden');
-    document.getElementById('formatRow').classList.remove('hidden');
-    document.getElementById('timeRow').classList.remove('hidden');
-    document.getElementById('colorRow2').classList.remove('hidden');
     playBtn.classList.remove('hidden');
-    playBtn.textContent = '▶ CREATE ROOM';
-  } else if (step === 'guestSetup') {
-    guestPrepStep.classList.remove('hidden');
-    playBtn.classList.remove('hidden');
-    playBtn.textContent = '▶ ENTER CODE';
+    playBtn.textContent = step === 'roomSetup' ? '✔ BACK TO THE ROOM' : '▶ CREATE ROOM';
   }
 }
 
@@ -3957,43 +3847,24 @@ document.querySelectorAll('[data-mode]').forEach(card => {
 });
 
 /* Step 2b: online role */
-/* A name is required before either role — matches read badly as "Player 2 scores" */
-function requireName() {
-  const n = cleanName(nameInput.value);
-  if (n) { myName = n; return true; }
-  nameInput.classList.add('needed');
-  nameInput.focus();
-  connStatus.textContent = '👆 Pick a nickname first';
-  setTimeout(() => nameInput.classList.remove('needed'), 1200);
-  return false;
-}
-
 /* A name is required online: without it the scoreboard and callouts are
    meaningless, and everyone shows up as "Player 2". */
 function requireName() {
   if (cleanName(myName)) return true;
-  const input = document.getElementById('nameInput');
-  input.classList.add('needsName');
-  input.focus();
+  nameInput.classList.add('needsName');
+  nameInput.focus();
   connStatus.textContent = '⚠️ Enter a nickname first';
-  setTimeout(() => input.classList.remove('needsName'), 1200);
+  setTimeout(() => nameInput.classList.remove('needsName'), 1200);
   return false;
 }
-
-document.getElementById('hostCard').addEventListener('click', () => {
-  if (!requireName()) return;
-  if (!requireName()) return;
-  if (!socket || !socket.connected) { connStatus.textContent = '⚠️ Not connected to the server yet'; return; }
-  onlineRole = 'host';
-  showMenuStep('hostSetup');
-});
-document.getElementById('guestCard').addEventListener('click', () => {
-  if (!requireName()) return;
-  if (!requireName()) return;
-  if (!socket || !socket.connected) { connStatus.textContent = '⚠️ Not connected to the server yet'; return; }
-  onlineRole = 'guest';
-  showMenuStep('guestSetup');
-});
+function readyForRoom() {
+  if (!requireName()) return false;
+  if (socket && socket.connected) return true;
+  connStatus.textContent = '⚠️ Not connected to the server yet';
+  return false;
+}
+document.getElementById('hostCard').addEventListener('click', () => { if (readyForRoom()) showMenuStep('hostSetup'); });
+document.getElementById('guestCard').addEventListener('click', () => { if (readyForRoom()) openGuestJoin(); });
 
 document.querySelectorAll('.diffBtn').forEach(btn => {
   btn.addEventListener('click', () => {
@@ -4024,23 +3895,31 @@ const PALETTE = [
   { name: 'Pink',   hex: 0xee6fae, css: '#ee6fae' },
   { name: 'Yellow', hex: 0xf7c02f, css: '#f7c02f' }
 ];
-const playerColorIdx = [0, 1];
+const playerColorIdx = [0, 1];          // picked in the menu, for playing on one computer
+const wears = [0, 1, 2, 3];             // what each player has on now
+const SIDE_CSS = { 1: '#6bb3ff', 2: '#ff7f6b' };      // a side of two has a colour of its own: 🔵 and 🔴
 
 function applyColors() {
-  [p1, p2].forEach((pl, i) => {
-    const c = PALETTE[playerColorIdx[i]];
-    pl.body.userData.colorMat.color.setHex(c.hex);
-    document.getElementById('frame' + (i+1)).style.borderColor = c.css;
-    document.getElementById('label' + (i+1)).style.color = c.css;
-    document.getElementById('name' + (i+1)).style.color = c.css;
-    document.getElementById('chargeFill' + (i+1)).style.background = c.css;
-  });
+  wears[0] = playerColorIdx[0]; wears[1] = playerColorIdx[1];
+  dress();
   [1, 2].forEach(pn => {
     document.querySelectorAll('#colorRow' + pn + ' .swatch').forEach((sw, idx) => {
       sw.classList.toggle('selected', playerColorIdx[pn-1] === idx);
       sw.classList.toggle('taken', playerColorIdx[pn === 1 ? 1 : 0] === idx);
     });
   });
+}
+/* Shirts, and everything on the screen that has the colour of a player */
+function dress() {
+  players.forEach((pl, i) => pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex));
+  [1, 2].forEach(t => {
+    const own = PALETTE[wears[t - 1]].css, side = sideOf(t);
+    document.getElementById('frame' + t).style.borderColor = own;
+    document.getElementById('label' + t).style.color = own;
+    document.getElementById('name' + t).style.color = side.length > 1 ? SIDE_CSS[t] : side.length ? PALETTE[wears[side[0].num - 1]].css : own;
+  });
+  document.getElementById('chargeFill1').style.background = PALETTE[wears[online ? myNum - 1 : 0]].css;
+  document.getElementById('chargeFill2').style.background = PALETTE[wears[1]].css;
 }
 
 [1, 2].forEach(pn => {
@@ -4062,27 +3941,7 @@ function applyColors() {
     row.appendChild(sw);
   });
 });
-// Guest colour picker (online guest sets only their own colour = player 2)
-(function buildGuestPalette() {
-  const row = document.getElementById('colorRowGuest');
-  PALETTE.forEach((c, idx) => {
-    const sw = document.createElement('div');
-    sw.className = 'swatch';
-    sw.style.background = c.css;
-    sw.title = c.name;
-    sw.dataset.idx = idx;
-    sw.addEventListener('click', () => {
-      playerColorIdx[1] = idx;
-      applyColors();
-      row.querySelectorAll('.swatch').forEach(o => o.classList.toggle('selected', +o.dataset.idx === idx));
-    });
-    row.appendChild(sw);
-  });
-  row.querySelectorAll('.swatch').forEach(o => o.classList.toggle('selected', +o.dataset.idx === playerColorIdx[1]));
-})();
-
 applyColors();
-wireFormatButtons();
 if (IS_TOUCH) {
   setupTouchControls();
   // Split-screen needs two keyboards, so it isn't offered on a phone
@@ -4092,8 +3951,6 @@ if (IS_TOUCH) {
 }
 
 // Start on the home step (LOCAL / ONLINE)
-document.getElementById('timeRow').classList.add('hidden');
-document.getElementById('colorRow2').classList.add('hidden');
 showMenuStep('home');
 
 /* ================= GAME FLOW ================= */
@@ -4161,6 +4018,7 @@ function showClickToPlay() {
   if (IS_TOUCH) return;                 // nothing to capture on a touchscreen
   clickToPlay.classList.remove('hidden');
 }
+const askingToClick = () => !clickToPlay.classList.contains('hidden');
 function hideClickToPlay() {
   clickToPlay.classList.add('hidden');
 }
@@ -4202,44 +4060,89 @@ function resumeGame() {
   else requestLock();
 }
 
-/* Online: REMATCH would desync the two clients mid-match, so it's host-and-local only */
 function syncPauseMenuButtons() {
-  // Online hosts can restart the match from here too; guests can't
+  // Online only the host can start a match again
   document.getElementById('rematchBtn').classList.toggle('hidden', online && !isHost);
+  document.getElementById('pauseMainBtn').textContent = online ? 'LEAVE THE ROOM' : 'MAIN MENU';
   document.getElementById('liveWarn').classList.toggle('hidden', !online);
   document.getElementById('pauseTitle').textContent = online ? '⏸ MENU' : '⏸ PAUSED';
   pauseMenu.classList.toggle('liveMatch', online);
 }
 
 function startNewMatch() {
-  score1 = 0; score2 = 0;
-  score1El.textContent = '0';
-  score2El.textContent = '0';
+  setScore(0, 0);
   timeLeft = matchTime;
   lastTickSec = -1;
   suddenDeath = false;
+  matchPoint = false;
   timerEl.textContent = formatTime(matchTime);
   timerEl.classList.remove('low');
   fpHits = 0; fpAirTime = 0;
   resetStats();
+  comboCount = 0;
   hitsEl.textContent = '0';
   airTimeEl.textContent = '0.0';
   roundPause = 0;
+  updateScoreLabels();
+  dress();
   resetPositions();
-  faceServe(online ? myPlayer() : p1);
-  roundMsgEl.style.display = 'none';
+  round = online ? 0 : 1;
+  HUD.turn();
 }
-/* A match starts looking at the balloon, which is served above the middle of the room */
+
+/* The scoreboard: side 1 on the left, side 2 on the right */
+function setScore(a, b) {
+  [[score1El, score1, a], [score2El, score2, b]].forEach(([el, was, now]) => {
+    if (now > was) { el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); }
+    el.textContent = now;
+  });
+  score1 = a; score2 = b;
+}
+
+/* A serve starts looking at the balloon, which hangs above the middle of the room */
 function faceServe(pl) {
   pl.yaw = Math.atan2(pl.pos.x, pl.pos.z - 0.5);
   pl.pitch = 0.3;
 }
 
+/* Everybody back to his place for a new serve, facing the balloon */
 function resetPositions() {
-  p1.pos.set( mode === 'free' ? 0 : 6, 0, 4.5); p1.vy = 0; p1.charging = false; p1.charge = 0; p1.dashTimer = 0; p1.dashCd = 0;
-  p2.pos.set(-6, 0, 3); p2.vy = 0; p2.charging = false; p2.charge = 0; p2.dashTimer = 0; p2.dashCd = 0;
+  if (mode === 'free') toPlace(p1, 0, 4.5);
+  else [1, 2].forEach(team => sideOf(team).forEach((pl, i) => {
+    if (online && pl.num !== myNum) return;               // his own computer does that
+    const [x, z] = servePlaces()[i];
+    toPlace(pl, team === 1 ? x : -x, z);
+  }));
   resetBalloon();
-  roundMsgEl.style.display = 'none';
+  HUD.quiet();
+}
+function toPlace(pl, x, z) {
+  pl.pos.set(x, 0, z);
+  pl.vy = 0; pl.onGround = true;
+  pl.charging = false; pl.charge = 0; pl.slapTimer = 0;
+  pl.dashTimer = 0; pl.dashCd = 0;
+  faceServe(pl);
+}
+
+/* The two places of a side. The other side stands at the same spots mirrored, so both have it equally far to the balloon. */
+const servePlacesOf = {};
+function servePlaces() {
+  const key = currentMapKey + extrasEnabled;
+  return servePlacesOf[key] || (servePlacesOf[key] = findServePlaces());
+}
+function findServePlaces() {
+  const free = (x, z) => !obstacles.some(b => !(b.extra && !extrasEnabled) && b.min.y < 1.9 && b.max.y > 0.06 &&
+    x > b.min.x - 0.6 && x < b.max.x + 0.6 && z > b.min.z - 0.6 && z < b.max.z + 0.6);
+  const closest = (wx, wz, not) => {
+    let best = null, off = Infinity;
+    for (let x = 3; x <= 11; x += 0.5) for (let z = -8.5; z <= 8.5; z += 0.5) {
+      const d = Math.hypot(x - wx, z - wz);
+      if (d < off && (!not || Math.hypot(x - not[0], z - not[1]) > 2.5) && free(x, z) && free(-x, z)) { off = d; best = [x, z]; }
+    }
+    return best || [wx, wz];
+  };
+  const first = closest(6.5, 3);
+  return [first, closest(7, -3, first)];
 }
 
 /* A breakdown of everything you pulled off, shown when the match ends */
@@ -4259,12 +4162,12 @@ function statsSummary() {
 
 function endGame(titleText, bodyText) {
   state = 'ended';
+  if (online && isHost && socket) socket.emit('matchOver');
   const eb = document.getElementById('endBoardBtn');
   if (eb) eb.classList.toggle('hidden', mode !== 'free');
-  const rb = document.getElementById('endRematchBtn');
-  if (rb) rb.textContent = (online && !isHost) ? 'READY FOR A REMATCH' : 'REMATCH';
-  const rn = document.getElementById('rematchNote');
-  if (rn) { rn.classList.add('hidden'); rn.textContent = ''; }
+  HUD.quiet();
+  showNetMsg('');
+  syncEndMenu();
   setHudVisible(false);
   hideClickToPlay();
   if (document.pointerLockElement) document.exitPointerLock();
@@ -4273,14 +4176,27 @@ function endGame(titleText, bodyText) {
   endMenu.classList.remove('hidden');
 }
 
+/* Online only the host starts another match; everybody can go back to the room, to change sides or let somebody in */
+function syncEndMenu() {
+  const inRoom = online && !!room, note = document.getElementById('rematchNote');
+  document.getElementById('endRematchBtn').classList.toggle('hidden', mode === 'online' && !(inRoom && isHost && !room.why));
+  document.getElementById('endRoomBtn').classList.toggle('hidden', !inRoom);
+  document.getElementById('endMainBtn').textContent = inRoom ? 'LEAVE THE ROOM' : 'MAIN MENU';
+  note.classList.toggle('hidden', !inRoom || (isHost && !room.why));
+  note.textContent = !inRoom ? '' : room.why || 'Waiting for ' + hostName() + ' to start another match…';
+}
+
 /* Buttons */
 document.getElementById('playBtn').addEventListener('click', () => {
   if (menuStep === 'hostSetup') { doCreateRoom(); return; }
-  if (menuStep === 'guestSetup') { openGuestJoin(); return; }
+  if (menuStep === 'roomSetup') { socket.emit('updateSettings', currentSettings()); showRoom(); return; }
   online = false;
   state = 'starting';
+  useSettings({ diff: currentWeightKey(), time: matchTimeChosen() });
   const def = buildMap(pickMapKey(mapChoice));
   p2.body.visible = (mode === '1v1');
+  matchMode = '1v1';
+  applyColors();
   // Obstacle density: full map in Free Play, leaner map in 1v1 (more will return for team modes)
   extrasEnabled = (mode === 'free');
   extraMeshes.forEach(m => m.visible = extrasEnabled);
@@ -4293,39 +4209,25 @@ document.getElementById('playBtn').addEventListener('click', () => {
 });
 document.getElementById('resumeBtn').addEventListener('click', resumeGame);
 document.getElementById('rematchBtn').addEventListener('click', () => {
-  if (online) { pauseMenu.classList.add('hidden'); onlineRematch(); return; }
+  if (online) { startMatch(why => showNetMsg(why, 2500)); return; }
   startNewMatch();
   resumeGame();
 });
-document.getElementById('pauseMainBtn').addEventListener('click', () => {
+document.getElementById('pauseMainBtn').addEventListener('click', () => toMainMenu(pauseMenu));
+function toMainMenu(from) {
   state = 'menu';
   leaveRoom();
-  pauseMenu.classList.add('hidden');
+  from.classList.add('hidden');
   setHudVisible(false);
   mainMenu.classList.remove('hidden');
-});
+  if (mode === 'online') showMenuStep('home');
+}
 /* Online: play again with the same people, in the same room */
 function onlineRematch() {
-  const note = document.getElementById('rematchNote');
-  note.classList.remove('hidden');
-
-  if (!isHost) {
-    note.textContent = 'Waiting for the host to start another match…';
-    return;
-  }
-  if (!socket || !socket.connected) {
-    note.textContent = '⚠️ Lost connection — go back to the main menu.';
-    return;
-  }
-
-  // Re-roll the map if the host asked for Random, so rematches vary
-  const nextMap = pickMapKey(mapChoice);
-  pendingMapKey = nextMap;
-  socket.emit('rerollMap', { map: nextMap });
-
-  note.textContent = 'Starting a new match…';
-  socket.emit('rematch', null, res => {
-    if (res && !res.ok) note.textContent = '⚠️ ' + res.error;
+  startMatch(why => {
+    const note = document.getElementById('rematchNote');
+    note.classList.remove('hidden');
+    note.textContent = why;
   });
 }
 
@@ -4337,12 +4239,8 @@ document.getElementById('endRematchBtn').addEventListener('click', () => {
   if (fallbackMode) beginPlaying();
   else requestLock();
 });
-document.getElementById('endMainBtn').addEventListener('click', () => {
-  state = 'menu';
-  leaveRoom();
-  endMenu.classList.add('hidden');
-  mainMenu.classList.remove('hidden');
-});
+document.getElementById('endRoomBtn').addEventListener('click', () => { if (room) { leaveMatch(); showRoom(); } });
+document.getElementById('endMainBtn').addEventListener('click', () => toMainMenu(endMenu));
 
 /* Pointer lock transitions */
 document.addEventListener('pointerlockchange', () => {
@@ -4358,10 +4256,10 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 /* ================= ONLINE ================= */
+const VERSION = 2;                       // the page and the server have to speak the same language
 const lobbyMenu = document.getElementById('lobbyMenu');
-const lobbyHost = document.getElementById('lobbyHost');
+const lobbyRoom = document.getElementById('lobbyRoom');
 const lobbyGuest = document.getElementById('lobbyGuest');
-const lobbyWaiting = document.getElementById('lobbyWaiting');
 const connStatus = document.getElementById('connStatus');
 const roomCodeEl = document.getElementById('roomCode');
 const hostStatus = document.getElementById('hostStatus');
@@ -4369,16 +4267,15 @@ const startMatchBtn = document.getElementById('startMatchBtn');
 const codeInput = document.getElementById('codeInput');
 const joinError = document.getElementById('joinError');
 const netMsg = document.getElementById('netMsg');
+let seat = null;                         // the connection I sat down with: it proves who I am when the line drops and comes back
 
-function showLobbyStep(el) {
-  [lobbyHost, lobbyGuest, lobbyWaiting].forEach(s => s.classList.add('hidden'));
-  el.classList.remove('hidden');
-}
-
+/* A line in the middle of the screen. Without a text it goes away. */
+let netMsgTimer = 0;
 function showNetMsg(text, ms) {
+  clearTimeout(netMsgTimer);
   netMsg.textContent = text;
-  netMsg.style.display = 'block';
-  if (ms) setTimeout(() => { netMsg.style.display = 'none'; }, ms);
+  netMsg.style.display = text ? 'block' : 'none';
+  if (ms) netMsgTimer = setTimeout(() => showNetMsg(''), ms);
 }
 
 function connectSocket() {
@@ -4387,333 +4284,582 @@ function connectSocket() {
     connStatus.textContent = '⚠️ Server not reachable — open the game via the server address (http://localhost:3000)';
     return;
   }
-  socket = io();
+  socket = io({ transports: ['websocket', 'polling'], tryAllTransports: true });
+  let greeting = 0;
   socket.on('connect', () => {
     connStatus.textContent = '✅ Connected to server';
-    // Reconnected mid-session? Reclaim our slot, otherwise the server no longer
-    // recognises us and START MATCH (and all relays) silently stop working.
-    if (roomCode && myPrevId && myPrevId !== socket.id) {
-      socket.emit('rejoinRoom', { code: roomCode, num: myNum, oldId: myPrevId }, res => {
-        if (res && res.ok) {
-          myNum = res.you;
-          isHost = (myNum === 1);
-          if (!online && res.started) startOnlineMatch();
-        } else if (state === 'playing' || state === 'paused') {
-          showNetMsg('Lost the room — returning to the menu', 2500);
-        }
-      });
-    }
-    myPrevId = socket.id;
+    clearTimeout(greeting);
+    greeting = setTimeout(() => { connStatus.textContent = '⚠️ The game server is an old version. Stop it and start it again.'; }, 4000);
+    if (room) comeBack();
+  });
+  socket.on('hello', d => {
+    clearTimeout(greeting);
+    if (d.version !== VERSION) connStatus.textContent = '⚠️ There is a new version. Refresh the page (Ctrl + F5).';
   });
   socket.on('disconnect', () => {
-    connStatus.textContent = '⚠️ Disconnected from server';
-    if (online && state === 'playing') {
-      showNetMsg('Connection lost', 0);
-      endGame('🔌', 'Connection to the server was lost.');
-    }
+    connStatus.textContent = '⚠️ Disconnected from server, trying again…';
+    renderRoom();
   });
+  socket.on('room', d => { if (room && d.code === room.code) hearRoom(d); });
+  socket.on('matchStarted', d => { if (room && d.code === room.code) { hearRoom(d); startOnlineMatch(); } });
+  socket.on('peerLeft', somebodyLeft);
+  socket.on('relay', (from, kind, data) => NET.take(from, kind, data, 'r'));
+  socket.on('rtc', (from, data) => NET.signal(from, data));
+}
+/* Closing the window is a goodbye, so nobody has to wait for me */
+addEventListener('pagehide', () => { if (room && socket) socket.emit('leaveRoom'); });
 
-  socket.on('roomUpdate', d => {
-    d.players.forEach(pl => { if (pl.name) nameOf[pl.num] = cleanName(pl.name); });
-    renderRoster(d.players);
-    updateScoreLabels();
-    if (!isHost) return;
-    const need = isTeamMode() ? 4 : 2;
-    if (d.players.length >= need) {
-      const t1 = d.players.filter(p => (p.team || 1) === 1).length;
-      const balanced = !isTeamMode() || t1 === 2;
-      hostStatus.textContent = balanced
-        ? '✅ Everyone is here! Ready when you are.'
-        : '⚠️ Teams are uneven — you need 2 vs 2.';
-      startMatchBtn.classList.toggle('hidden', !balanced);
-    } else {
-      hostStatus.textContent = 'Waiting for players… (' + d.players.length + '/' + need + ')';
-      startMatchBtn.classList.add('hidden');
-    }
-  });
+/* ---------- the room ---------- */
+const hostName = () => { const h = room && room.players.find(p => p.num === room.host); return h ? h.name : 'the host'; };
 
-  socket.on('matchStarted', d => {
-    if (d && d.map) pendingMapKey = d.map;
-    if (d && d.settings) applyRemoteSettings(d.settings);
-    if (d && d.players) applyRoster(d.players);
-    startOnlineMatch();
-  });
-
-  /* The server is the source of truth for who sits in which slot and team */
-  function applyRoster(list) {
-    Object.keys(nameOf).forEach(k => delete nameOf[k]);
-    list.forEach(info => { if (info.name) nameOf[info.num] = cleanName(info.name); });
-    players.forEach(pl => { pl.active = false; });
-    list.forEach(info => {
-      const pl = playerByNum(info.num);
-      if (!pl) return;
-      pl.active = true;
-      pl.team = info.team || 1;
-      if (typeof info.color === 'number' && PALETTE[info.color]) {
-        pl.body.userData.colorMat.color.setHex(PALETTE[info.color].hex);
-      }
-    });
-  }
-
-  socket.on('peerLeft', () => {
-    if (!online && isHost) showNetMsg('A player dropped out — waiting for them…', 2200);
-    if (online && state === 'playing') {
-      endGame('👋', 'Your opponent left the match.');
-    } else if (isHost) {
-      hostStatus.textContent = 'Waiting for a player to join…';
-      startMatchBtn.classList.add('hidden');
-    }
-  });
-
-  /* Remote player transforms — buffered per slot for interpolation */
-  socket.on('state', d => {
-    const rp = playerByNum(d.n || (myNum === 1 ? 2 : 1));
-    if (!rp || rp.num === myNum) return;
-    rp.active = true;
-    if (d.sw !== undefined) {
-      if (rp.sawSwing !== undefined && d.sw !== rp.sawSwing) ART.remoteSwing(rp, d.sk ? 'scoop' : 'slap');
-      rp.sawSwing = d.sw;
-    }
-    rp.netTarget = d;
-    rp.snaps = rp.snaps || [];
-    rp.snaps.push({ t: performance.now(), d });
-    if (rp.snaps.length > 20) rp.snaps.shift();
-  });
-
-  /* Balloon from host — stored as a target, then smoothly corrected (see updateBalloonRemote) */
-  socket.on('balloon', d => {
-    if (isHost) return;
-    balloonNet.target.set(d.px, d.py, d.pz);
-    balloonNet.quat.set(d.qx, d.qy, d.qz, d.qw);
-    balloonVel.set(d.vx, d.vy, d.vz);           // used for local prediction between updates
-    // This snapshot is already one trip old. Advance it so we aim at where the
-    // balloon is NOW, not where it was — on a 230ms link that is a big difference.
-    if (!d.f && halfRTT > 0) {
-      const lead = Math.min(halfRTT / 1000, 0.25);
-      balloonNet.target.addScaledVector(balloonVel, lead);
-      balloonNet.target.y = Math.max(BALLOON_R * 1.12,
-                            Math.min(ROOM.h - BALLOON_R * 1.12, balloonNet.target.y));
-    }
-    balloonNet.has = true;
-    balloonNet.frozen = !!d.f;                  // host paused the round — stop predicting
-    balloonNet.stamp = performance.now();
-    netDebug.rx++; netDebug.lastRx = balloonNet.stamp;
-    // Host is authoritative about the round pause, so the guest can never get stuck
-    roundPause = d.rp || 0;
-    if (roundPause <= 0) roundMsgEl.style.display = 'none';
-    // A big gap means a serve/teleport — snap instead of gliding across the room
-    if (balloon.position.distanceTo(balloonNet.target) > 3.5) {
-      balloon.position.copy(balloonNet.target);
-      balloon.quaternion.copy(balloonNet.quat);
-    }
-    lastToucher = d.lt;
-    updateTurnUI();
-  });
-
-  /* Game events */
-  socket.on('event', d => {
-    if (d.t === 'slapAnim') {
-      if (d.by === myNum) return;              // mine already played, don't double it
-      const rp = playerByNum(d.by) || ((myNum === 1) ? p2 : p1);
-      if (rp) { rp.punchAnim = PUNCH_TIME; ART.remoteSwing(rp); }
-      spawnImpact(balloon.position, d.power || 1.2);
-      Sound.slap(d.power || 1.2);
-    } else if (d.t === 'toy') {
-      if (!isHost) TOYS.news(d);
-    } else if (d.t === 'slapReq' && isHost) {
-      applyRemoteSlap(d);
-    } else if (d.t === 'guestColor' && isHost && (d.by || 2) === 2) {
-      playerColorIdx[1] = d.idx;
-      applyColors();
-    } else if (d.t === 'score') {
-      score1 = d.s1; score2 = d.s2;
-      score1El.textContent = score1;
-      score2El.textContent = score2;
-      roundMsgEl.textContent = d.msg;
-      roundMsgEl.style.display = 'block';
-      roundPause = 1.6;
-    } else if (d.t === 'freed') {
-      roundMsgEl.textContent = 'Balloon was stuck — back in play! 🎈';
-      roundMsgEl.style.display = 'block';
-      setTimeout(() => { if (roundPause <= 0) roundMsgEl.style.display = 'none'; }, 1600);
-    } else if (d.t === 'serve') {
-      roundPause = 0;
-      roundMsgEl.style.display = 'none';
-      resetPositions();
-    } else if (d.t === 'timer') {
-      timeLeft = d.timeLeft;
-      suddenDeath = d.sd;
-      timerEl.textContent = suddenDeath ? '⚡' : formatTime(timeLeft);
-      timerEl.classList.toggle('low', !suddenDeath && timeLeft <= 30);
-      if (d.msg) {
-        roundMsgEl.textContent = d.msg;
-        roundMsgEl.style.display = 'block';
-      }
-    } else if (d.t === 'end') {
-      endGame(d.title, d.body);
-    }
+function takeSeat(res) {
+  myNum = res.you;
+  seat = socket.id;
+  hearRoom(res.room);
+  showRoom();
+}
+function hearRoom(d) {
+  const was = room;
+  room = d;
+  isHost = d.host === myNum;
+  if (!isHost) showSetup(d.settings);
+  NET.join(socket, d, myNum);
+  renderRoom();
+  if (online && state === 'ended') syncEndMenu();
+  // The host ended the match, and the message about it got lost
+  if (online && state !== 'ended' && was && was.playing && !d.playing) setTimeout(() => {
+    if (!online || state === 'ended' || !room || room.playing || room.match !== d.match) return;
+    if (score1 !== score2) showResult(); else endGame('🏁', 'The match is over.');
+  }, 800);
+}
+/* The line dropped and came back */
+function comeBack() {
+  socket.emit('rejoinRoom', { code: room.code, num: myNum, oldId: seat }, res => {
+    if (!room) return;
+    if (!res || !res.ok) { roomLost(); return; }
+    seat = socket.id;
+    hearRoom(res.room);
   });
 }
-
-function currentSettings() {
-  const sel = document.querySelector('.diffBtn.selected');
-  const diffKey = sel ? sel.dataset.diff : 'normal';
-  return {
-    diff: diffKey,
-    time: matchTime,
-    hostColor: playerColorIdx[0],
-    guestColor: playerColorIdx[1],
-    teamMode: matchMode === '2v2',
-    format: matchMode,
-    map: mapChoice,
-    mapPicked: pickMapKey(mapChoice)
-  };
-}
-
-let applyRemoteSettings = function (s) {
-  const d = DIFFICULTY[s.diff] || DIFFICULTY.normal;
-  balloonGravity = d.gravity;
-  balloonDrag = d.drag;
-  matchTime = s.time || 180;
-  matchMode = s.format || (s.teamMode ? '2v2' : '1v1');
-  if (s.mapPicked) pendingMapKey = s.mapPicked;      // everyone plays the host's map
-  if (typeof refreshFormatUI === 'function') refreshFormatUI();
-  playerColorIdx[0] = s.hostColor ?? 0;
-  playerColorIdx[1] = s.guestColor ?? 1;
-  applyColors();
-};
-
-/* A fresh connection knows nothing about the old room, so nothing from it can follow us */
-function leaveRoom() {
-  if (!online && !roomCode) return;
-  const old = socket;
-  socket = null;
-  roomCode = '';
-  myPrevId = null;
-  online = false;
-  isHost = false;
-  myNum = 1;
-  balloonNet.has = false;
-  roundPause = 0;
-  players.forEach((pl, i) => { pl.active = i < 2; pl.snaps = null; pl.net = null; pl.charging = false; });
-  if (old) {
-    if (boardSocket === old) boardSocket = null;
-    old.off();
-    old.disconnect();
-  }
-  connectSocket();
-}
-
-function backToMenu() {
+/* The server doesn't know our room any more: it was restarted, or I was away for too long */
+function roomLost() {
+  const playing = online && state !== 'ended';
+  if (playing && others().every(pl => NET.isDirect(pl.num))) return;       // we can finish this match without it
   leaveRoom();
   lobbyMenu.classList.add('hidden');
-  mainMenu.classList.remove('hidden');
+  if (playing) endGame('🔌', 'The connection to the room was lost.');
+  else if (state !== 'ended') { mainMenu.classList.remove('hidden'); showMenuStep('online'); }
+  else syncEndMenu();
+  connStatus.textContent = '⚠️ The room was closed. Create a new one.';
+}
+function somebodyLeft(d) {
+  const pl = playerByNum(d.num);
+  if (!online || state === 'ended' || !pl || !pl.active) return;
+  pl.active = false;
+  pl.body.visible = false;
+  updateScoreLabels();
+  HUD.turn();
+  if (d.wasHost || !sideOf(pl.team).length) endGame('👋', cleanName(d.name) + ' left the match.');
+  else showNetMsg(cleanName(d.name) + ' left the match', 2500);
+}
+function leaveRoom() {
+  if (room && socket) socket.emit('leaveRoom');
+  room = null;
+  seat = null;
+  NET.close();
+  leaveMatch();
+  myNum = 1;
   isHost = false;
-  showMenuStep('online');
+}
+/* Out of an online match, back to a world where only this computer counts */
+function leaveMatch() {
+  online = false;
+  state = state === 'ended' ? 'ended' : 'menu';
+  forget();
+  round = 0; roundPause = 0;
+  Object.keys(nameOf).forEach(k => delete nameOf[k]);
+  players.forEach((pl, i) => { pl.active = i < 2; pl.team = i % 2 + 1; pl.snaps = pl.net = null; pl.charging = false; });
+  applyColors();
+  setHudVisible(false);
+  hideClickToPlay();
+  showNetMsg('');
 }
 
 function showLobby(step) {
   mainMenu.classList.add('hidden');
+  endMenu.classList.add('hidden');
   lobbyMenu.classList.remove('hidden');
-  showLobbyStep(step);
+  [lobbyRoom, lobbyGuest].forEach(el => el.classList.toggle('hidden', el !== step));
 }
-
-document.getElementById('hostCancelBtn').onclick = backToMenu;
-document.getElementById('waitCancelBtn').onclick = backToMenu;
+function showRoom() {
+  state = 'menu';
+  showLobby(lobbyRoom);
+  renderRoom();
+}
+function backToMenu() {
+  leaveRoom();
+  lobbyMenu.classList.add('hidden');
+  mainMenu.classList.remove('hidden');
+  showMenuStep('online');
+}
+document.getElementById('leaveRoomBtn').onclick = backToMenu;
 document.getElementById('guestCancelBtn').onclick = backToMenu;
 
+/* Everybody sees the same room: who is here, who plays against whom, and what is still missing */
+function renderRoom() {
+  if (!room || lobbyMenu.classList.contains('hidden') || lobbyRoom.classList.contains('hidden')) return;
+  const me = room.players.find(p => p.num === myNum) || {}, sides = [1, 2].map(t => room.players.filter(p => p.team === t));
+  roomCodeEl.textContent = room.code;
+  document.getElementById('versus').textContent = sides[0].length + ' vs ' + sides[1].length;
+  sides.forEach((side, i) => {
+    const box = document.getElementById('side' + (i + 1)), seats = box.querySelector('.seats'), btn = box.querySelector('.sideBtn');
+    seats.innerHTML = '';
+    for (let k = 0; k < 2; k++) {
+      const p = side[k], el = document.createElement('div');
+      el.className = 'seat' + (p ? p.away ? ' away' : '' : ' free');
+      if (p) {
+        el.innerHTML = '<span class="dot"></span><span class="who"></span><span class="ping" data-num="' + p.num + '"></span>';
+        el.querySelector('.dot').style.background = PALETTE[p.color].css;
+        el.querySelector('.who').textContent = p.name + (p.num === room.host ? ' 👑' : '') + (p.num === myNum ? ' (you)' : '');
+      } else el.textContent = k ? 'room for one more' : 'waiting for a player';
+      seats.appendChild(el);
+    }
+    box.classList.toggle('mine', me.team === i + 1);
+    btn.style.visibility = me.team === i + 1 || room.playing ? 'hidden' : 'visible';
+    btn.textContent = side.length > 1 ? '⇄ SWAP' : 'PLAY HERE';
+  });
+  document.querySelectorAll('#roomColors .swatch').forEach((sw, idx) => {
+    sw.classList.toggle('selected', me.color === idx);
+    sw.classList.toggle('taken', me.color !== idx && room.players.some(p => p.color === idx));
+  });
+  const st = room.settings, map = MAPS[st.map];
+  document.getElementById('setupText').textContent = (map ? map.emoji + ' ' + map.name : '🎲 Random map') + ' · ' +
+    ({ easy: 'light', hard: 'heavy' }[st.diff] || 'normal') + ' balloon · ' + Math.round((st.time || 180) / 60) + ' min';
+  document.getElementById('setupBtn').classList.toggle('hidden', !isHost || room.playing);
+  const linked = socket && socket.connected;
+  hostStatus.textContent = !linked ? 'Lost the connection, trying again…'
+    : room.playing ? 'A match is going on. You will be in the next one.'
+    : room.why ? (room.players.length < 2 ? 'Waiting for a friend. Send the link or the code.' : room.why)
+    : isHost ? '✅ Ready: ' + sides[0].length + ' vs ' + sides[1].length : 'Waiting for ' + hostName() + ' to start…';
+  startMatchBtn.classList.toggle('hidden', !isHost);
+  startMatchBtn.classList.toggle('off', !linked || room.playing || !!room.why);
+  showPings();
+}
+function showPings() {
+  document.querySelectorAll('#lobbyRoom .ping').forEach(el => {
+    const n = +el.dataset.num, p = NET.peers[n];
+    el.textContent = !p || !p.trip ? '' : (NET.isDirect(n) ? '⚡ ' : '') + Math.round(p.trip * 2) + ' ms';
+    el.title = NET.isDirect(n) ? 'Your computers are connected directly' : 'Your computers are connected through the server';
+  });
+}
+setInterval(() => { if (room && !lobbyMenu.classList.contains('hidden')) showPings(); }, 700);
+
+document.querySelectorAll('.sideBtn').forEach(b => b.addEventListener('click', () => { if (socket) socket.emit('setTeam', { team: +b.dataset.team }); }));
+let myColor = 0;                         // the colour I like, for every room I come into
+try { myColor = Math.max(0, Math.min(PALETTE.length - 1, parseInt(localStorage.getItem('balloonup.color'), 10) || 0)); } catch (e) {}
+PALETTE.forEach((c, idx) => {
+  const sw = document.createElement('div');
+  sw.className = 'swatch';
+  sw.style.background = c.css;
+  sw.title = c.name;
+  sw.addEventListener('click', () => {
+    if (!socket || sw.classList.contains('taken')) return;
+    myColor = idx;
+    try { localStorage.setItem('balloonup.color', idx); } catch (e) {}
+    socket.emit('setColor', { color: idx });
+  });
+  document.getElementById('roomColors').appendChild(sw);
+});
+document.getElementById('copyCodeBtn').onclick = e => {
+  const btn = e.currentTarget, link = location.origin + location.pathname + '?room=' + room.code;
+  const done = () => { btn.textContent = '✅ COPIED'; setTimeout(() => { btn.textContent = '📋 COPY LINK'; }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => { btn.textContent = room.code; });
+  else btn.textContent = room.code;
+};
+document.getElementById('setupBtn').onclick = () => {
+  lobbyMenu.classList.add('hidden');
+  mainMenu.classList.remove('hidden');
+  showMenuStep('roomSetup');
+};
+
+/* ---------- creating and joining ---------- */
+function currentSettings() {
+  return { diff: currentWeightKey(), time: matchTimeChosen(), map: mapChoice, mapPicked: pickMapKey(mapChoice) };
+}
+/* A guest's own buttons follow the room, so if the host leaves, whoever takes over goes on with the same match */
+function showSetup(st) {
+  [['.mapBtn', 'map', st.map], ['.diffBtn', 'diff', st.diff], ['.timeBtn', 'time', st.time]].forEach(([cls, key, value]) => {
+    const all = [...document.querySelectorAll(cls)];
+    if (all.some(b => b.dataset[key] === String(value))) all.forEach(b => b.classList.toggle('selected', b.dataset[key] === String(value)));
+  });
+  mapChoice = document.querySelector('.mapBtn.selected').dataset.map;
+}
+function matchTimeChosen() {
+  const sel = document.querySelector('.timeBtn.selected');
+  return sel ? parseInt(sel.dataset.time, 10) : 180;
+}
+function useSettings(st) {
+  const d = DIFFICULTY[st.diff] || DIFFICULTY.normal;
+  balloonGravity = d.gravity;
+  balloonDrag = d.drag;
+  matchTime = st.time || 180;
+}
 function doCreateRoom() {
-  if (!socket || !socket.connected) { connStatus.textContent = '⚠️ Not connected to the server yet'; return; }
-  const setup = currentSettings();
-  pendingMapKey = setup.mapPicked;
-  socket.emit('createRoom', { name: myDisplayName(), color: playerColorIdx[0], settings: setup }, res => {
-    if (!res.ok) { connStatus.textContent = res.error; return; }
-    isHost = true;
-    myNum = 1;
-    roomCode = res.code;
-    roomCodeEl.textContent = res.code;
-    hostStatus.textContent = isTeamMode()
-      ? 'Waiting for players… (1/4)'
-      : 'Waiting for a player to join…';
-    startMatchBtn.classList.add('hidden');
-    refreshFormatUI();
-    showLobby(lobbyHost);
+  if (!readyForRoom()) return;
+  socket.emit('createRoom', { name: myDisplayName(), color: myColor, settings: currentSettings() }, res => {
+    if (res && res.ok) takeSeat(res); else connStatus.textContent = (res && res.error) || '⚠️ The server did not answer';
   });
 }
 
+/* A link with a code in it: ?room=ABCD */
+let invited = (new URLSearchParams(location.search).get('room') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
 function openGuestJoin() {
   joinError.textContent = '';
-  codeInput.value = '';
+  codeInput.value = invited;
   showLobby(lobbyGuest);
-  setTimeout(() => codeInput.focus(), 100);
+  if (invited.length === 4) doJoin();
+  else setTimeout(() => codeInput.focus(), 100);
 }
-
-document.getElementById('copyCodeBtn').onclick = () => {
-  navigator.clipboard?.writeText(roomCode);
-  document.getElementById('copyCodeBtn').textContent = '✅ COPIED!';
-  setTimeout(() => { document.getElementById('copyCodeBtn').textContent = '📋 COPY CODE'; }, 1500);
-};
-
 function doJoin() {
   const code = codeInput.value.toUpperCase().trim();
   if (code.length !== 4) { joinError.textContent = 'Enter the 4-letter code'; return; }
-  const myColor = playerColorIdx[1];
+  if (!socket || !socket.connected) { joinError.textContent = 'No connection to the server. Try again in a moment.'; return; }
+  joinError.textContent = '';
   socket.emit('joinRoom', { code, name: myDisplayName(), color: myColor }, res => {
-    if (!res.ok) { joinError.textContent = res.error; return; }
-    isHost = false;
-    myNum = res.you || 2;                 // in 2 vs 2 the guests are players 2, 3 and 4
-    roomCode = res.code;
-    if (res.settings) applyRemoteSettings(res.settings);
-    playerColorIdx[1] = myColor;      // keep my chosen colour
-    applyColors();
-    refreshFormatUI();
-    socket.emit('event', { t: 'guestColor', idx: myColor, by: myNum });
-    document.getElementById('waitCode').textContent = 'Room ' + res.code;
-    showLobbyStep(lobbyWaiting);
+    invited = '';                        // used up: next time he types another one
+    if (res && res.ok) takeSeat(res); else joinError.textContent = (res && res.error) || 'The server did not answer. Try again.';
   });
 }
 document.getElementById('confirmJoinBtn').onclick = doJoin;
-codeInput.addEventListener('keydown', e => { if (e.code === 'Enter') doJoin(); });
+codeInput.addEventListener('keydown', e => { if (e.code === 'Enter' || e.code === 'NumpadEnter') doJoin(); });
+if (invited.length === 4) {
+  mode = 'online';
+  showMenuStep('online');
+  document.getElementById('guestCardText').textContent = 'You are invited to room ' + invited + '. Pick a nickname and press here.';
+}
 
-startMatchBtn.onclick = () => {
-  if (!socket || !socket.connected) {
-    hostStatus.textContent = '⚠️ Lost connection to the server — reload the page.';
-    return;
-  }
-  const setup = currentSettings();
-  pendingMapKey = setup.mapPicked;
-  socket.emit('updateSettings', setup);
-  hostStatus.textContent = 'Starting…';
+/* ---------- starting a match ---------- */
+/* The host pressed START MATCH or REMATCH. When it can't start, no(why) says what is missing. */
+function startMatch(no) {
+  if (!room || !socket || !socket.connected) { no('Lost the connection, trying again…'); return; }
+  if (room.why) { no(room.why); return; }
   let answered = false;
-  const tryStart = (attempt) => {
-    socket.emit('startMatch', null, res => {
-      answered = true;
-      if (!res || res.ok) return;
-      // A player who was briefly throttled may be reconnecting right now —
-      // give it one quiet retry before bothering the host with an error.
-      if (attempt === 1 && /Waiting for players/i.test(res.error || '')) {
-        hostStatus.textContent = 'Waiting for everyone to reconnect…';
-        setTimeout(() => tryStart(2), 1200);
-        return;
-      }
-      hostStatus.textContent = '⚠️ ' + res.error;
+  socket.emit('startMatch', currentSettings(), res => { answered = true; if (!res || !res.ok) no(res ? res.error : 'Try again'); });
+  setTimeout(() => { if (!answered) no('The server does not answer. Press it again.'); }, 4000);
+}
+startMatchBtn.onclick = () => startMatch(why => {
+  renderRoom();
+  hostStatus.textContent = why;
+  hostStatus.classList.remove('shake'); void hostStatus.offsetWidth; hostStatus.classList.add('shake');
+});
+
+function applyRoster(list) {
+  Object.keys(nameOf).forEach(k => delete nameOf[k]);
+  players.forEach(pl => { pl.active = false; pl.snaps = pl.net = null; pl.ready = pl.heardHit = 0; pl.charging = false; });
+  list.forEach(p => {
+    const pl = playerByNum(p.num);
+    pl.active = true;
+    pl.team = p.team;
+    nameOf[p.num] = cleanName(p.name);
+    wears[p.num - 1] = p.color;
+  });
+}
+const versus = () => sideOf(1).length + ' vs ' + sideOf(2).length;
+
+function startOnlineMatch() {
+  try {
+    const match = room.match;
+    online = true;
+    mode = 'online';
+    state = 'starting';
+    [lobbyMenu, mainMenu, endMenu, pauseMenu, settingsMenu, document.getElementById('boardMenu')].forEach(m => m.classList.add('hidden'));
+    setHudVisible(false);
+    hideClickToPlay();
+    showNetMsg('');
+    useSettings(room.settings);
+    applyRoster(room.players);
+    matchMode = sideOf(1).length + 'v' + sideOf(2).length;
+    extrasEnabled = isTeamMode();        // more players need a busier room
+    updateAspect();
+    const def = buildMap(room.settings.mapPicked || 'living');
+    extraMeshes.forEach(m => { m.visible = extrasEnabled; });
+    players.forEach(pl => { pl.body.visible = !!pl.active; });
+    forget();
+    startNewMatch();
+    showMapLoading(def, 2200, () => {
+      if (!room || room.match !== match || state !== 'starting') return;
+      if (fallbackMode) beginPlaying();
+      else requestLock();
     });
-  };
-  tryStart(1);
-  setTimeout(() => {
-    if (!answered && !online) {
-      hostStatus.textContent = '⚠️ No answer from the server — press START MATCH again.';
-    }
-  }, 4000);
+  } catch (err) {
+    if (window.__gameError) window.__gameError('startOnlineMatch: ' + err.message);
+    throw err;
+  }
+}
+/* The first serve waits until everybody has loaded the room and clicked into it */
+let gathering = 0, gatherText = null;
+function gather(dt) {
+  gathering += dt;
+  const late = others().filter(pl => pl.ready !== room.match).map(pl => displayName(pl.num));
+  const text = late.length ? 'Waiting for ' + late.join(' and ') + '…' : '';
+  if (text !== gatherText) { gatherText = text; HUD.say('GET READY', text); }
+  if (isHost && gathering > 0.5 && ((!late.length && !askingToClick()) || gathering > 15)) newServe();
+}
+const others = () => activePlayers().filter(pl => pl.num !== myNum);
+const thisMatch = d => online && room && d.m === room.match;          // about the match I'm in, not the one before
+
+/* ---------- where everybody is ----------
+     Every player reports himself 30 times a second, with the time. The others show him a moment late, exactly as late
+     as his reports need to arrive, so he moves smoothly between two of them. */
+const mm = v => Math.round(v * 1000) / 1000;
+function netTick(dt) {
+  if (!online || !room) return;
+  netSendTimer -= dt;
+  if (netSendTimer <= 0) {
+    netSendTimer = Math.max(0, netSendTimer + NET_RATE);
+    const me = myPlayer();
+    NET.send('st', {
+      m: room.match, t: mm(NET.now()), rd: askingToClick() ? 0 : 1,
+      x: mm(me.pos.x), y: mm(me.pos.y), z: mm(me.pos.z),
+      yaw: mm(me.yaw), mv: me.moving ? 1 : 0, ch: me.charging ? mm(me.charge) : -1,
+      // For the animation: looking up/down, on the ground, boosting, diving (1) or getting up (2), swings so far
+      pt: mm(me.pitch), g: me.onGround ? 1 : 0, b: me.boosting ? 1 : 0,
+      dv: me.diveTimer > 0 ? 1 : (me.getUpTimer > 0 ? 2 : 0),
+      sw: me.swings || 0, sk: me.swingKind === 'scoop' ? 1 : 0
+    });
+    if (isHost) { tellBalloon(); netDebug.tx++; }
+  }
+  remind();
+  others().forEach(rp => showOther(rp, dt));
+}
+NET.on.st = (from, d) => {
+  const rp = playerByNum(from);
+  if (!thisMatch(d) || !rp || !rp.active) return;
+  if (d.rd) rp.ready = d.m;
+  const snaps = rp.snaps = rp.snaps || [], last = snaps[snaps.length - 1];
+  if (last && d.t <= last.t) return;                             // overtaken by a newer one
+  // How late do his reports arrive? Nearly the slowest of the last ones decides.
+  const ages = rp.ages = last ? rp.ages : [];
+  ages.push(Math.max(0, Math.min(600, NET.now() - d.t)));
+  if (ages.length > 40) ages.shift();
+  const sorted = ages.slice().sort((a, b) => a - b), want = sorted[Math.floor((sorted.length - 1) * 0.92)] + NET_RATE * 1000 + 8;
+  rp.lag = last ? rp.lag + (want - rp.lag) * 0.06 : want;
+  if (d.sw !== rp.sawSwing) {
+    if (rp.sawSwing !== undefined && last) ART.remoteSwing(rp, d.sk ? 'scoop' : 'slap');
+    rp.sawSwing = d.sw;
+  }
+  snaps.push(d);
+  if (snaps.length > 40) snaps.shift();
+};
+function showOther(rp, dt) {
+  const snaps = rp.snaps;
+  if (!snaps || !snaps.length) return;
+  const at = NET.now() - rp.lag;
+  while (snaps.length > 2 && snaps[1].t <= at) snaps.shift();
+  const a = snaps[0], b = snaps[1];
+  let x = a.x, y = a.y, z = a.z, yaw = a.yaw, pt = a.pt, d = a;
+  if (b) {
+    // Between two reports, or a little further when the next one is late. Back to the serve isn't a walk.
+    const far = Math.hypot(b.x - a.x, b.z - a.z) > 2.2, k = Math.max(0, Math.min(1 + 90 / (b.t - a.t), (at - a.t) / (b.t - a.t))), u = far ? (k >= 1 ? 1 : 0) : k;
+    let turn = b.yaw - a.yaw;
+    turn -= Math.round(turn / (2 * Math.PI)) * 2 * Math.PI;
+    x += (b.x - a.x) * u; y += (b.y - a.y) * u; z += (b.z - a.z) * u;
+    yaw += turn * Math.min(1, k); pt += (b.pt - a.pt) * Math.min(1, k);
+    if (k >= 0.5) d = b;
+  }
+  const ease = Math.hypot(x - rp.pos.x, z - rp.pos.z) > 2 ? 1 : 1 - Math.exp(-dt * 40);
+  rp.pos.x += (x - rp.pos.x) * ease; rp.pos.y += (Math.max(0, y) - rp.pos.y) * ease; rp.pos.z += (z - rp.pos.z) * ease;
+  let dyaw = yaw - rp.yaw;
+  dyaw -= Math.round(dyaw / (2 * Math.PI)) * 2 * Math.PI;
+  rp.yaw += dyaw * ease;
+  rp.pitch += (pt - rp.pitch) * ease;
+  rp.moving = !!d.mv;
+  rp.charging = d.ch >= 0;
+  rp.charge = Math.max(0, d.ch);
+  rp.net = d;                                                    // jump, boost and dive for the animation
+  rp.body.position.set(rp.pos.x, rp.pos.y, rp.pos.z);
+  rp.body.rotation.y = rp.yaw;
+}
+
+/* ---------- the balloon ----------
+     All computers fly the balloon by the same physics, at the same time of the referee's clock. The referee reports 30
+     times a second where it really is; a report is flown on from its own time to now before it's compared.
+     Whoever hits it sees that at once, and what he saw counts: his computer says where the balloon was, when, and how it
+     flies on. The referee checks that it was his turn and in time, goes back to that moment and flies it from there. */
+let lastReport = 0;                  // the time of the newest report from the referee
+let trust = null;                // a hit or a push the referee hasn't confirmed yet: { by, id, kind, until }. Until then it counts here.
+let claim = null, claims = 0;    // my last hit, until the referee has answered it
+let pushes = 0, pushed = 0, pushSent = 0;
+let settled = { a: {}, b: {} };     // the referee's list: the last hit (a) and push (b) of every player he has dealt with
+const flown = [];                // the referee's memory: where the balloon was in the last second
+function forget() {
+  lastReport = 0; trust = claim = null; claims = pushes = pushed = pushSent = 0;
+  settled = { a: {}, b: {} };
+  flown.length = 0;
+  gathering = 0; gatherText = null; lostText = '';
+}
+const asItIs = () => ({ m: room.match, r: round, t: mm(NET.now()), p: balloon.position.toArray().map(mm), v: balloonVel.toArray().map(mm), w: balloonAngVel.toArray().map(mm) });
+function remember(t) {
+  const p = balloon.position;
+  flown.push([t, p.x, p.y, p.z]);
+  if (flown.length > 200) flown.shift();
+}
+function wasNear(d) {            // was the balloon about where he says, when he says?
+  let i = flown.length - 1;
+  while (i > 0 && flown[i][0] > d.t) i--;
+  const q = flown[i];
+  return !q || Math.hypot(d.p[0] - q[1], d.p[1] - q[2], d.p[2] - q[3]) < 1.2 + Math.min(300, Math.max(0, NET.now() - d.t)) * 0.012;
+}
+/* Puts the balloon where it was at a moment not long ago, and flies it from there to now */
+function flyFrom(d) {
+  const p = balloon.position, now = NET.now(), x = p.x + drift.x, y = p.y + drift.y, z = p.z + drift.z;
+  p.fromArray(d.p); balloonVel.fromArray(d.v); balloonAngVel.fromArray(d.w);
+  while (flown.length && flown[flown.length - 1][0] > d.t) flown.pop();
+  for (let t = Math.max(d.t, now - 600); t < now - 0.5 && p.y > BALLOON_R * 1.12;) {
+    const ms = Math.min(1000 / 120, now - t);
+    t += ms;
+    fly(ms / 1000, t, true);
+    balloonAngVel.multiplyScalar(1 - 1.1 * ms / 1000);
+    if (isHost) remember(t);
+  }
+  drift.set(x - p.x, y - p.y, z - p.z);
+  if (drift.length() > 6) noDrift();                             // another place altogether: a new serve
+}
+
+function tellBalloon() {
+  NET.send('bl', Object.assign(asItIs(), {
+    n: touches, lt: lastToucher, tt: teamTouches, la: mm(lastSlapAt), dn: balloonDown ? 1 : 0,
+    s: [score1, score2], c: mm(timeLeft), sd: suddenDeath ? 1 : 0, rp: mm(Math.max(0, roundPause)), a: settled.a, b: settled.b
+  }));
+}
+NET.on.bl = (from, d) => {
+  if (isHost || from !== NET.host || !thisMatch(d) || d.t <= lastReport) return;
+  lastReport = d.t;
+  const now = NET.now(), age = Math.max(0, now - d.t) / 1000;
+  netDebug.rx++; netDebug.lastRx = performance.now();
+  if (d.r > round) beginRound(d.r);                              // the message about it is still on its way
+  if (d.s[0] !== score1 || d.s[1] !== score2) setScore(d.s[0], d.s[1]);
+  timeLeft = d.r ? Math.max(0, d.c - age) : d.c;
+  if (d.sd && !suddenDeath) overtime();
+  if (!d.r) return;
+  roundPause = d.rp > 0 ? Math.max(0.01, d.rp - age) : 0;
+  if (claim && (d.a[myNum] || 0) >= claim.d.id) claim = null;
+  if (trust && (now > trust.until || (d[trust.kind][trust.by] || 0) >= trust.id)) trust = null;
+  if (trust) return;
+  lastToucher = d.lt; teamTouches = d.tt; lastSlapAt = d.la; touches = d.n;
+  updateTurnUI();
+  if (d.dn || d.rp > 0) {
+    drift.add(balloon.position); balloon.position.fromArray(d.p); drift.sub(balloon.position);
+    balloonVel.set(0, 0, 0);
+    if (d.dn && !balloonDown) balloonDown = { at: d.t, wait: 0 };
+  } else { balloonDown = null; flyFrom(d); }
 };
 
-/* Guest keeps its own colour when the host's settings arrive */
-const _applyRemoteSettings = applyRemoteSettings;
-applyRemoteSettings = function (sv) {
-  const mine = playerColorIdx[1];
-  _applyRemoteSettings(sv);
-  if (!isHost) { playerColorIdx[1] = mine; applyColors(); }
+/* My own hit. It has already happened here; now the others hear about it. */
+function tellHit(power, scooped) {
+  const d = Object.assign(asItIs(), { id: ++claims, n: touches - 1, pw: mm(power), sc: scooped ? 1 : 0 });
+  NET.send('hit', d);
+  if (isHost) { tellBalloon(); return; }
+  claim = { d, at: performance.now(), tries: 1 };
+  trust = { by: myNum, id: d.id, t: d.t, kind: 'a', until: NET.now() + 2 * NET.late(NET.host) + 500 };
+}
+/* My body moves the balloon too. That is no hit, but it also counts the way I saw it. */
+function tellPush() {
+  pushed = 1;
+  if (!trust || trust.kind === 'b') trust = { by: myNum, id: pushes + 1, kind: 'b', until: NET.now() + 2 * NET.late(NET.host) + 60 };
+}
+/* What has to be said again, or is still to be said */
+function remind() {
+  if (isHost) return;
+  const now = performance.now();
+  if (pushed && now - pushSent > 30) {
+    pushed = 0; pushSent = now;
+    NET.send('bd', Object.assign(asItIs(), { id: ++pushes, n: touches }), NET.host);
+  }
+  if (claim && now - claim.at > 2 * NET.late(NET.host) + 60) {
+    if (claim.tries++ > 4) claim = null;
+    else { claim.at = now; NET.send('hit', claim.d, NET.host); }
+  }
+}
+NET.on.hit = (from, d) => {
+  if (!thisMatch(d) || !round) return;
+  const rp = playerByNum(from);
+  if (isHost) { decideHit(from, d); return; }
+  if (d.r !== round || d.id <= rp.heardHit) return;
+  rp.heardHit = d.id;
+  showHit(rp, d);
+  if (trust && trust.kind === 'a' && d.t < trust.t) return;      // I've hit it since then
+  if (from === NET.host) { trust = claim = null; lastReport = Math.max(lastReport, d.t - 1); }              // that is final
+  else {
+    if (!mayHit(from) || balloonDown) return;
+    trust = { by: from, id: d.id, t: d.t, kind: 'a', until: NET.now() + NET.late(NET.host) + 500 }; // the referee will say so in a moment
+  }
+  registerTouch(from, d.t);
+  balloonDown = null;
+  flyFrom(d);
 };
+/* The referee and a hit that comes from another computer. It happened a moment ago, so the question is what was then. */
+function decideHit(from, d) {
+  if (d.id <= (settled.a[from] || 0)) return;                       // he only says it again
+  settled.a[from] = d.id;
+  const inTime = d.r === round && roundPause <= 0 && d.t > lastSlapAt * 1000 && (!balloonDown || d.t < balloonDown.at + 40);
+  if (inTime && mayHit(from) && wasNear(d)) {
+    balloonDown = null;
+    registerTouch(from, d.t);
+    flyFrom(d);
+    showHit(playerByNum(from), d);
+  } else NET.send('no', { m: room.match, id: d.id, late: mayHit(from) ? 1 : 0 }, from);
+  tellBalloon();
+}
+NET.on.bd = (from, d) => {
+  if (!isHost || !thisMatch(d) || d.id <= (settled.b[from] || 0)) return;
+  if (d.r !== round || d.n !== touches || roundPause > 0 || (balloonDown && d.t > balloonDown.at + 40) || !wasNear(d)) return;
+  settled.b[from] = d.id;
+  balloonDown = null;
+  flyFrom(d);
+};
+NET.on.no = (from, d) => {
+  if (from !== NET.host || !thisMatch(d) || !claim || claim.d.id !== d.id) return;
+  claim = trust = null;
+  if (roundPause <= 0) HUD.no(myPlayer(), d.late ? 'TOO LATE · somebody was faster' : 'NOT YOUR TURN');
+};
+/* Somebody else's hit, seen and heard */
+function showHit(rp, d) {
+  rp.punchAnim = PUNCH_TIME;
+  ART.remoteSwing(rp, d.sc ? 'scoop' : 'slap');
+  asSeen(() => spawnImpact(balloon.position, d.pw));
+  if (d.sc) Sound.scoop(0.5); else Sound.slap(d.pw);
+}
+
+/* ---------- the course of the match ---------- */
+NET.on.serve = (from, d) => { if (from === NET.host && thisMatch(d) && !isHost && d.r > round) beginRound(d.r); };
+NET.on.point = (from, d) => { if (from === NET.host && thisMatch(d) && !isHost && d.r >= round) showPoint(d); };
+NET.on.freed = (from, d) => { if (from === NET.host && thisMatch(d)) HUD.say('NEW BALLOON', 'It was stuck', '', 1600); };
+NET.on.toy = (from, d) => { if (from === NET.host && thisMatch(d) && !isHost) TOYS.news(d); };
+NET.on.end = (from, d) => {
+  if (from !== NET.host || !thisMatch(d) || isHost || state === 'ended') return;
+  setScore(d.s[0], d.s[1]);
+  showResult();
+};
+/* Nothing heard from somebody for a while: stop, and serve again when he's back. Nobody loses a point because of his line. */
+let lostText = '';
+function waitForLost() {
+  const lost = round && !matchPoint ? others().filter(pl => NET.heard(pl.num) > 1500) : [];
+  const text = lost.length ? 'Waiting for ' + lost.map(pl => displayName(pl.num)).join(' and ') + '…' : '';
+  if (text !== lostText) { lostText = text; showNetMsg(text); }
+  if (!lost.length) return false;
+  if (isHost) roundPause = Math.max(roundPause, 0.8);
+  else if (lost.some(pl => pl.num === NET.host)) roundPause = Math.max(roundPause, 0.2);
+  return true;
+}
+
+function updateScoreLabels() {
+  [1, 2].forEach(t => {
+    const el = document.getElementById('name' + t);
+    el.textContent = sideName(t);
+    el.classList.toggle('me', online && teamOf(myNum) === t);
+  });
+}
 
 function refreshControlsHint() {
   showView();                              // the on-screen hint shows the current key
@@ -4740,7 +4886,10 @@ function refreshControlsHint() {
     ['Spin',   'Catch the balloon off-centre and it spins, curving in the air. Hit its left ' +
                'side to bend it left. Harder hits curve more.'],
     ['Combo',  'Three perfect hits in a row scores a combo bonus.'],
-    ['Rule',   'You may not hit the balloon twice in a row — someone else must touch it first.'],
+    ['Turns',  'You may not hit the balloon twice in a row: the other side has to save it now. ' +
+               'Partners in a team of two may pass it to each other, up to three hits together.'],
+    ['Points', 'When the balloon lands, the side that hit it last gets the point. First to ' + WIN_SCORE + ' wins.'],
+    ['Arrow',  'The arrow shows where the balloon is, and which way to turn when you can\'t see it. Gold: it is yours to hit.'],
     ['Surprises', 'Some things in the room wake up when the balloon comes close. They may hit it, ' +
                'blow it away, or carry you along if you stand on them. ' +
                'That is nobody\'s touch, so it never changes whose turn it is.']
@@ -4760,252 +4909,156 @@ function refreshControlsHint() {
   }
 }
 
-function refreshFormatUI() {
-  const t = document.getElementById('lobbyTitle');
-  if (t) t.textContent = isTeamMode() ? '🌐 ONLINE 2v2' : '🌐 ONLINE 1v1';
-  const guestNote = document.getElementById('guestFormatNote');
-  if (guestNote) guestNote.textContent = isTeamMode()
-    ? 'The host chose 2 vs 2 — pick your team below.'
-    : 'The host chose 1 vs 1.';
-  document.getElementById('teamPick').classList.toggle('hidden', !isTeamMode());
-  document.getElementById('teamPickGuest').classList.toggle('hidden', !isTeamMode());
-  updateScoreLabels();
-}
-
-function updateScoreLabels() {
-  const n1 = document.getElementById('name1');
-  const n2 = document.getElementById('name2');
-  n1.textContent = sideName(1);
-  n2.textContent = sideName(2);
-}
-
-function startOnlineMatch() {
-  try {
-  online = true;
-  mode = 'online';
-  state = 'starting';
-  lobbyMenu.classList.add('hidden');
-  p2.body.visible = true;
-  // More obstacles for team play (4 players need a busier map), lean for 1v1
-  extrasEnabled = isTeamMode();
-  extraMeshes.forEach(m => m.visible = extrasEnabled);
-  players.forEach(pl => { pl.body.visible = !!pl.active; });
-  updateAspect();
-  updateScoreLabels();
-  const def = buildMap(pendingMapKey || 'living');
-  extraMeshes.forEach(m => m.visible = extrasEnabled);
-  startNewMatch();
-  showMapLoading(def, 2200, () => {
-    if (fallbackMode) beginPlaying();
-    else requestLock();
-  });
-  } catch (err) {
-    if (window.__gameError) window.__gameError('startOnlineMatch: ' + err.message);
-    throw err;
-  }
-}
-
-/* Send my transform + receive/interpolate the opponent's */
-function netTick(dt) {
-  if (!online || !socket) return;
-  netSendTimer -= dt;
-  if (netSendTimer <= 0) {
-    netSendTimer = NET_RATE;
-    const mine = myPlayer();               // in 2v2 there are players 3 and 4 as well
-    socket.emit('state', {
-      n: myNum,
-      x: mine.pos.x, y: mine.pos.y, z: mine.pos.z,
-      yaw: mine.yaw, mv: mine.moving ? 1 : 0, ch: mine.charging ? mine.charge : -1,
-      // For the animation: looking up/down, on the ground, boosting, diving (1) or getting up (2), swings so far
-      pt: mine.pitch, g: mine.onGround ? 1 : 0, b: mine.boosting ? 1 : 0,
-      dv: mine.diveTimer > 0 ? 1 : (mine.getUpTimer > 0 ? 2 : 0),
-      sw: mine.swings || 0, sk: mine.swingKind === 'scoop' ? 1 : 0
-    });
-    if (performance.now() - (netDebug.lastPing || 0) > 1000) {
-      netDebug.lastPing = performance.now();
-      const sent = performance.now();
-      const wasHidden = document.hidden;
-      socket.emit('ping2', null, () => {
-        const rtt = performance.now() - sent;
-        netDebug.ping = Math.round(rtt);
-        netDebug.pingHidden = wasHidden || document.hidden;
-        // Ignore samples taken while throttled — they'd poison the compensation
-        if (!netDebug.pingHidden && rtt < 1000) {
-          halfRTT = halfRTT ? (halfRTT * 0.7 + (rtt / 2) * 0.3) : rtt / 2;
-        }
-      });
-    }
-    if (isHost) {
-      netDebug.tx++;
-      const frozen = roundPause > 0;
-      socket.emit('balloon', {
-        px: balloon.position.x, py: balloon.position.y, pz: balloon.position.z,
-        vx: frozen ? 0 : balloonVel.x, vy: frozen ? 0 : balloonVel.y, vz: frozen ? 0 : balloonVel.z,
-        qx: balloon.quaternion.x, qy: balloon.quaternion.y,
-        qz: balloon.quaternion.z, qw: balloon.quaternion.w,
-        lt: lastToucher, f: frozen ? 1 : 0, rp: roundPause
-      });
-      socket.emit('event', { t: 'timer', timeLeft, sd: suddenDeath });
-    }
-  }
-  // Interpolate every remote player between buffered snapshots, rendered slightly
-  // in the past. Trades a little freshness for motion with no judder.
-  players.forEach(rp => {
-  if (!rp.active || rp.num === myNum) return;
-  const snaps = rp.snaps;
-  if (snaps && snaps.length) {
-    const renderAt = performance.now() - INTERP_DELAY;
-    let a = null, b = null;
-    for (let i = snaps.length - 1; i >= 0; i--) {
-      if (snaps[i].t <= renderAt) { a = snaps[i]; b = snaps[i + 1] || null; break; }
-    }
-    let target, blend = 0;
-    if (a && b) {
-      blend = (renderAt - a.t) / Math.max(1, b.t - a.t);
-      target = {
-        x: a.d.x + (b.d.x - a.d.x) * blend,
-        y: a.d.y + (b.d.y - a.d.y) * blend,
-        z: a.d.z + (b.d.z - a.d.z) * blend,
-        yaw: a.d.yaw, mv: b.d.mv, ch: b.d.ch,
-        pt: (a.d.pt || 0) + ((b.d.pt || 0) - (a.d.pt || 0)) * blend, g: b.d.g, b: b.d.b, dv: b.d.dv
-      };
-      let dy = b.d.yaw - a.d.yaw;
-      while (dy > Math.PI) dy -= Math.PI*2;
-      while (dy < -Math.PI) dy += Math.PI*2;
-      target.yaw = a.d.yaw + dy * blend;
-    } else {
-      target = (a || snaps[snaps.length - 1]).d;      // no pair yet: latest known
-    }
-
-    const t = Math.min(1, dt * 22);                    // final smoothing (tuned)
-    rp.pos.x += (target.x - rp.pos.x) * t;
-    rp.pos.y += (target.y - rp.pos.y) * t;
-    rp.pos.z += (target.z - rp.pos.z) * t;
-    let dyaw = target.yaw - rp.yaw;
-    while (dyaw > Math.PI) dyaw -= Math.PI*2;
-    while (dyaw < -Math.PI) dyaw += Math.PI*2;
-    rp.yaw += dyaw * t;
-    rp.moving = !!target.mv;
-    rp.charging = target.ch >= 0;
-    rp.charge = Math.max(0, target.ch);
-    rp.net = target.g === undefined ? null : target;   // jump, boost and dive for the animation
-    rp.pitch += ((target.pt || 0) - rp.pitch) * t;
-    rp.body.position.set(rp.pos.x, rp.pos.y, rp.pos.z);
-    rp.body.rotation.y = rp.yaw;
-
-    while (snaps.length > 2 && snaps[1].t < renderAt) snaps.shift();
-  }
-  });
-}
 /* ================= SCORING ================= */
-function finishMatch() {
-  const iWon = online ? ((myNum % 2 === 1 ? 1 : 2) === (score1 > score2 ? 1 : 2))
-                      : true;
-  if (iWon) Sound.win(); else Sound.lose();
-  fireConfetti();
-  const winner = score1 > score2 ? 1 : 2;
-  const c = PALETTE[playerColorIdx[winner-1]].name;
-  const title = '🏆';
-  const body = '<b style="font-size:30px">' + sideName(winner) + ' wins!</b><br>' +
-               'Final score: ' + score1 + ' : ' + score2;
-  if (online && isHost && socket) socket.emit('event', { t: 'end', title, body });
-  endGame(title, body);
+/* The balloon has landed. A friend's hit from the last moment can still be on its way here, and what was hit in time
+   counts, so the referee waits as long as such a message needs before he decides. */
+let thudAt = 0;
+function land(now) {
+  balloon.position.y = BALLOON_R * 1.12;
+  if (performance.now() - thudAt > 500) { asSeen(() => spawnImpact(balloon.position, 1.0)); Sound.floor(); thudAt = performance.now(); }
+  if (mode === 'free') { freePlayOver(); return; }
+
+  let wait = 0;
+  if (online && isHost) others().forEach(pl => { if (mayHit(pl.num)) wait = Math.max(wait, NET.late(pl.num)); });
+  balloonVel.set(0, 0, 0);
+  balloonAngVel.set(0, 0, 0);
+  balloonDown = { at: now, wait };
+  judgeLanding(now);
+}
+function judgeLanding(now) {
+  if ((online && !isHost) || now < balloonDown.at + balloonDown.wait) return;
+  if (!lastToucher) { pointFor(0, 'serve'); return; }
+  const saved = balloonDown.at / 1000 - lastSlapAt >= SPIKE_WINDOW;
+  pointFor(saved ? lastSide() : otherTeam(lastSide()), saved ? 'missed' : 'dropped', lastToucher);
 }
 
-function pointScored(byPlayer, customMsg) {
-  // In 2v2 byPlayer is a TEAM number; in 1v1 it's the player number. Both map to
-  // the same two score counters.
-  if (byPlayer === 1) score1++; else score2++;
-  score1El.textContent = score1;
-  score2El.textContent = score2;
-  teamTouches = 0; lastTeam = 0;
-
-  if (score1 >= WIN_SCORE || score2 >= WIN_SCORE || suddenDeath) {
-    finishMatch();
-    return;
+/* side: who gets the point, 0 for nobody. why: 'missed' the others didn't save it, 'dropped' his own hit didn't keep it up,
+   'serve' nobody touched it. by: who hit it last. */
+function pointFor(side, why, by) {
+  if (!side && !suddenDeath) timeLeft = Math.max(0, timeLeft - 10);
+  const s = [score1 + (side === 1 ? 1 : 0), score2 + (side === 2 ? 1 : 0)];
+  const last = !!side && (Math.max(s[0], s[1]) >= WIN_SCORE || suddenDeath);
+  const d = { r: round, s, side, why, by, last, c: timeLeft };
+  if (online) NET.send('point', Object.assign({ m: room.match }, d));
+  showPoint(d);
+  if (!side && timeLeft <= 0 && !suddenDeath) timeExpired();
+}
+/* The same on every screen */
+function showPoint(d) {
+  setScore(d.s[0], d.s[1]);
+  roundPause = d.side ? 2 : 1.5;
+  matchPoint = d.last;
+  timeLeft = d.c;
+  const mySide = online ? teamOf(myNum) : 0, good = d.side && d.side === mySide;
+  if (!d.side) HUD.say('NOBODY HIT IT', suddenDeath ? 'New serve!' : '10 seconds less on the clock. New serve!');
+  else {
+    const lost = otherTeam(d.side), many = sideOf(lost).length > 1;
+    const whose = lost === mySide ? (many ? "your team's" : 'your') : possessive(sideName(lost));
+    const hit = online && d.by === myNum ? 'Your hit' : possessive(displayName(d.by)) + ' hit';
+    HUD.say(good ? (isTeamMode() ? 'POINT FOR YOUR TEAM!' : 'YOUR POINT!') : 'POINT FOR ' + sideName(d.side).toUpperCase(),
+            d.why === 'dropped' ? hit + " didn't keep it up" : 'It landed on ' + whose + ' turn',
+            !mySide ? '' : good ? 'good' : 'bad');
+    Sound.point();
+    addShake(0.16);
+    if (online ? good : d.side === 1) award('point');
   }
-
-  const msg = customMsg ||
-    (sideName(byPlayer) + ' scores! ' + sideName(byPlayer === 1 ? 2 : 1) + ' failed to save');
-  roundMsgEl.textContent = msg;
-  roundMsgEl.style.display = 'block';
-  roundPause = 1.6;
-  Sound.point();
-  addShake(0.16);
-  const iScored = online ? (teamOf(myNum) === byPlayer) : (byPlayer === 1);
-  if (iScored) award('point');
   stats.streak = 0;
   comboCount = 0;
-  if (online && isHost && socket) socket.emit('event', { t: 'score', s1: score1, s2: score2, msg });
+  awardFeed.splice(0).forEach(el => el.remove());                // this is about the point now, not about the last hits
+  HUD.turn();
+}
+const possessive = name => name + (/s$/i.test(name) ? "'" : "'s");
+
+/* The referee's word that the match is over, and what everybody sees then */
+function finishMatch() {
+  if (online && isHost) NET.send('end', { m: room.match, s: [score1, score2] });
+  showResult();
+}
+function showResult() {
+  const winner = score1 > score2 ? 1 : 2, won = !online || teamOf(myNum) === winner;
+  if (won) { Sound.win(); fireConfetti(); } else Sound.lose();
+  endGame(!online ? '🏆' : won ? '🏆 YOU WIN!' : 'YOU LOST',
+          '<b style="font-size:30px">' + cleanName(sideName(winner), 60) + (sideOf(winner).length > 1 ? ' win!' : ' wins!') + '</b><br>' +
+          'Final score: ' + score1 + ' : ' + score2);
 }
 
 function timeExpired() {
-  if (score1 !== score2) {
-    finishMatch();
-  } else {
-    suddenDeath = true;
-    timerEl.textContent = '⚡';
-    roundMsgEl.textContent = 'Tie! Overtime — next point wins ⚡';
-    roundMsgEl.style.display = 'block';
-    setTimeout(() => { if (state === 'playing') roundMsgEl.style.display = 'none'; }, 2500);
-  }
+  if (score1 !== score2) finishMatch();
+  else overtime();
+}
+function overtime() {
+  suddenDeath = true;
+  timerEl.textContent = '⚡';
+  timerEl.classList.remove('low');
+  HUD.say('OVERTIME ⚡', 'The next point wins', '', 2500);
 }
 
 /* ================= BALLOON PHYSICS ================= */
 /* A ceiling isn't a trampoline. It takes nearly all of the speed, and so does a lamp or a shelf that is hit from below. */
 const CEILING = { keep: 0.12, most: 1.2, slide: 0.7, centre: 0.6 };      // what is left of the speed back down, at most (m/s), and sideways
 
-function collideBalloonWithBox(box) {
-  const p = balloon.position;
-  const cx = Math.max(box.min.x, Math.min(p.x, box.max.x));
-  const cy = Math.max(box.min.y, Math.min(p.y, box.max.y));
-  const cz = Math.max(box.min.z, Math.min(p.z, box.max.z));
-  const delta = new THREE.Vector3(p.x - cx, p.y - cy, p.z - cz);
-  const dist = delta.length();
+function collideBalloonWithBox(box, quiet) {
+  const p = balloon.position, v = balloonVel, w = balloonAngVel;
+  const dx = p.x - Math.max(box.min.x, Math.min(p.x, box.max.x));
+  const dy = p.y - Math.max(box.min.y, Math.min(p.y, box.max.y));
+  const dz = p.z - Math.max(box.min.z, Math.min(p.z, box.max.z));
+  const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
 
   if (dist < BALLOON_R && dist > 0.0001) {
-    const n = delta.clone().normalize();
-    p.addScaledVector(n, BALLOON_R - dist);
-    const vn = balloonVel.dot(n);
-    if (vn < -2.5) Sound.bounce(Math.min(1.6, -vn / 6));
-    if (vn < 0) balloonVel.addScaledVector(n, (n.y < -0.7 ? Math.min(-vn * CEILING.keep, CEILING.most) : -vn * 0.55) - vn);
-    const tangent = balloonVel.clone().sub(n.clone().multiplyScalar(balloonVel.dot(n)));
-    balloonAngVel.add(new THREE.Vector3().crossVectors(n, tangent).multiplyScalar(1.2));
+    const nx = dx / dist, ny = dy / dist, nz = dz / dist, out = BALLOON_R - dist;
+    p.x += nx * out; p.y += ny * out; p.z += nz * out;
+    let vn = v.x * nx + v.y * ny + v.z * nz;
+    if (vn < -2.5 && !quiet) Sound.bounce(Math.min(1.6, -vn / 6));
+    if (vn < 0) {
+      const back = ny < -0.7 ? Math.min(-vn * CEILING.keep, CEILING.most) : -vn * 0.55, k = back - vn;
+      v.x += nx * k; v.y += ny * k; v.z += nz * k;
+    }
+    vn = v.x * nx + v.y * ny + v.z * nz;
+    const tx = v.x - nx * vn, ty = v.y - ny * vn, tz = v.z - nz * vn;
+    w.x += (ny * tz - nz * ty) * 1.2; w.y += (nz * tx - nx * tz) * 1.2; w.z += (nx * ty - ny * tx) * 1.2;
   } else if (dist <= 0.0001) {
     p.y = box.max.y + BALLOON_R;
-    balloonVel.y = Math.abs(balloonVel.y) * 0.5 + 0.5;
+    v.y = Math.abs(v.y) * 0.5 + 0.5;
   }
+}
+
+/* One step of free flight: weight, air, walls, ceiling, furniture and spin. It depends on nothing but the balloon and the
+   time, so every computer gets the same flight, and an earlier moment can be flown again when late news arrives. */
+function fly(dt, now, quiet) {
+  const p = balloon.position, v = balloonVel, r = BALLOON_R, X = ROOM.w/2 - r, Z = ROOM.d/2 - r, top = ROOM.h - r * 1.12;
+  v.y += balloonGravity * dt;
+  v.multiplyScalar(Math.max(0, 1 - balloonDrag * dt));
+  v.x += Math.sin(now * 0.0007) * 0.2 * dt;
+  v.z += Math.cos(now * 0.0009) * 0.2 * dt;
+  p.addScaledVector(v, dt);
+
+  if (Math.abs(p.x) > X) { p.x = X * Math.sign(p.x); v.x *= -0.55; offTheWall(quiet); }
+  if (Math.abs(p.z) > Z) { p.z = Z * Math.sign(p.z); v.z *= -0.55; offTheWall(quiet); }
+  if (p.y > top) {
+    if (v.y > 2.5 && !quiet) Sound.bounce(Math.min(1.6, v.y / 8));
+    p.y = top;
+    v.x *= CEILING.slide; v.z *= CEILING.slide;
+    v.y = -Math.min(Math.abs(v.y) * CEILING.keep, CEILING.most);
+    const far = Math.hypot(p.x, p.z);                      // a little towards the middle, so it doesn't creep into a corner
+    if (far > 0.1) { v.x -= p.x / far * CEILING.centre; v.z -= p.z / far * CEILING.centre; }
+  }
+  for (const box of obstacles) {
+    if (box.extra && !extrasEnabled) continue;
+    collideBalloonWithBox(box, quiet);
+  }
+  applyMagnus(dt);
+}
+function offTheWall(quiet) {
+  const p = balloon.position;
+  balloonAngVel.y += Math.sin(p.x * 91.7 + p.y * 37.3 + p.z * 53.9) * 1.5;
+  if (!quiet) lastBounceAt = performance.now();
 }
 
 /* Keeps the match alive: a balloon parked on furniture is drifted off its perch */
 function floorWatchdog(dt) {
-  if (online && !isHost) return;
   const onFloor = balloon.position.y <= BALLOON_R * 1.12 + 0.06;
-  if (!onFloor || roundPause > 0) { floorStuck = 0; return; }
-  floorStuck += dt;
-  if (floorStuck > 1.0) {          // it should already have been resolved by now
-    floorStuck = 0;
-    if (mode === 'free') return;
-    if (lastToucher === 0) {
-      timeLeft = Math.max(0, timeLeft - 10);
-      roundMsgEl.textContent = 'Nobody touched it! ⏱️ -10s — new serve';
-      roundMsgEl.style.display = 'block';
-      roundPause = 1.2;
-      if (online && isHost && socket) socket.emit('event', { t: 'timer', timeLeft, sd: suddenDeath, msg: roundMsgEl.textContent });
-    } else {
-      const airTime = performance.now() / 1000 - lastSlapAt;
-      const scorer = isTeamMode() ? teamOf(lastToucher) : lastToucher;
-
-      if (airTime < SPIKE_WINDOW) {
-        // Slammed straight into the floor — the balloon has to travel, so this is a foul
-        const against = isTeamMode() ? otherTeam(teamOf(lastToucher)) : (lastToucher === 1 ? 2 : 1);
-        pointScored(against, 'Spiked into the floor by Player ' + lastToucher + '! Point for ' +
-                    (isTeamMode() ? 'team ' + against : 'Player ' + against));
-      } else {
-        pointScored(scorer);
-      }
-    }
-  }
+  floorStuck = onFloor && roundPause <= 0 ? floorStuck + dt : 0;
+  if (floorStuck > 1) { floorStuck = 0; land(NET.now()); }        // it lies there, a hair above the floor
 }
 
 /* Absolute guarantee: however clever a map's geometry gets, a balloon that has
@@ -5071,10 +5124,8 @@ function balloonSafetyValve(dt) {
   balloonAngVel.set(0, 0, 0);
   restTimer = 0;
 
-  roundMsgEl.textContent = 'Balloon was stuck — back in play! 🎈';
-  roundMsgEl.style.display = 'block';
-  setTimeout(() => { if (roundPause <= 0) roundMsgEl.style.display = 'none'; }, 1600);
-  if (online && isHost && socket) socket.emit('event', { t: 'freed' });
+  HUD.say('NEW BALLOON', 'It was stuck', '', 1600);
+  if (online) NET.send('freed', { m: room.match });
 }
 
 function nudgeRestingBalloon(dt) {
@@ -5158,56 +5209,28 @@ function nudgeRestingBalloon(dt) {
   balloonAngVel.y += 0.4 * dt;
 }
 
-function playerPushesBalloon(pl, id) {
-  const eyePos = pl.pos.clone(); eyePos.y += PLAYER.height * 0.6;
-  const toB = balloon.position.clone().sub(eyePos);
-  const flatDist = Math.hypot(toB.x, toB.z);
-  if (flatDist < PLAYER.radius + BALLOON_R && toB.y > -PLAYER.height*0.6 && toB.y < PLAYER.height) {
-    const push = new THREE.Vector3(toB.x, 0.3, toB.z).normalize().multiplyScalar(0.6);
-    balloonVel.add(push);
-    balloonAngVel.x += (Math.random()-0.5) * 2;
-    balloonAngVel.z += (Math.random()-0.5) * 2;
-    // Note: body contact nudges the balloon but does NOT count as a hit for the turn rule
-  }
+/* A body nudges the balloon, but that is no hit: it doesn't change whose turn it is */
+function playerPushesBalloon(pl, dt) {
+  const b = balloon.position, x = b.x - pl.pos.x, y = b.y - pl.pos.y - PLAYER.height * 0.6, z = b.z - pl.pos.z;
+  if (Math.hypot(x, z) >= PLAYER.radius + BALLOON_R || y <= -PLAYER.height * 0.6 || y >= PLAYER.height) return false;
+  const k = 36 * dt / Math.hypot(x, 0.3, z);
+  balloonVel.x += x * k; balloonVel.y += 0.3 * k; balloonVel.z += z * k;
+  balloonAngVel.x += (Math.random()-0.5) * 2;
+  balloonAngVel.z += (Math.random()-0.5) * 2;
+  return true;
 }
 
 function updateBalloon(dt) {
-  if (online && !isHost) { updateBalloonRemote(dt); return; }   // guest: smoothed network balloon
-  balloonVel.y += balloonGravity * dt;
-  balloonVel.multiplyScalar(Math.max(0, 1 - balloonDrag * dt));
-
-  balloonVel.x += Math.sin(performance.now()*0.0007) * 0.2 * dt;
-  balloonVel.z += Math.cos(performance.now()*0.0009) * 0.2 * dt;
-
-  balloon.position.addScaledVector(balloonVel, dt);
-
-  const r = BALLOON_R;
-  if (balloon.position.x >  ROOM.w/2 - r) { balloon.position.x =  ROOM.w/2 - r; balloonVel.x *= -0.55; balloonAngVel.y += (Math.random()-0.5)*3; }
-  if (balloon.position.x < -ROOM.w/2 + r) { balloon.position.x = -ROOM.w/2 + r; balloonVel.x *= -0.55; balloonAngVel.y += (Math.random()-0.5)*3; }
-  if (balloon.position.z >  ROOM.d/2 - r) { balloon.position.z =  ROOM.d/2 - r; balloonVel.z *= -0.55; balloonAngVel.y += (Math.random()-0.5)*3; }
-  if (balloon.position.z < -ROOM.d/2 + r) { balloon.position.z = -ROOM.d/2 + r; balloonVel.z *= -0.55; balloonAngVel.y += (Math.random()-0.5)*3; }
-
-  if (balloon.position.y > ROOM.h - r*1.12) {
-    balloon.position.y = ROOM.h - r*1.12;
-    balloonVel.x *= CEILING.slide; balloonVel.z *= CEILING.slide;
-    balloonVel.y = -Math.min(Math.abs(balloonVel.y) * CEILING.keep, CEILING.most);
-    const toCenter = new THREE.Vector3(-balloon.position.x, 0, -balloon.position.z);
-    if (toCenter.lengthSq() > 0.01) {
-      toCenter.normalize().multiplyScalar(CEILING.centre);
-      balloonVel.x += toCenter.x;
-      balloonVel.z += toCenter.z;
-    }
+  const now = NET.now(), referee = !online || isHost, p = balloon.position;
+  if (balloonDown) { judgeLanding(now); return; }
+  fly(dt, now);
+  if (referee) {
+    nudgeRestingBalloon(dt);
+    balloonSafetyValve(dt);
+    floorWatchdog(dt);
   }
-
-  for (const box of obstacles) {
-    if (box.extra && !extrasEnabled) continue;
-    collideBalloonWithBox(box);
-  }
-  applyMagnus(dt);
-  nudgeRestingBalloon(dt);
-  balloonSafetyValve(dt);
-  floorWatchdog(dt);
-  activePlayers().forEach(pl => playerPushesBalloon(pl, pl.num));
+  // Every computer looks after the bodies of its own players
+  (online ? [myPlayer()] : mode === 'free' ? [p1] : [p1, p2]).forEach(pl => { if (playerPushesBalloon(pl, dt) && !referee) tellPush(); });
 
   /* Spin + damping + soft self-righting (heavy knot pulls down) */
   if (balloonAngVel.lengthSq() > 0.0001) {
@@ -5220,65 +5243,34 @@ function updateBalloon(dt) {
   const up = new THREE.Vector3(0, 1, 0).applyQuaternion(balloon.quaternion);
   const righting = new THREE.Vector3().crossVectors(up, new THREE.Vector3(0, 1, 0));
   balloonAngVel.addScaledVector(righting, 0.9 * dt * 3);
+  if (online && isHost) remember(now);
 
-  /* Floor — must also fire while a menu is open online, since play continues */
-  const liveForScoring = (state === 'playing') || (online && state === 'paused');
-  if (balloon.position.y < r*1.12 && roundPause <= 0 && liveForScoring) {
-    balloon.position.y = r*1.12;
-    spawnImpact(balloon.position, 1.0);
-    Sound.floor();
+  // Also while a menu is open online: the match goes on
+  if (p.y < BALLOON_R * 1.12 && !balloonDown && roundPause <= 0 && (state === 'playing' || (online && state === 'paused'))) land(now);
+}
 
-    if (mode === 'free') {
-      if (state !== 'playing') return;
-      const runTime = fpAirTime, runSlaps = fpHits;
-      const isPB = runTime > fpBest;
-      fpBest = Math.max(fpBest, runTime);
+/* Free play ends when the balloon lands */
+function freePlayOver() {
+  if (state !== 'playing') return;
+  const runTime = fpAirTime, runSlaps = fpHits;
+  const isPB = runTime > fpBest;
+  fpBest = Math.max(fpBest, runTime);
 
-      endGame('🎈💥', 'The balloon touched the floor!<br>' +
-        'You lasted <b>' + runTime.toFixed(1) + 's</b> with <b>' + runSlaps + '</b> slaps.<br>' +
-        (isPB ? '<span style="color:#9be29b">New personal best!</span><br>' : '') +
-        'Best this session: <b>' + fpBest.toFixed(1) + 's</b>' +
-        '<div id="rankNote" class="boardNote">Submitting your run…</div>');
+  endGame('🎈💥', 'The balloon touched the floor!<br>' +
+    'You lasted <b>' + runTime.toFixed(1) + 's</b> with <b>' + runSlaps + '</b> slaps.<br>' +
+    (isPB ? '<span style="color:#9be29b">New personal best!</span><br>' : '') +
+    'Best this session: <b>' + fpBest.toFixed(1) + 's</b>' +
+    '<div id="rankNote" class="boardNote">Submitting your run…</div>');
 
-      // Send it to the global board and tell the player where they landed
-      submitRun(runTime, runSlaps, res => {
-        const note = document.getElementById('rankNote');
-        if (!note) return;
-        if (!res || !res.ok) { note.textContent = runTime < 3 ? '' : 'Could not reach the leaderboard.'; return; }
-        note.textContent = res.rank && res.rank <= 10
-          ? '🏆 You are #' + res.rank + ' on ' + MAPS[currentMapKey].name + '!'
-          : 'Not in the top 10 this time — try again!';
-      });
-      return;
-    }
-
-    // 1v1
-    if (lastToucher === 0) {
-      if (!suddenDeath) {
-        timeLeft = Math.max(0, timeLeft - 10);
-        timerEl.textContent = formatTime(timeLeft);
-        timerEl.classList.toggle('low', timeLeft <= 30);
-      }
-      const pmsg = 'Nobody touched it! ⏱️ -10s — new serve';
-      roundMsgEl.textContent = pmsg;
-      roundMsgEl.style.display = 'block';
-      roundPause = 1.2;
-      if (online && isHost && socket) socket.emit('event', { t: 'timer', timeLeft, sd: suddenDeath, msg: pmsg });
-      if (timeLeft <= 0 && !suddenDeath) timeExpired();
-    } else {
-      const airTime = performance.now() / 1000 - lastSlapAt;
-      const scorer = isTeamMode() ? teamOf(lastToucher) : lastToucher;
-
-      if (airTime < SPIKE_WINDOW) {
-        // Slammed straight into the floor — the balloon has to travel, so this is a foul
-        const against = isTeamMode() ? otherTeam(teamOf(lastToucher)) : (lastToucher === 1 ? 2 : 1);
-        pointScored(against, 'Spiked into the floor by Player ' + lastToucher + '! Point for ' +
-                    (isTeamMode() ? 'team ' + against : 'Player ' + against));
-      } else {
-        pointScored(scorer);
-      }
-    }
-  }
+  // Send it to the global board and tell the player where they landed
+  submitRun(runTime, runSlaps, res => {
+    const note = document.getElementById('rankNote');
+    if (!note) return;
+    if (!res || !res.ok) { note.textContent = runTime < 3 ? '' : 'Could not reach the leaderboard.'; return; }
+    note.textContent = res.rank && res.rank <= 10
+      ? '🏆 You are #' + res.rank + ' on ' + MAPS[currentMapKey].name + '!'
+      : 'Not in the top 10 this time — try again!';
+  });
 }
 
 /* ================= PLAYER PHYSICS ================= */
@@ -5316,7 +5308,7 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   // Update the boost tank first so this frame moves at the right speed
   const boostHeld = (!online || pl === myPlayer())
     ? (!online && pl === p2 ? !!keys.ControlRight : (!!keys[binds.dash] || !!pl.touchBoost))
-    : !!pl.netBoosting;
+    : false;
   updateBoost(pl, boostHeld, dt);
 
   const forward = new THREE.Vector3(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw));
@@ -5531,48 +5523,39 @@ function stepGame(dt) {
   // Online keeps simulating while a menu is open — matches never freeze for the other player
   const simulating = (state === 'playing') || (online && state === 'paused');
   if (simulating) {
-    if (isDuel() && !suddenDeath) {
-      if (!online || isHost) {
-        timeLeft -= dt;
-        if (timeLeft <= 0) {
-          timeLeft = 0;
-          timeExpired();
-        } else {
-          timerEl.textContent = formatTime(timeLeft);
-          timerEl.classList.toggle('low', timeLeft <= 30);
-        }
-      } else {
-        // Guest: run the clock locally between host packets so it never looks frozen
-        timeLeft = Math.max(0, timeLeft - dt);
-        timerEl.textContent = formatTime(timeLeft);
-        timerEl.classList.toggle('low', timeLeft <= 30);
-      }
+    const waiting = online && waitForLost();
+    if (isDuel() && !suddenDeath && begun() && !waiting) {
+      timeLeft = Math.max(0, timeLeft - dt);
+      if (timeLeft <= 0 && !matchPoint && (!online || isHost)) timeExpired();
     }
+    if (isDuel() && !suddenDeath) {
+      const text = formatTime(timeLeft);
+      if (timerEl.textContent !== text) timerEl.textContent = text;
+      timerEl.classList.toggle('low', timeLeft <= 30);
+    }
+    if (state === 'ended') return;
 
-    if (roundPause > 0) {
-      roundPause -= dt;                       // both sides tick, so nobody freezes
-      if (roundPause <= 0) {
-        if (!online || isHost) {
-          resetPositions();
-          if (online && isHost && socket) socket.emit('event', { t: 'serve' });
-        } else {
-          roundMsgEl.style.display = 'none';  // guest waits for the host's serve packet
-        }
-      }
+    if (online && !round) gather(dt);
+    else if (roundPause > 0) {
+      roundPause -= dt;                       // the referee ends it, the others wait for him
+      if (roundPause <= 0 && (!online || isHost)) { if (matchPoint) finishMatch(); else newServe(); }
+      if (state === 'ended') return;
     } else {
       updatePlayers(dt);
       updateBalloon(dt);
+      if (state === 'ended') return;
       if (mode === 'free' && state === 'playing') {
         fpAirTime += dt;
         airTimeEl.textContent = fpAirTime.toFixed(1);
       }
     }
+    settle(dt);
 
     TOYS.step(dt);
     applyTouchLook();
     netTick(dt);
     updateImpacts(dt);
-    updateTrail(dt, balloonVel.length(), balloon.position);
+    asSeen(() => updateTrail(dt, balloonVel.length(), balloon.position));
 
     // Countdown beeps in the last five seconds
     if (isDuel() && !suddenDeath && timeLeft > 0) {
@@ -5631,7 +5614,7 @@ function stepGame(dt) {
     });
 
     const walkT = performance.now() * 0.012;
-    ART.animate(dt);
+    asSeen(() => ART.animate(dt));
     for (const pl of players) {
       if (pl.rig) continue;
       const ud = pl.body.userData;
@@ -5677,8 +5660,8 @@ function stepGame(dt) {
 }
 
 /* Rendering stays on requestAnimationFrame — no point drawing a hidden window */
-function renderFrame() {
-  netDebug.frames++;
+function renderFrame() { netDebug.frames++; asSeen(draw); }
+function draw() {
   if (state === 'playing' || (online && state === 'paused')) updateNameTags();
   else Object.values(nameTags).forEach(el => el.classList.add('hidden'));
   const w = innerWidth, h = innerHeight;
@@ -5686,20 +5669,27 @@ function renderFrame() {
   if (online) {
     players.forEach(pl => { pl.body.visible = !!pl.active; });
     drawView(myCamera(), myPlayer(), 0, w, h);
-    HUD.point(0, myCamera(), myPlayer(), 0, w, h);
+    pointAt(0, myCamera(), myPlayer(), 0, w, h);
   } else if (mode === '1v1') {
     players.forEach((pl, i) => { pl.body.visible = i < 2; });
     drawView(camera1, p1, 0, w/2, h);
     renderer.shadowMap.autoUpdate = !p1.rig;     // both halves share the same shadows
     drawView(camera2, p2, w/2, w/2, h);
     renderer.shadowMap.autoUpdate = true;
-    HUD.point(0, camera1, p1, 0, w/2, h);
-    HUD.point(1, camera2, p2, w/2, w/2, h);
+    pointAt(0, camera1, p1, 0, w/2, h);
+    pointAt(1, camera2, p2, w/2, w/2, h);
   } else {
     players.forEach((pl, i) => { pl.body.visible = i === 0; });
     drawView(camera1, p1, 0, w, h);
-    HUD.point(0, camera1, p1, 0, w, h);
+    pointAt(0, camera1, p1, 0, w, h);
   }
+}
+/* The arrow to the balloon, and a crosshair that lights up when a hit would meet it */
+const crosshairs = [document.getElementById('ch1'), document.getElementById('ch2')];
+function pointAt(i, cam, pl, x, w, h) {
+  HUD.point(i, cam, pl, x, w, h);
+  const hot = state === 'playing' && !balloonDown && roundPause <= 0 && mayHit(pl.num) && !!aimOf(pl, pl === p2 && !online ? null : cam);
+  if (crosshairs[i].hot !== hot) { crosshairs[i].hot = hot; crosshairs[i].classList.toggle('hot', hot); }
 }
 
 /* One player's picture: the world from his camera, and in first person his own hands on top */
@@ -5727,6 +5717,7 @@ function updateNetDebug() {
     netDebug.rx = netDebug.tx = netDebug.steps = netDebug.frames = 0;
     netDebug.mouse = held.mouse; held.mouse = 0;
     netDebug.since = now;
+    netDebug.lines = Object.values(NET.peers).map(p => displayName(p.num) + ' ' + Math.round(p.trip * 2) + 'ms ' + (NET.isDirect(p.num) ? 'direct' : 'by server')).join(', ');
   }
   const age = netDebug.lastRx ? Math.round(now - netDebug.lastRx) : -1;
   netDebugEl.textContent =
@@ -5736,13 +5727,11 @@ function updateNetDebug() {
     'worker    ' + (netDebug.worker ? 'yes' : 'no') + '\n' +
     'fps       ' + netDebug.fps + '   sim/s ' + netDebug.stepRate + '\n' +
     'balloon tx ' + netDebug.txRate + '/s   rx ' + netDebug.rxRate + '/s\n' +
-    'ping      ' + (netDebug.ping >= 0 ? netDebug.ping + 'ms' : '—') +
-      (netDebug.pingHidden ? ' (measured in background - unreliable)' : '') + '\n' +
+    'lines     ' + (netDebug.lines || '—') + '\n' +
     'window    ' + (document.hidden ? 'BACKGROUND (browser throttles this tab)' : 'focused') + '\n' +
     'last rx   ' + (state === 'ended' ? 'match over' : (age < 0 ? 'never' : age + 'ms ago')) + '\n' +
-    'netHas    ' + balloonNet.has + '   frozen ' + balloonNet.frozen + '\n' +
-    'roundPause ' + roundPause.toFixed(2) + '   turn ' + lastToucher + '\n' +
-    'balloon y ' + balloon.position.y.toFixed(2) + '\n' +
+    'round     ' + round + '   pause ' + roundPause.toFixed(2) + '   last hit ' + lastToucher + (balloonDown ? '   down' : '') + '\n' +
+    'balloon y ' + balloon.position.y.toFixed(2) + '   corrected by ' + drift.length().toFixed(2) + 'm\n' +
     'keys down  ' + (Object.keys(keys).filter(k => keys[k]).map(k => k + ' ' + (held.since[k] ? ((now - held.since[k].at) / 1000).toFixed(1) + 's' : '')).join(', ') || 'none') + '\n' +
     'last keys  ' + (held.log.join(' ') || 'none') + '\n' +
     'mouse x    ' + (netDebug.mouse || 0) + '/s, by itself ' + Math.round(driftX.rate * 1000) + '/s   lock ' + (document.pointerLockElement ? 'yes' : 'no') + '\n' +
@@ -5791,8 +5780,11 @@ function tick() {
   let dt = (now - lastStep) / 1000;
   if (dt < MIN_STEP) return;             // another driver already stepped recently
   lastStep = now;
+  if (room) NET.beat();
   if (dt > 0.1) dt = 0.1;                // don't let a long stall teleport the world
-  stepGame(dt);
+  // A slow computer takes several small steps instead of a big one, so that the balloon flies the same everywhere
+  const steps = Math.ceil(dt / 0.021);
+  for (let i = 0; i < steps; i++) stepGame(dt / steps);
   if (netDebug.on) updateNetDebug();     // keeps the panel truthful in a background window
 }
 

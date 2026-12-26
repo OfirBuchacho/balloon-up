@@ -1,9 +1,61 @@
-/* Balloon Up! - what the screen tells a player: where the balloon is. */
+/* Balloon Up! - what the screen tells a player: whose turn it is, what just happened, and where the balloon is.
+   The rules themselves are in index.html (THE RALLY); this file only shows them. */
 const HUD = (() => {
   const hud = {};
   const el = (cls, html) => { const e = document.createElement('div'); e.className = cls; e.innerHTML = html || ''; document.body.appendChild(e); return e; };
+
+  /* ---------- whose turn it is ----------
+     One line for each picture: a single one online, two on a split screen. */
+  const pills = [el('turnPill hidden'), el('turnPill hidden')];
   let on = false;
-  hud.show = visible => { on = visible; if (!on) marks.forEach(hide); };
+  const views = () => (mode === '1v1' ? [p1, p2] : mode === 'online' ? [myPlayer()] : []);
+  hud.show = visible => { on = visible; if (!on) { pills.forEach(p => p.classList.add('hidden')); marks.forEach(hide); } hud.turn(); };
+  hud.turn = () => {
+    const mine = on ? views() : [];
+    pills.forEach((pill, i) => {
+      const pl = mine[i], now = pl && begun() && roundPause <= 0 && !balloonDown ? turnOf(pl.num) : '';
+      pill.classList.toggle('hidden', !now);
+      if (!now || pill.until > performance.now()) return;
+      write(pill, now, line(pl, now));
+      pill.classList.toggle('left', mine.length > 1 && i === 0);
+      pill.classList.toggle('right', mine.length > 1 && i === 1);
+    });
+  };
+  function write(pill, now, text) {
+    if (pill.now !== now) { pill.classList.remove('you', 'may', 'them', 'any', 'no'); pill.classList.add(now); pill.now = now; }
+    if (pill.textContent !== text) pill.textContent = text;
+  }
+  function line(pl, now) {
+    const them = sideOf(otherTeam(pl.team));
+    if (now === 'any') return 'NEW SERVE · anyone can hit it';
+    if (now === 'you') return sideOf(pl.team).length > 1 ? "YOUR TEAM'S TURN · keep it up!" : 'YOUR TURN · keep it up!';
+    return (them.length > 1 ? 'THEIR TURN' : displayName(them.length ? them[0].num : 0) + "'S TURN").toUpperCase() + (now === 'may' ? ' · you may hit it too' : '');
+  }
+  /* He tried to hit it and may not. Nothing happens to the balloon, so say why. */
+  hud.no = (pl, text) => {
+    const pill = pills[Math.max(0, views().indexOf(pl))];
+    pill.until = performance.now() + 1100;
+    pill.now = null;
+    pill.classList.remove('no'); void pill.offsetWidth;
+    write(pill, 'no', text);
+    clearTimeout(pill.back);
+    pill.back = setTimeout(() => { pill.until = 0; hud.turn(); }, 1100);
+  };
+
+  /* ---------- what just happened ---------- */
+  const say = document.getElementById('roundMsg');
+  let quiet = 0;
+  hud.say = (big, why, tone, ms) => {
+    say.innerHTML = '<div class="big"></div><div class="why"></div>';
+    say.firstChild.textContent = big;
+    say.lastChild.textContent = why || '';
+    say.className = tone || '';
+    say.style.display = 'block';
+    void say.offsetWidth; say.classList.add('show');
+    clearTimeout(quiet);
+    if (ms) quiet = setTimeout(hud.quiet, ms);
+  };
+  hud.quiet = () => { clearTimeout(quiet); say.style.display = 'none'; };
 
   /* ---------- where the balloon is ----------
      In the picture: a small arrow right above it, also when it is behind something. Out of the picture: an arrow
@@ -29,7 +81,7 @@ const HUD = (() => {
       v.set(p.x, p.y + dy, p.z).applyMatrix4(cam.matrixWorldInverse);
       return v.z > -0.2 ? null : [v.x / (-v.z * half * cam.aspect), v.y / (-v.z * half), -v.z];
     };
-    const mid = seen(0), tone = mode !== 'free' && lastToucher === pl.num ? 'pale' : 'gold';
+    const mid = seen(0), now = mode === 'free' ? 'you' : turnOf(pl.num), tone = now === 'them' || now === 'may' ? 'pale' : 'gold';
     if (m.tone !== tone) { m.tone = tone; [m.tip, m.way].forEach(e => { e.classList.toggle('gold', tone === 'gold'); }); }
     if (mid && Math.abs(mid[0]) < 0.97 && Math.abs(mid[1]) < 0.95) {
       let spot = seen(0.78), up = false;
