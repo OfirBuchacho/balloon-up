@@ -39,7 +39,8 @@ export default async function (env, R) {
         p1.pitch = Math.max(-1.3, Math.min(1.3, Math.atan2(d.y, flat)));
         keys[binds.forward] = flat > 0.7;
         keys[binds.jump] = i % 97 === 0 || (d.y > 2.2 && flat < 1.5 && p1.onGround);
-        keys[binds.dash] = flat > 5 && p1.boost > 0.5;
+        if (flat > 5 && AIR.has(p1, 2)) tryDash(p1);
+        if (!p1.onGround && i % 97 === 20) jumpAgain(p1);
         if (!p1.charging && p1.slapTimer <= 0 && d.length() < 4.5) {
           startCharge(p1);
           hold = 0;

@@ -92,13 +92,17 @@ export default async function (env, R) {
     return { top, n, y: p1.pos.y };
   });
   R.ok('Space jumps about one metre and lands', j.top > 0.9 && j.top < 1.15 && j.y === 0 && j.n < 60, r2(j.top) + ' m, ' + r2(j.n / 60) + ' s');
-  g = await go(['ShiftLeft', 'KeyW'], 20);
-  R.ok('Shift boosts (x1.9) and burns the meter', near(g.f, 1.8 * 1.9, 0.15) && g.q.p[0].boost < 0.6, g.f + ' m, tank ' + r2(g.q.p[0].boost));
-  await p.evaluate(() => T.step(120));
-  s = await S();
-  R.ok('the meter refills', s.p[0].boost > g.q.p[0].boost + 0.15, r2(s.p[0].boost));
-  g = await go(['ShiftLeft', 'KeyW'], 60);
-  R.ok('an empty tank stops the boost', g.q.p[0].boost === 0 || g.q.p[0].boost < 0.06, r2(g.q.p[0].boost));
+  g = await go(['ShiftLeft', 'KeyW'], 12);
+  R.ok('Shift dashes: 4 m in the first 0.2 s, for one puff', near(g.f, 4.1, 0.3) && near(g.q.p[0].boost, 0.75, 0.01), g.f + ' m, tank ' + r2(g.q.p[0].boost));
+  const spent = await p.evaluate(() => {
+    T.put(p1, 0, 0, 6.5, 0);
+    p1.boost = 0;
+    tryDash(p1);
+    const dashed = p1.dashTimer > 0;
+    T.step(60 * 12);
+    return { dashed, tank: p1.boost };
+  });
+  R.ok('an empty tank does not dash, and only the first puff comes back by itself', !spent.dashed && near(spent.tank, 0.25, 0.001), spent);
   // ---- looking ----
   const lock = await p.evaluate(() => !!document.pointerLockElement);
   await p.mouse.move(400, 300);
@@ -126,7 +130,7 @@ export default async function (env, R) {
   await hold(p, ['KeyW'], 10);
   const z1 = (await S()).p[0].z;
   R.ok('and walking works again', s.p[0].z - z1 > 0.5, r2(s.p[0].z - z1));
-  R.ok('a dive costs 45% of the tank', near(s.p[0].boost, 0.55 + 0.03, 0.06), r2(s.p[0].boost));
+  R.ok('a dive costs one puff', near(s.p[0].boost, 0.75, 0.01), r2(s.p[0].boost));
   // ---- hitting ----
   const hit = async (frames, d = 1.6) => {
     await p.evaluate(d => {

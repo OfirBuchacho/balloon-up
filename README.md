@@ -20,12 +20,18 @@ How it got here, step by step: [HISTORY.md](HISTORY.md) (Hebrew).
 - Nobody touches a serve → 10 seconds come off the match clock.
 - First to 5 points, or whoever leads when time runs out. A tie goes to overtime.
 
+## Air
+
+- Everybody has a tank of 4 puffs and starts with 2. Only the first puff comes back by itself.
+- Run through the little balloons around the room for a puff each. A gold one hangs high and holds two. A save gives one as well.
+- A dash, a second jump and a dive cost 1 puff. Keep holding a fully charged slap until the bar turns gold: a super slap, for 2.
+
 ## Controls
 
 | Action | Player 1 | Player 2 (local) | Player 3 (local 2v2) | Player 4 (local 2v2) |
 |---|---|---|---|---|
 | Move | W A S D | Arrow keys | I J K L | Number pad 8 4 5 6 |
-| Jump | Space | Enter | H | Pad Enter |
+| Jump (again in the air: second jump) | Space | Enter | H | Pad Enter |
 | Dash | Left Shift | Right Ctrl | Y | Pad + |
 | Look | Mouse | auto-aims at balloon | auto-aims | auto-aims |
 | Slap | Hold Left Click, release | Hold Right Shift, release | Hold G | Hold Pad 0 |
@@ -33,7 +39,7 @@ How it got here, step by step: [HISTORY.md](HISTORY.md) (Hebrew).
 | Switch view (first / third person) | V | V (both halves) | V | V |
 
 Player 4 needs Num Lock off. In local 2v2 controllers work too: the first one is player 4, then 3, then 2.
-Left stick moves, A jumps, X or the right trigger slaps, B or the left trigger boosts.
+Left stick moves, A jumps, X or the right trigger slaps, B or the left trigger dashes.
 
 ## Running locally
 

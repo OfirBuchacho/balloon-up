@@ -69,38 +69,38 @@
 <div id="dash1" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
-    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+    <polygon class="dashFill" pathLength="200" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">BOOST</span>
+  <span class="dashWord">AIR</span>
 </div>
 <div id="dash2" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
-    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+    <polygon class="dashFill" pathLength="200" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">BOOST</span>
+  <span class="dashWord">AIR</span>
 </div>
 <div id="dash3" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
-    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+    <polygon class="dashFill" pathLength="200" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">BOOST</span>
+  <span class="dashWord">AIR</span>
 </div>
 <div id="dash4" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
-    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+    <polygon class="dashFill" pathLength="200" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">BOOST</span>
+  <span class="dashWord">AIR</span>
 </div>
 
 <!-- MAIN MENU: the column on the left (on a phone: the whole width). The players stand in the free "spot", see js/stage.js -->
@@ -198,12 +198,6 @@
       <div class="settingRow" id="colorRow2">
         <span class="settingLabel">Player 2 colour</span>
       </div>
-      <div class="settingRow" id="colorRow3">
-        <span class="settingLabel">Player 3 colour</span>
-      </div>
-      <div class="settingRow" id="colorRow4">
-        <span class="settingLabel">Player 4 colour</span>
-      </div>
     </div>
   </div>
 
@@ -247,7 +241,7 @@
     <div class="dock">
       <button class="menuBtn" id="leaveRoomBtn"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg><span>LEAVE</span></button>
       <div class="sheet dockMid">
-        <div id="roomColors"><span class="lobbyNote">Your colour</span></div>
+        <div id="roomColors"><span class="lobbyNote" id="colorWhose">Your colour</span></div>
         <div id="roomSetup"><svg class="ic" aria-hidden="true"><use href="#i-room"/></svg><span id="setupText"></span><button class="pill" id="setupBtn">CHANGE</button></div>
       </div>
       <button class="menuBtn primary" id="startMatchBtn">START MATCH</button>
@@ -417,7 +411,7 @@
   </div>
   <div id="touchBtns">
     <button id="btnJump" class="touchBtn">JUMP</button>
-    <button id="btnDash" class="touchBtn small">DASH</button>
+    <button id="btnDash" class="touchBtn small"><span>DASH</span><span id="dashAir"></span></button>
     <button id="btnSlap" class="touchBtn big">SLAP</button>
   </div>
   <button id="btnPause" class="touchBtn tiny" aria-label="Pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
@@ -445,6 +439,7 @@
 <script src="js/art.js"></script>
 <script src="js/toys.js"></script>
 <script src="js/net.js"></script>
+<script src="js/air.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/turn.js"></script>
@@ -481,15 +476,13 @@ const WIN_SCORE = 5;
 const CHARGE_TIME = 1.1;
 const POWER_MIN = 0.55;
 const POWER_MAX = 2.1;
-/* Boost works like Rocket League: a meter that burns while you hold the key and
-   refills over time. Tap it early and you get a short burst; wait and you get a
-   full one. Diving spends from the same tank. */
-const DASH_MULT   = 1.9;    // speed multiplier while boosting
-const BOOST_FULL  = 1.0;    // a full tank
-const BOOST_BURN  = 1.6;    // tank per second while held  (~0.6s of boost)
-const BOOST_FILL  = 0.10;   // tank per second while recharging (~10s to full)
-const BOOST_MIN   = 0.12;   // you need at least this much to start
-const DIVE_COST   = 0.45;   // a dive spends nearly half a tank
+/* Moving fast costs air, see js/air.js. A dash is short and far, the way you walk or, standing still, the way you look. */
+const DASH_TIME  = 0.3;     // seconds
+const DASH_SPEED = 18;      // m/s on average: about five and a half metres
+const JUMP_AGAIN = 5.9;     // the second jump, in the air
+const SUPER_HOLD = 0.6;     // seconds to keep holding after the slap is fully charged
+const SUPER_COST = 2;       // puffs, paid when it hits
+const SUPER_MULT = 1.5;     // how much harder than a full slap
 
 const DIFFICULTY = {
   easy:   { gravity: -1.7, drag: 0.50 },
@@ -1715,7 +1708,21 @@ const Sound = (() => {
       tone({ freq: 700 + step * 90, dur: 0.09, type: 'square', gain: 0.07 });
       tone({ freq: 1050 + step * 120, dur: 0.11, type: 'square', gain: 0.05, delay: 0.06 });
     },
-    dashReady() {                    // dash is charged again
+    pop(loud, gold) {                // a little balloon
+      noise({ dur: 0.05, gain: 0.20 * loud, freq: 2400 });
+      (gold ? [784, 988, 1319] : [784, 1175]).forEach((freq, i) => tone({ freq, dur: 0.08, type: 'triangle', gain: 0.09 * loud, delay: 0.03 + i * 0.05 }));
+    },
+    jumpAgain() {
+      noise({ dur: 0.16, gain: 0.06, freq: 900, sweepTo: 2600 });
+      tone({ freq: 420, to: 840, dur: 0.14, type: 'sine', gain: 0.06 });
+    },
+    noAir() { noise({ dur: 0.12, gain: 0.04, freq: 500 }); tone({ freq: 200, to: 140, dur: 0.12, type: 'triangle', gain: 0.06 }); },
+    superSlap() {
+      noise({ dur: 0.35, gain: 0.26, freq: 2600, sweepTo: 300 });
+      tone({ freq: 160, to: 50, dur: 0.35, type: 'triangle', gain: 0.22 });
+      tone({ freq: 500, to: 1600, dur: 0.25, type: 'sine', gain: 0.05, delay: 0.04 });
+    },
+    dashReady() {                    // the super slap is ready
       tone({ freq: 880, dur: 0.07, type: 'sine', gain: 0.05 });
       tone({ freq: 1320, dur: 0.09, type: 'sine', gain: 0.04, delay: 0.05 });
     }
@@ -2066,8 +2073,8 @@ function makePlayer(slot, color) {
     team: (slot % 2 === 0) ? 1 : 2,
     pos: new THREE.Vector3(sp.x, 0, sp.z), vy: 0, onGround: true,
     yaw: sp.yaw, pitch: 0, slapTimer: 0, punchAnim: 0,
-    charging: false, charge: 0, dashTimer: 0, dashCd: 0,
-  diveTimer: 0, diveCd: 0, getUpTimer: 0, boost: BOOST_FULL, boosting: false, diveDir: new THREE.Vector3(0, 0, -1),
+    charging: false, charge: 0, dashTimer: 0,
+  diveTimer: 0, diveCd: 0, getUpTimer: 0, boost: 0.5, boosting: false, dashDir: null, jumped: false, over: 0, diveDir: new THREE.Vector3(0, 0, -1),
     active: slot < 2,
     body: makeBody(color)
   };
@@ -2085,23 +2092,28 @@ const p2 = players[1];
 function activePlayers() { return players.filter(p => p.active); }
 function playerByNum(n) { return players[n - 1]; }
 
-/* Called every frame: burn while held, refill otherwise */
-function updateBoost(pl, held, dt) {
-  if (held && pl.boost > 0 && !pl.getUpTimer) {
-    pl.boosting = true;
-    pl.boost = Math.max(0, pl.boost - BOOST_BURN * dt);
-    if (pl.boost <= 0) pl.boosting = false;
-  } else {
-    if (pl.boosting) pl.boosting = false;
-    pl.boost = Math.min(BOOST_FULL, pl.boost + BOOST_FILL * dt);
-  }
-}
+const isMine = pl => !online || pl === myPlayer();
+function noAir(pl) { if (isMine(pl)) { HUD.no(pl, 'NO AIR · pop the little balloons'); Sound.noAir(); } }
 
 function tryDash(pl) {
-  if (pl.boost < BOOST_MIN) return;       // not enough in the tank to be worth it
-  if (!pl.boosting && (!online || pl === myPlayer())) Sound.dash();
+  if (pl.dashTimer > 0 || pl.diveTimer > 0 || pl.getUpTimer > 0 || roundPause > 0 || !begun()) return;
+  if (!AIR.spend(pl)) { noAir(pl); return; }
+  pl.dashTimer = DASH_TIME;
+  pl.dashDir = null;                      // movePlayer knows which way he is going
   pl.boosting = true;
+  if (isMine(pl)) Sound.dash();
 }
+/* Once in the air, until he lands */
+function jumpAgain(pl) {
+  if (pl.onGround || pl.jumped || pl.diveTimer > 0 || pl.getUpTimer > 0 || roundPause > 0) return;
+  if (!AIR.spend(pl)) { noAir(pl); return; }
+  pl.jumped = true;
+  pl.vy = JUMP_AGAIN;
+  AIR.burst(pl.pos.x, pl.pos.y + 0.1, pl.pos.z, null, 6, 2);
+  if (isMine(pl)) Sound.jumpAgain();
+}
+/* Pressing a moment before landing means the next jump, not a second one */
+const landing = pl => pl.vy < 0 && pl.pos.y - groundHeightAt(pl) < 0.3;
 
 /* ================= INPUT ================= */
 const keys = {};
@@ -2116,10 +2128,10 @@ const LOCAL_KEYS = {
 /* The players who use these keys now */
 function keyPlayers() { return online ? [] : players.slice(1, localCount()); }
 let numWarned = false;                   // once in a match is enough
-function hop(pl) { if (pl.onGround) { pl.vy = PLAYER.jump; pl.onGround = false; } }
+function hop(pl) { if (pl.onGround) { pl.vy = PLAYER.jump; pl.onGround = false; } else jumpAgain(pl); }
 
 /* Controllers, for four on one computer: the first one connected is for player 4, then 3, then 2. The keys keep working.
-   Left stick or the cross to walk, A jumps, X or the right trigger charges and hits, B or the left trigger boosts. */
+   Left stick or the cross to walk, A jumps, X or the right trigger charges and hits, B or the left trigger dashes. */
 const PAD_ORDER = [4, 3, 2];
 function readPads() {
   let pads = [];
@@ -2205,10 +2217,11 @@ addEventListener('keydown', e => {
     // Aiming down turns the dash into a diving save
     if (!tryDive(me, online ? myCamera() : camera1)) tryDash(me);
   }
+  if (e.code === binds.jump && !e.repeat && !landing(myPlayer())) jumpAgain(myPlayer());
   keyPlayers().forEach(pl => {
     const k = LOCAL_KEYS[pl.num];
     if (Object.values(k).includes(e.code)) e.preventDefault();
-    if (e.code === k.jump) hop(pl);
+    if (e.code === k.jump && (!e.repeat || pl.onGround)) hop(pl);
     if (e.code === k.slap && !e.repeat) startCharge(pl);
     if (e.code === k.dash && !e.repeat) tryDash(pl);
     // With Num Lock on, Windows lets go of everybody's Shift whenever a number is pressed
@@ -2283,7 +2296,7 @@ addEventListener('mouseup', e => {
 function startCharge(pl) {
   if (pl.slapTimer > 0 || roundPause > 0 || pl.charging) return;
   pl.charging = true;
-  pl.charge = 0;
+  pl.charge = pl.over = 0;
 }
 
 /* Is the balloon where this player is aiming? In first person it has to be inside the
@@ -2304,9 +2317,12 @@ function swingArm(pl) {
   ART.swing(pl, near && scoopFactor(pl) > 0 ? 'scoop' : 'slap');
 }
 
+/* Fully charged and held on: the next hit takes two puffs and flies like nothing else */
+const isSuper = pl => pl.charging && pl.over >= SUPER_HOLD && AIR.has(pl, SUPER_COST);
+
 function releaseSlap(pl, cam) {
   if (!pl.charging) return;
-  const power = POWER_MIN + (POWER_MAX - POWER_MIN) * pl.charge;
+  const mighty = isSuper(pl), power = (POWER_MIN + (POWER_MAX - POWER_MIN) * pl.charge) * (mighty ? SUPER_MULT : 1);
   pl.charging = false;
   pl.charge = 0;
   if (roundPause > 0 || pl.slapTimer > 0) return;
@@ -2322,14 +2338,16 @@ function releaseSlap(pl, cam) {
   balloon.position.add(drift);
   noDrift();
 
-  const hit = strike(pl, dir, power, cam);
+  const hit = strike(pl, dir, power, cam, mighty);
   registerTouch(pl.num);
-  if (online) tellHit(power, hit.scooped);
+  if (online) tellHit(power, hit.scooped, mighty);
 
   // Seen and heard at once, on the computer of whoever did it
   spawnImpact(balloon.position, power);
   addShake(0.10 + power * 0.09);
+  if (mighty) { AIR.spend(pl, SUPER_COST); superHit(); addShake(0.25); }
   if (hit.scooped) {
+    AIR.gain(pl);                                          // a save gives a puff back
     Sound.scoop(hit.scoop);
     showSaveMsg(hit.scoop);
     // The lower the balloon was, the more impressive the rescue
@@ -2356,8 +2374,15 @@ function aimOf(pl, cam) {
 
 /* What a hit does to the balloon. Every hit is a save: afterwards it's on its way up. */
 const LIFT = { slap: 1.6, scoop: 2.4 };                  // m/s, at least
-function strike(pl, dir, power, cam) {
+/* Seen and heard by everybody in the room */
+function superHit() {
+  AIR.burst(balloon.position.x, balloon.position.y, balloon.position.z, null, 14, 6);
+  Sound.superSlap();
+  flashTiming('SUPER SLAP!', '#ffd166');
+}
+function strike(pl, dir, power, cam, mighty) {
   const timing = judgeTiming(pl);
+  if (mighty) { timing.mult = Math.max(1, timing.mult); timing.spread = 0; }
   const spin = applySpin(pl, dir, power, cam);
   const hit = applyScoop(dir, power * timing.mult, pl);
   const impulse = hit.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hit.power);
@@ -2375,7 +2400,7 @@ function strike(pl, dir, power, cam) {
   balloonAngVel.z += (Math.random()-0.5) * 6 * power;
 
   lastTiming = timing.grade;
-  if (!hit.scooped) showTimingFeedback(timing.grade, spin);
+  if (!hit.scooped && !mighty) showTimingFeedback(timing.grade, spin);
   return hit;
 }
 
@@ -2618,7 +2643,7 @@ const DIVE_REACH = 1.6;             // extra slap range while diving
 function tryDive(pl, cam) {
   if (pl.diveTimer > 0 || pl.getUpTimer > 0) return false;
   if (!pl.onGround) return false;
-  if (pl.boost < DIVE_COST) return false;        // dives come out of the same tank
+  if (!AIR.has(pl)) return false;                // a dive costs a puff, like a dash
 
   const dir = new THREE.Vector3();
   cam.getWorldDirection(dir);
@@ -2629,7 +2654,7 @@ function tryDive(pl, cam) {
   flat.normalize();
 
   pl.diveTimer = DIVE_TIME;
-  pl.boost = Math.max(0, pl.boost - DIVE_COST);
+  AIR.spend(pl);
   pl.diveDir = flat;
   pl.vy = 2.2;                                   // a shallow leap, not a jump
   pl.getUpTimer = 0;
@@ -2857,13 +2882,11 @@ function setupTouchControls() {
     el.addEventListener('touchcancel', () => { if (up) up(); });
   };
 
-  press(jumpBtn, () => { keys[binds.jump] = true; setTimeout(() => { keys[binds.jump] = false; }, 90); });
+  press(jumpBtn, () => { if (!landing(myPlayer())) jumpAgain(myPlayer()); keys[binds.jump] = true; setTimeout(() => { keys[binds.jump] = false; }, 90); });
   press(dashBtn, () => {
     const me = online ? myPlayer() : p1;
-    if (tryDive(me, myCamera())) return;
-    tryDash(me);
-    me.touchBoost = true;
-  }, () => { players.forEach(pl => { pl.touchBoost = false; }); });
+    if (!tryDive(me, myCamera())) tryDash(me);
+  });
   press(slapBtn,
     () => { startCharge(myPlayer()); slapBtn.classList.add('charging'); },
     () => { releaseSlap(myPlayer(), myCamera()); slapBtn.classList.remove('charging'); });
@@ -3308,7 +3331,11 @@ const menuBackBtn = document.getElementById('menuBackBtn');
 
 function showColorRows(n) {
   mainMenu.dataset.split = localCount();
-  [1, 2, 3, 4].forEach(i => document.getElementById('colorRow' + i).classList.toggle('hidden', i > n));
+  [1, 2].forEach(i => {                                    // partners wear the same
+    const row = document.getElementById('colorRow' + i);
+    row.classList.toggle('hidden', i > n);
+    row.querySelector('.settingLabel').textContent = n > 2 ? 'Players ' + i + ' & ' + (i + 2) + ' colour' : 'Player ' + i + ' colour';
+  });
 }
 function showMenuStep(step) {
   menuStep = step;
@@ -3424,9 +3451,8 @@ const PALETTE = [
   { name: 'Pink',   hex: 0xee6fae, css: '#ee6fae' },
   { name: 'Yellow', hex: 0xf7c02f, css: '#f7c02f' }
 ];
-const playerColorIdx = [0, 1, 2, 3];          // picked in the menu, for playing on one computer
-const wears = [0, 1, 2, 3];             // what each player has on now
-const SIDE_CSS = { 1: '#3f70d8', 2: '#e5483b' };      // a side of two has a colour of its own: blue and red
+const playerColorIdx = [0, 1, 0, 1];          // picked in the menu, for playing on one computer. Partners share one
+const wears = [0, 1, 0, 1];             // what each player has on now
 
 /* A block of the screen in the colour of a player: the face, its darker edge, and writing that can be read on it */
 function paint(el, css) {
@@ -3439,15 +3465,13 @@ function paint(el, css) {
 }
 
 function applyColors() {
-  const n = Math.max(2, localCount());
-  // Two who chose the same colour while they weren't in one game: the later one gets another
-  for (let i = 2; i < n; i++) if (playerColorIdx.indexOf(playerColorIdx[i]) < i) playerColorIdx[i] = PALETTE.findIndex((c, k) => !playerColorIdx.includes(k));
+  playerColorIdx[2] = playerColorIdx[0]; playerColorIdx[3] = playerColorIdx[1];
   playerColorIdx.forEach((c, i) => { wears[i] = c; });
   dress();
-  [1, 2, 3, 4].forEach(pn => {
+  [1, 2].forEach(pn => {
     document.querySelectorAll('#colorRow' + pn + ' .swatch').forEach((sw, idx) => {
       sw.classList.toggle('selected', playerColorIdx[pn-1] === idx);
-      sw.classList.toggle('taken', playerColorIdx.some((c, i) => i < n && i !== pn - 1 && c === idx));
+      sw.classList.toggle('taken', playerColorIdx[2 - pn] === idx);
     });
   });
 }
@@ -3456,19 +3480,18 @@ function dress() {
   players.forEach((pl, i) => pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex));
   [1, 2, 3, 4].forEach(n => {
     const own = PALETTE[wears[n - 1]].css;
-    document.getElementById('frame' + n).style.borderColor = mode === '2v2' ? SIDE_CSS[teamOf(n)] : own;
+    document.getElementById('frame' + n).style.borderColor = own;
     paint(document.getElementById('label' + n), own);
     document.getElementById('chargeFill' + n).style.background = PALETTE[wears[n === 1 && online ? myNum - 1 : n - 1]].css;
   });
   [1, 2].forEach(t => {
     const own = PALETTE[wears[t - 1]].css, side = sideOf(t);
-    paint(document.getElementById('plate' + t), side.length > 1 ? SIDE_CSS[t] : side.length ? PALETTE[wears[side[0].num - 1]].css : own);
+    paint(document.getElementById('plate' + t), side.length ? PALETTE[wears[side[0].num - 1]].css : own);
   });
 }
 
-[1, 2, 3, 4].forEach(pn => {
+[1, 2].forEach(pn => {
   let row = document.getElementById('colorRow' + pn);
-  if (!row) return;
   let wrap = row.querySelector('.optWrap');
   if (!wrap) { wrap = document.createElement('div'); wrap.className = 'optWrap'; row.appendChild(wrap); }
   row = wrap;
@@ -3619,6 +3642,7 @@ function startNewMatch() {
   timerEl.classList.remove('low');
   fpHits = 0; fpAirTime = 0;
   resetStats();
+  AIR.reset();
   comboCount = 0;
   hitsEl.textContent = '0';
   airTimeEl.textContent = '0.0';
@@ -3660,7 +3684,7 @@ function toPlace(pl, x, z) {
   pl.pos.set(x, 0, z);
   pl.vy = 0; pl.onGround = true;
   pl.charging = false; pl.charge = 0; pl.slapTimer = 0;
-  pl.dashTimer = 0; pl.dashCd = 0;
+  pl.dashTimer = 0; pl.boosting = false; pl.jumped = false; pl.over = 0;
   faceServe(pl);
 }
 
@@ -3799,7 +3823,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 /* ================= ONLINE ================= */
-const VERSION = 2;                       // the page and the server have to speak the same language
+const VERSION = 3;                       // the page and the server have to speak the same language
 const lobbyMenu = document.getElementById('lobbyMenu');
 const lobbyRoom = document.getElementById('lobbyRoom');
 const lobbyGuest = document.getElementById('lobbyGuest');
@@ -3969,6 +3993,7 @@ function renderRoom() {
       seats.appendChild(el);
     }
     box.classList.toggle('mine', me.team === i + 1);
+    paint(box.querySelector('.sideName'), PALETTE[room.colors[i + 1]].css);
     btn.style.visibility = me.team === i + 1 || room.playing ? 'hidden' : 'visible';
     btn.textContent = side.length > 1 ? 'SWAP' : 'PLAY HERE';
   });
@@ -3976,6 +4001,7 @@ function renderRoom() {
     sw.classList.toggle('selected', me.color === idx);
     sw.classList.toggle('taken', me.color !== idx && room.players.some(p => p.color === idx));
   });
+  document.getElementById('colorWhose').textContent = (sides[me.team - 1] || []).length > 1 ? 'Your team\'s colour' : 'Your colour';
   const st = room.settings, map = MAPS[st.map];
   document.getElementById('setupText').textContent = (map ? map.name : 'Random map') + ' · ' +
     ({ easy: 'light', hard: 'heavy' }[st.diff] || 'normal') + ' balloon · ' + Math.round((st.time || 180) / 60) + ' min';
@@ -4300,8 +4326,8 @@ NET.on.bl = (from, d) => {
 };
 
 /* My own hit. It has already happened here; now the others hear about it. */
-function tellHit(power, scooped) {
-  const d = Object.assign(asItIs(), { id: ++claims, n: touches - 1, pw: mm(power), sc: scooped ? 1 : 0 });
+function tellHit(power, scooped, mighty) {
+  const d = Object.assign(asItIs(), { id: ++claims, n: touches - 1, pw: mm(power), sc: scooped ? 1 : 0, su: mighty ? 1 : 0 });
   NET.send('hit', d);
   if (isHost) { tellBalloon(); return; }
   claim = { d, at: performance.now(), tries: 1 };
@@ -4372,6 +4398,7 @@ function showHit(rp, d) {
   rp.punchAnim = PUNCH_TIME;
   ART.remoteSwing(rp, d.sc ? 'scoop' : 'slap');
   asSeen(() => spawnImpact(balloon.position, d.pw));
+  if (d.su) asSeen(superHit);
   if (d.sc) Sound.scoop(0.5); else Sound.slap(d.pw);
 }
 
@@ -4407,10 +4434,10 @@ function updateScoreLabels() {
 
 /* What each player on this computer presses */
 function keyHelp(n) {
-  return n === 1 ? [['Move', [binds.forward, binds.left, binds.back, binds.right].map(keyName).join(' ')], ['Slap', 'Hold Left Click'], ['Jump', keyName(binds.jump)], ['Boost', keyName(binds.dash)]]
-    : n === 2 ? [['Move', 'Arrow keys'], ['Slap', 'Hold Right Shift'], ['Jump', 'Enter'], ['Boost', 'Right Ctrl']]
-    : n === 3 ? [['Move', 'I J K L'], ['Slap', 'Hold G'], ['Jump', 'H'], ['Boost', 'Y']]
-    : [['Move', 'Pad 8 4 5 6'], ['Slap', 'Hold Pad 0'], ['Jump', 'Pad Enter'], ['Boost', 'Pad +']];
+  return n === 1 ? [['Move', [binds.forward, binds.left, binds.back, binds.right].map(keyName).join(' ')], ['Slap', 'Hold Left Click'], ['Jump', keyName(binds.jump)], ['Dash', keyName(binds.dash)]]
+    : n === 2 ? [['Move', 'Arrow keys'], ['Slap', 'Hold Right Shift'], ['Jump', 'Enter'], ['Dash', 'Right Ctrl']]
+    : n === 3 ? [['Move', 'I J K L'], ['Slap', 'Hold G'], ['Jump', 'H'], ['Dash', 'Y']]
+    : [['Move', 'Pad 8 4 5 6'], ['Slap', 'Hold Pad 0'], ['Jump', 'Pad Enter'], ['Dash', 'Pad +']];
 }
 function refreshControlsHint() {
   showView();                              // the on-screen hint shows the current key
@@ -4423,10 +4450,12 @@ function refreshControlsHint() {
     ['Look',   'Move the mouse'],
     ['Slap',   'Hold <span class="howKey">Left Click</span> to charge, release to hit. ' +
                'A longer charge sends the balloon further.'],
-    ['Jump',   k(binds.jump)],
+    ['Jump',   k(binds.jump) + '. Press it again in the air for a second jump (1 puff of air).'],
     ['View',   k(binds.view) + ' switches between first person (your own hands) and third person (from behind).'],
-    ['Boost',  'Hold ' + k(binds.dash) + '. The meter burns while held and refills over ' +
-               'about ten seconds — a short tap spends only part of it.'],
+    ['Air',    'Run through the little balloons to fill your tank, up to 4 puffs. A gold one hangs high and holds two. ' +
+               'A save gives you one as well. Only the first puff comes back by itself.'],
+    ['Dash',   k(binds.dash) + ' throws you forward the way you are going (1 puff).'],
+    ['Super slap', 'Keep holding after the bar is full until it turns gold. The hit takes 2 puffs and flies across the room.'],
     ['Save',   'A balloon below chest height is scooped upward automatically — ' +
                'you cannot spike it into the floor by mistake.'],
     ['Dive',   'Aim down and press ' + k(binds.dash) +
@@ -4454,7 +4483,7 @@ function refreshControlsHint() {
   document.getElementById('p2Keys').innerHTML = [2, 3, 4].map(n => '<div class="p2Row"><b>Player ' + n + '</b>' +
     keyHelp(n).map(([a, v]) => '<span class="p2Key">' + a + ' <b>' + v + '</b></span>').join('') + '</div>').join('') +
     '<div class="p2Note">Player 4 uses the number pad, with Num Lock off. In 2 vs 2 you can also connect controllers: ' +
-    'the first is for player 4, then 3, then 2. Left stick moves, A jumps, X slaps, B boosts.</div>';
+    'the first is for player 4, then 3, then 2. Left stick moves, A jumps, X slaps, B dashes.</div>';
 }
 
 /* ================= SCORING ================= */
@@ -4853,11 +4882,7 @@ function resolvePlayerBoxCollision(pl, box) {
 }
 
 function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
-  // Update the boost tank first so this frame moves at the right speed
-  const boostHeld = (!online || pl === myPlayer())
-    ? (!online && pl !== p1 ? !!keys[LOCAL_KEYS[pl.num].dash] || !!(pl.pad && pl.pad.dash) : (!!keys[binds.dash] || !!pl.touchBoost))
-    : false;
-  updateBoost(pl, boostHeld, dt);
+  AIR.breathe(pl, dt);
 
   const forward = new THREE.Vector3(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw));
   const rightv  = new THREE.Vector3(-forward.z, 0, forward.x);
@@ -4904,11 +4929,22 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   pl.moving = pl.moving || move.lengthSq() > 0;
   if (pl.moving && mode === '2v2') HUD.moved(pl, dt);
   if (move.lengthSq() > 0) {
-    const spd = PLAYER.speed * (pl.boosting ? DASH_MULT : 1) * analog;
-    move.normalize().multiplyScalar(spd * dt);
-    pl.pos.add(move);
+    move.normalize();
+    if (!(pl.dashTimer > 0)) pl.pos.addScaledVector(move, PLAYER.speed * analog * dt);
   }
-
+  // A dash: fastest at the start, straight on, also through the air
+  if (pl.dashTimer > 0) {
+    if (committed) pl.dashTimer = 0;
+    else {
+      if (!pl.dashDir) pl.dashDir = move.lengthSq() > 0 ? move.clone() : forward.clone();
+      const step = Math.min(dt, pl.dashTimer);
+      pl.pos.addScaledVector(pl.dashDir, DASH_SPEED * (0.6 + 0.8 * (pl.dashTimer - step / 2) / DASH_TIME) * step);
+      pl.dashTimer -= step;
+      pl.vy = Math.max(pl.vy, 0);                  // he doesn't fall meanwhile
+      pl.moving = true;
+    }
+  }
+  pl.boosting = pl.dashTimer > 0;
 
   const m = PLAYER.radius + 0.05;
   pl.pos.x = Math.max(-ROOM.w/2 + m, Math.min(ROOM.w/2 - m, pl.pos.x));
@@ -4939,6 +4975,7 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
     pl.pos.y = ground;
     pl.vy = 0;
     pl.onGround = true;
+    pl.jumped = false;
   } else {
     pl.onGround = false;
   }
@@ -5107,6 +5144,7 @@ function stepGame(dt) {
     settle(dt);
 
     TOYS.step(dt);
+    AIR.step(dt);
     applyTouchLook();
     netTick(dt);
     updateImpacts(dt);
@@ -5121,38 +5159,43 @@ function stepGame(dt) {
     players.forEach(pl => { if (pl.punchAnim > 0) pl.punchAnim -= dt; });
 
     for (const pl of players) {
-      if (pl.charging) pl.charge = Math.min(1, pl.charge + dt / CHARGE_TIME);
+      if (!pl.charging) continue;
+      pl.charge = Math.min(1, pl.charge + dt / CHARGE_TIME);
+      const was = isSuper(pl);
+      pl.over = pl.charge >= 1 && AIR.has(pl, SUPER_COST) ? (pl.over || 0) + dt : 0;
+      if (!was && isSuper(pl) && isMine(pl)) Sound.dashReady();
     }
     // Online: bar 1 is MY bar whichever player I am. On a split screen everybody has his own.
     const shown = online ? [myPlayer()] : activeLocalPlayers();
-    shown.forEach((pl, i) => { chargeFills[i].style.width = (pl.charge * 100) + '%'; });
-
-    // Dash indicators: lightning when ready, countdown while cooling
     shown.forEach((pl, i) => {
-      const el = dashRings[i];
-      const fill = el.querySelector('.dashFill');
-      const secs = el.querySelector('.dashSecs');
-      const CIRC = 201;                       // circumference of the r=32 ring
+      chargeFills[i].style.width = (pl.charge * 100) + '%';
+      chargeFills[i].parentNode.classList.toggle('super', isSuper(pl));
+    });
 
-      const tank = pl.boost / BOOST_FULL;
-      if (fill) fill.style.strokeDashoffset = String(CIRC * (1 - tank));
-      if (secs) secs.textContent = Math.round(tank * 100) + '%';
-      el.classList.toggle('cooling', tank < 0.999);
-      el.classList.toggle('empty', tank < BOOST_MIN);
-      if (IS_TOUCH && pl === myPlayer()) {
-        const b = document.getElementById('btnDash');
-        if (b) {
-          b.classList.toggle('disabled', tank < BOOST_MIN);
-          b.textContent = tank >= 0.999 ? 'BOOST' : Math.round(tank * 100) + '%';
-        }
+    // The tank: four pieces of a ring, and the number of puffs
+    shown.forEach((pl, i) => {
+      const el = dashRings[i], puffs = AIR.puffs(pl), text = String(puffs);
+      const look = [0, 1, 2, 3].map(k => 44 * Math.max(0, Math.min(1, pl.boost * 4 - k))).map(n => n.toFixed(1) + ' ' + (50 - n).toFixed(1)).join(' ');
+      if (el.look !== look) {
+        el.look = look;
+        el.querySelector('.dashFill').style.strokeDasharray = look;
+        el.querySelector('.dashSecs').textContent = text;
+        el.classList.toggle('empty', !puffs);
       }
-      if (tank >= 0.999 && !pl.dashWasReady) {
-        pl.dashWasReady = true;
+      if (IS_TOUCH && pl === myPlayer()) {
+        const pips = document.getElementById('dashAir');
+        if (pips.dataset.n !== text) {
+          pips.dataset.n = text;
+          pips.innerHTML = [0, 1, 2, 3].map(k => '<i' + (k < puffs ? ' class="on"' : '') + '></i>').join('');
+          document.getElementById('btnDash').classList.toggle('disabled', !puffs);
+        }
+        const s = document.getElementById('btnSlap'), word = isSuper(pl) ? 'SUPER!' : 'SLAP';
+        if (s.textContent !== word) s.textContent = word;
+      }
+      if (pl.gained) {
+        pl.gained = false;
         el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready');
-        if (!online || pl === myPlayer()) Sound.dashReady();
         setTimeout(() => el.classList.remove('ready'), 500);
-      } else if (tank < 0.999) {
-        pl.dashWasReady = false;
       }
     });
 
@@ -5219,6 +5262,7 @@ function draw() {
   if (state === 'playing' || (online && state === 'paused')) updateNameTags();
   else Object.values(nameTags).forEach(el => el.classList.add('hidden'));
   const w = innerWidth, h = innerHeight;
+  AIR.show(state !== 'menu');
   if (state === 'menu' && STAGE.draw(w, h)) return;
 
   if (online) {
