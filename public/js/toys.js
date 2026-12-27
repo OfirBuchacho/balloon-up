@@ -153,7 +153,7 @@ const TOYS = (() => {
       def.pose(toy, toy.t, p, dt);
     }
   };
-  const mine = toys.mine = () => online ? [myPlayer()] : mode === '1v1' ? [p1, p2] : [p1];      // the players this computer moves
+  const mine = toys.mine = () => online ? [myPlayer()] : activeLocalPlayers();      // the players this computer moves
   function carry(toy, pl, dt) {
     q.copy(pl.pos).applyMatrix4(toy.inverse);
     const x = q.x, y = q.y, z = q.z;

@@ -14,6 +14,7 @@ const STAGE = (() => {
   const SHOTS = {
     play: { wide: { at: [2.4, 3.0], eye: [0.3, 1.45, 4.6], w: 3.0, h: 3.9 }, tall: { at: [-7.7, 2.3], eye: [0.1, 1.6, 6.1], w: 2.6, h: 3.4 } },
     duel: { wide: { at: [2.4, 2.8], eye: [0.4, 1.45, 5.0], w: 3.9, h: 3.9 }, tall: { at: [-7.7, 2.3], eye: [0.1, 1.6, 6.1], w: 3.4, h: 3.4 } },
+    four: { wide: { at: [2.4, 2.8], eye: [0.4, 1.45, 5.0], w: 4.7, h: 3.9 }, tall: { at: [-7.7, 2.3], eye: [0.1, 1.6, 6.1], w: 5.6, h: 3.4 } },
     room: { wide: { at: [0, 1.0], eye: [0, 1.9, 7.0], w: 9.6, h: 2.9 }, tall: { at: [0, 1.4], eye: [0, 1.9, 6.8], w: 3.5, h: 3.0 } }
   };
   /* The places of a room: side 1 on the left, side 2 on the right */
@@ -56,13 +57,16 @@ const STAGE = (() => {
     c.rig.update(dt, Object.assign({ speed: 0, side: 0, pitch: 0, boosting: false, onGround: true, vy: 0, charging: false, charge: 0, diveT: -1, upT: -1 }, how));
   }
 
-  /* One or two players a moment before the slap: the arm is up, and the balloon comes down to it */
+  /* A moment before the slap: one arm points at the balloon, the other is drawn back. Side 1 stands on the left and
+     side 2 on the right, with the balloon between them. Alone he stands on the right, so that both hands are seen. */
+  const STAND = { 1: [[0.25, 0, -0.85]], 2: [[-0.85, 0, 1.15], [0.85, 0, -0.85]],
+    4: [[-0.72, 0.4, 1.15], [0.72, 0.4, -0.85], [-1.55, -0.45, 1.15], [1.55, -0.45, -0.85]] };
   function ready(colors, at, now, dt) {
-    const two = colors.length > 1, t = calm ? 0 : now, b = balloonToo();
-    colors.forEach((c, i) => put(i, c, at[0] + (two ? (i ? 0.85 : -0.85) : -0.2), at[1], 0.42, dt,
-      { charging: true, charge: 0.86 + 0.09 * Math.sin(t * 1.5 + i * 1.9), pitch: 0.5 }));
+    const n = colors.length, t = calm ? 0 : now, b = balloonToo();
+    colors.forEach((c, i) => { const [x, z, yaw] = STAND[n][i]; put(i, c, at[0] + x, at[1] + z, yaw, dt,
+      { charging: true, charge: 0.86 + 0.09 * Math.sin(t * 1.5 + i * 1.9), pitch: 0.5 }); });
     b.visible = true;
-    b.position.set(at[0] + (two ? 0 : 0.5) + Math.sin(t * 0.7) * 0.05, 2.85 + Math.sin(t * 1.5) * 0.09, at[1] - 0.2);
+    b.position.set(at[0] + (n > 1 ? 0 : -0.5) + Math.sin(t * 0.7) * 0.05, 2.85 + Math.sin(t * 1.5) * 0.09, at[1] - 0.2);
     b.rotation.z = Math.sin(t * 1.1) * 0.06;
   }
 
@@ -125,9 +129,9 @@ const STAGE = (() => {
     cast.forEach(c => { c.seen = c.body.visible; c.body.visible = false; });
     if (ball) ball.visible = false;
     const inRoom = room && !document.getElementById('lobbyRoom').classList.contains('hidden') && !document.getElementById('lobbyMenu').classList.contains('hidden');
-    const shot = SHOTS[inRoom ? 'room' : menuStep === 'local' && mode === '1v1' ? 'duel' : 'play'][shape];
+    const shot = SHOTS[inRoom ? 'room' : menuStep === 'local' && mode !== 'free' ? (mode === '2v2' ? 'four' : 'duel') : 'play'][shape];
     if (inRoom) gathering(shot, shape, dt);
-    else ready(menuStep === 'local' ? (mode === '1v1' ? playerColorIdx : [playerColorIdx[0]]) : [mode === 'online' ? myColor : playerColorIdx[0]], shot.at, now, dt);
+    else ready(menuStep === 'local' ? playerColorIdx.slice(0, localCount()) : [mode === 'online' ? myColor : playerColorIdx[0]], shot.at, now, dt);
     frame(shot, w, h);
 
     const shown = players.map(p => p.body.visible), was = balloon.visible;
