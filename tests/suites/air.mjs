@@ -205,6 +205,7 @@ export default async function (env, R) {
   const first = await same();
   R.ok('online both see the same items', first.split(' ').length === 5, first);
   for (const [who, q, other] of [['the guest', g, h], ['the host', h, g]]) {
+    for (let i = 0; i < 80 && !(await q.evaluate(() => AIR.list.some(o => o.kind === 'snack'))); i++) await sleep(100);
     const id = await q.evaluate(() => {
       const m = AIR.list.find(o => o.kind === 'snack'), me = myPlayer();
       me.pos.set(m.x, m.base, m.z);

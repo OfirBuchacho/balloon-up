@@ -2,7 +2,7 @@
    Every player has a tank of four puffs. A dash, a second jump in the air and a dive cost one, a super slap two.
    Only the first puff comes back by itself. The rest has to be collected:
      snack   a small bag of crisps on the floor, white glow     one puff
-   and the tokens, all of one shape with a sign on it. What they give lasts for some seconds (LASTS), the badge shows how long:
+   and the tokens, small round toys with a sign on it. What they give lasts for some seconds (LASTS), the badge shows how long:
      gold    a doughnut   the tank is full and stays full. It hangs high, a second jump away
      jump    a shoe       second jumps for nothing
      dash    a flash      dashes and dives for nothing
@@ -37,7 +37,7 @@ const AIR = (() => {
   air.breathe = (pl, dt) => { if (pl.boost < 1 / FULL) pl.boost = Math.min(1 / FULL, pl.boost + dt / BREATH / FULL); };
 
   /* ---------- how they look ---------- */
-  const root = new THREE.Group(), spot = new THREE.CircleGeometry(0.38, 18), shred = new THREE.TetrahedronGeometry(0.075);
+  const root = new THREE.Group(), spot = new THREE.CircleGeometry(0.27, 18), shred = new THREE.TetrahedronGeometry(0.075);
   const white = new THREE.MeshBasicMaterial({ color: 0xfff4d8 });
   const GLOW = { snack: 0xffffff, gold: 0xffc400, jump: 0x2fd8ff, dash: 0x7dea2c, slap: 0xff2e2e };
   let looks = {};                                       // for the room we're in: another room, another light
@@ -59,16 +59,18 @@ const AIR = (() => {
     SIGNS[kind].map(q => [q.p, q.hole].filter(Boolean).map(p => 'M' + p.map(([x, y]) => x.toFixed(2) + ' ' + (-y).toFixed(2)).join('L') + 'Z').join('')).join('') + '"/></svg>';
   air.GLOW = GLOW; air.LASTS = LASTS;
 
-  const SIZE = 0.24;                                    // m from the middle of a token to its edge
+  /* A round toy: a fat ring in the colour it glows in, a darker face, and a thick white sign on both sides */
+  const SIZE = 0.155;                                   // m from the middle of a token to its edge
+  const INK = { gold: 0xe08600, jump: 0x0b8fc6, dash: 0x349a08, slap: 0xc91512 };
+  air.INK = INK;
   function token(kind) {
-    const face = new THREE.Color(GLOW[kind]).lerp(new THREE.Color(0x000000), 0.22).getHex(), up = Math.PI / 8;
-    const list = [[new THREE.CylinderGeometry(SIZE, SIZE, 0.07, 8), GLOW[kind], at(0, 0, 0, Math.PI / 2, up, 0)], [new THREE.CylinderGeometry(SIZE * 0.83, SIZE * 0.83, 0.084, 8), face, at(0, 0, 0, Math.PI / 2, up, 0)]];
-    const small = new THREE.Matrix4().makeScale(SIZE * 0.60, SIZE * 0.60, 1), v2 = p => p.map(([x, y]) => new THREE.Vector2(x, y));
+    const tube = SIZE * 0.26, list = [[new THREE.TorusGeometry(SIZE - tube, tube, 8, 18), GLOW[kind], at(0, 0, 0)], [new THREE.CylinderGeometry(SIZE - tube, SIZE - tube, tube * 1.1, 18), INK[kind], at(0, 0, 0, Math.PI / 2)]];
+    const k = SIZE * 0.55, small = new THREE.Matrix4().makeScale(k, k, k), v2 = p => p.map(([x, y]) => new THREE.Vector2(x, y));
     SIGNS[kind].forEach(q => {
       const f = new THREE.Shape(v2(q.p));
       if (q.hole) f.holes.push(new THREE.Path(v2(q.hole)));
-      const g = new THREE.ExtrudeGeometry(f, { depth: 0.02, bevelEnabled: false });
-      [0, Math.PI].forEach(turn => list.push([g, 0xffffff, at(0, 0, 0, 0, turn, 0).multiply(at(0, 0, 0.04)).multiply(small)]));
+      const g = new THREE.ExtrudeGeometry(f, { depth: 0.22, bevelEnabled: true, bevelSize: 0.05, bevelThickness: 0.1, bevelSegments: 1 });
+      [0, Math.PI].forEach(turn => list.push([g, 0xffffff, at(0, 0, 0, 0, turn, 0).multiply(at(0, 0, tube * 0.55)).multiply(small)]));
     });
     return list;
   }
@@ -82,7 +84,7 @@ const AIR = (() => {
       list.push([new THREE.CylinderGeometry(0.052, 0.052, 0.014, 9), 0xf59a23, at(x, y, 0.066 + k * 0.008, Math.PI / 2)]);
       [-0.026, 0, 0.026].forEach(o => list.push([box(0.075 - Math.abs(o), 0.009, 0.008), 0xffe08a, at(x - Math.sin(turn) * o, y + Math.cos(turn) * o, 0.076 + k * 0.008, 0, 0, turn)]));
     });
-    const down = at(0, 0, 0, -Math.PI / 2);
+    const down = at(0, 0, 0, -Math.PI / 2).multiply(new THREE.Matrix4().makeScale(0.8, 0.8, 0.95));
     return list.map(([g, c, m]) => [g, c, down.clone().multiply(m)]);
   }
   /* All the parts as one shape, with the colours in it: a single thing to draw */
@@ -166,7 +168,7 @@ const AIR = (() => {
       let room = 7 + Math.random() * 3;                 // far from the others and from everybody, so it's worth a run
       air.list.forEach(m => { room = Math.min(room, Math.hypot(m.x - x, m.z - z)); });
       activeOnes().forEach(pl => { room = Math.min(room, Math.hypot(pl.pos.x - x, pl.pos.z - z) * 1.2); });
-      if (room > most) { most = room; best = { x: mm(x), z: mm(z), base: mm(base), y: mm(base + (gold ? GOLD_Y : lies ? 0.08 : 1)), kind }; }
+      if (room > most) { most = room; best = { x: mm(x), z: mm(z), base: mm(base), y: mm(base + (gold ? GOLD_Y : lies ? 0.065 : 1)), kind }; }
     }
     return best && most > 2 ? Object.assign(best, { id: ++ids }) : null;
   }
@@ -255,7 +257,8 @@ const AIR = (() => {
       const lies = m.kind === 'snack', beat = Math.sin(air.clock * 3.5 + m.id);
       m.body.position.y = lies ? m.y : m.y + Math.sin(air.clock * 2 + m.id * 1.7) * 0.06;
       m.body.rotation.y = lies ? m.id * 2.4 : air.clock * 1.6 + m.id;
-      m.halo.scale.setScalar(grow * (lies ? 0.75 + beat * 0.08 : 0.95 + beat * 0.09));
+      if (!lies) m.body.rotation.z = Math.sin(air.clock * 2.6 + m.id) * 0.16;          // it wobbles like a toy
+      m.halo.scale.setScalar(grow * (lies ? 0.6 + beat * 0.06 : 0.66 + beat * 0.07));
     });
     bits.forEach(o => {
       if (o.life <= 0) return;

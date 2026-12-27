@@ -42,7 +42,7 @@ const HUD = (() => {
     LIST.forEach(k => {
       const b = document.createElement('div');
       b.className = 'gift hidden';
-      b.style.setProperty('--g', '#' + AIR.GLOW[k].toString(16).padStart(6, '0'));
+      [['--g', AIR.GLOW], ['--i', AIR.INK]].forEach(([name, of]) => b.style.setProperty(name, '#' + of[k].toString(16).padStart(6, '0')));
       b.innerHTML = '<span class="token">' + AIR.sign(k) + '</span><span class="say">' + NAMES[k] + '<i><u></u></i></span><b></b>';
       shelf.appendChild(b);
     });
