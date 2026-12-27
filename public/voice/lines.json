@@ -1,9 +1,11 @@
 {
  "save": [
-  "save-1.mp3"
+  "save-1.mp3",
+  "save-2.mp3"
  ],
  "close": [
-  "close-1.mp3"
+  "close-1.mp3",
+  "close-2.mp3"
  ],
  "dive": [
   "dive-1.mp3"
