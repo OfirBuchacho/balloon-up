@@ -8,6 +8,7 @@ How it got here, step by step: [HISTORY.md](HISTORY.md) (Hebrew).
 
 - **Free Play** — solo practice. Keep the balloon up as long as you can.
 - **Local 1v1** — split-screen duel on one keyboard.
+- **Local 2v2** — four players on one computer, a quarter of the screen each. Keyboard, or controllers.
 - **Online** — up to four friends in a room: 1 vs 1, 2 vs 1 or 2 vs 2. Join with a 4-letter code or a link.
 
 ## Rules
@@ -21,15 +22,18 @@ How it got here, step by step: [HISTORY.md](HISTORY.md) (Hebrew).
 
 ## Controls
 
-| Action | Player 1 | Player 2 (local 1v1) |
-|---|---|---|
-| Move | W A S D | Arrow keys |
-| Jump | Space | Enter |
-| Dash | Left Shift | Right Ctrl |
-| Look | Mouse | auto-aims at balloon |
-| Slap | Hold Left Click, release | Hold Right Shift, release |
-| Pause | Esc | Esc |
-| Switch view (first / third person) | V | V (both halves) |
+| Action | Player 1 | Player 2 (local) | Player 3 (local 2v2) | Player 4 (local 2v2) |
+|---|---|---|---|---|
+| Move | W A S D | Arrow keys | I J K L | Number pad 8 4 5 6 |
+| Jump | Space | Enter | H | Pad Enter |
+| Dash | Left Shift | Right Ctrl | Y | Pad + |
+| Look | Mouse | auto-aims at balloon | auto-aims | auto-aims |
+| Slap | Hold Left Click, release | Hold Right Shift, release | Hold G | Hold Pad 0 |
+| Pause | Esc | Esc | Esc | Esc |
+| Switch view (first / third person) | V | V (both halves) | V | V |
+
+Player 4 needs Num Lock off. In local 2v2 controllers work too: the first one is player 4, then 3, then 2.
+Left stick moves, A jumps, X or the right trigger slaps, B or the left trigger boosts.
 
 ## Running locally
 

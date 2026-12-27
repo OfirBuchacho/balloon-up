@@ -205,7 +205,10 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; bord
 .bindHint { font-size: 14px; color: var(--soft); margin: 8px 0; }
 .p2Block { margin: 14px 0; padding-top: 12px; border-top: 3px solid #ecd6a8; }
 .p2Title { font-size: 15px; margin-bottom: 8px; }
-#p2Keys { display: flex; flex-wrap: wrap; gap: 8px; }
+#p2Keys { display: flex; flex-direction: column; gap: 12px; }
+.p2Row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.p2Row > b { flex: 1 0 100%; color: var(--blue); font-size: 15px; }
+.p2Note { font-size: 14px; line-height: 1.4; color: var(--soft); }
 .p2Key { background: #f8e8c2; padding: 4px 10px; font-size: 14px; }
 #setResetBtn { font: 700 16px/1.1 Fredoka, sans-serif; }
 
@@ -355,7 +358,33 @@ body.duel #awardFeed { top: 190px; }
 .playerFrame { position: fixed; top: 0; bottom: 0; width: 50%; z-index: 4; pointer-events: none; border: 7px solid transparent; }
 #frame1 { left: 0; } #frame2 { right: 0; }
 .playerLabel { position: fixed; bottom: 66px; z-index: 5; transform: translateX(-50%); padding: 7px 18px 12px; --h: 5px; --k: 8px; font-size: 18px; font-weight: 700; line-height: 1; pointer-events: none; }
-#label1 { left: 25%; } #label2 { left: 75%; }
+#label1, #label3 { left: 25%; } #label2, #label4 { left: 75%; }
+/* four on one computer: a quarter of the screen for everybody */
+#divider2 { position: fixed; top: 50%; left: 0; right: 0; height: 6px; z-index: 4; background: var(--cream); transform: translateY(-50%); }
+body.four .playerFrame { height: 50%; bottom: auto; }
+#frame3 { left: 0; } #frame4 { right: 0; }
+body.four #frame3, body.four #frame4 { top: 50%; }
+body.four .crosshair { top: 25%; }
+body.four #ch3, body.four #ch4 { top: 75%; }
+body.four .chargeWrap { width: 170px; height: 22px; bottom: 20px; }
+body.four .playerLabel { top: 14px; bottom: auto; transform: none; font-size: 15px; padding: 5px 13px 9px; }
+body.four #label1, body.four #label3 { left: 16px; }
+body.four #label2, body.four #label4 { left: auto; right: 16px; }
+body.four #label3, body.four #label4 { top: calc(50% + 14px); }
+body.four .dashInd { bottom: 6px; transform: translateX(-50%) scale(0.72); animation: none; }
+body.four .dashInd .dashWord { display: none; }
+body.four #chargeWrap1, body.four #chargeWrap2 { bottom: calc(50% + 20px); }
+body.four #dash1, body.four #dash2 { bottom: calc(50% + 6px); }
+body.four .turnPill { font-size: 15px; padding: 7px 14px 12px; --h: 5px; }
+body.four .turnPill.low { top: calc(50% + 14px); }
+body.four .nameTag { font-size: 13px; padding: 3px 8px 2px; border-bottom-width: 4px; }
+body.four .ballWay svg { width: 96px; height: 96px; }
+body.four #roundMsg { top: 50%; transform: translate(-50%, -50%); }
+body.four #awardFeed { display: none; }                                  /* style points of nobody in particular */
+.keyCard { position: fixed; top: 22%; left: 25%; transform: translateX(-50%); z-index: 6; display: grid; grid-template-columns: auto auto; gap: 4px 14px; padding: 12px 18px; background: var(--cream); font-size: 16px; line-height: 1.15; pointer-events: none; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+.keyCard.right { left: 75%; }
+.keyCard.low { top: 72%; }
+.keyCard span { color: var(--soft); }
 #btnView { position: fixed; left: 16px; bottom: 16px; z-index: 8; display: flex; align-items: center; gap: 10px; padding: 9px 17px 15px; --h: 6px; --k: 10px; font-size: 17px; }
 #btnView .viewKey { font: 400 24px/1 var(--big); color: var(--pur); }
 #btnView svg { display: none; }
@@ -423,6 +452,14 @@ body.duel #awardFeed { top: 190px; }
   #startMatchBtn { font-size: 34px; padding-left: 34px; padding-right: 34px; min-height: 84px; }
 }
 /* narrow for a wide layout: half a window, a small tablet */
+@media (min-aspect-ratio: 1/1) and (pointer: fine) {          /* three ways to play beside each other */
+  .modes .modeCard { flex: 1 1 0; min-width: 0; padding-left: 14px; padding-right: 10px; }
+  .modes .modeCard .icon { display: none; }
+  .modes .modeCard .name { font-size: 23px; white-space: nowrap; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 860px) {          /* the panel rolls away behind the buttons */
+  #mainMenu[data-step="local"][data-mode="2v2"] .menuFoot::before { content: ''; position: absolute; z-index: -1; inset: -8px -8px -40px; background: #e2a567; }
+}
 @media (min-aspect-ratio: 1/1) and (max-width: 1080px) {
   .pair .modeCard { gap: 10px; padding-left: 12px; padding-right: 12px; }
   .pair .modeCard .icon { width: 32px; height: 32px; }

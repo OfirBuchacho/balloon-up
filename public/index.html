@@ -19,6 +19,7 @@
   <symbol id="i-online" viewBox="0 0 24 24"><path d="M12 1l8 3.5 3 7.5-3 7.5-8 3.5-8-3.5L1 12l3-7.5z"/><path d="M5 8l5-3 3 3-2 4-4 1zM14 13l5-1-2 6-3 1z" fill="#0007"/></symbol>
   <symbol id="i-solo" viewBox="0 0 24 24"><path d="M12 1l6 3 2 6-3 5-5 3-5-3-3-5 2-6z"/><path d="M8 5l3-1-1 4-2 2z" fill="#fff8"/><path d="M10 18h4l1 3H9z"/></symbol>
   <symbol id="i-duel" viewBox="0 0 24 24"><path d="M7 2l3 2v4L7 10 4 8V4zM17 2l3 2v4l-3 2-3-2V4zM2 12h9v10H2zM13 12h9v10h-9z"/></symbol>
+  <symbol id="i-four" viewBox="0 0 24 24"><path d="M4 1h3l1.500 1.500v3L7 7H4L2.500 5.500v-3zM17 1h3l1.500 1.500v3L20 7h-3l-1.500-1.500v-3zM1 8h9v3H1zM14 8h9v3h-9zM4 13h3l1.500 1.500v3L7 19H4l-1.500-1.500v-3zM17 13h3l1.500 1.500v3L20 19h-3l-1.500-1.500v-3zM1 20h9v3H1zM14 20h9v3h-9z"/></symbol>
   <symbol id="i-cup" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 2h12v2h4v4l-4 4-3 3h-2v4h4v3H7v-3h4v-4H9l-3-3-4-4V4h4zM4 6v1l2 2V6zm14 0v3l2-2V6z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9L19.2 3 22 5.8l-1.800 2.600.8 2 3 .6v3l-3 .6-.8 2 1.800 2.600L19.200 22l-2.600-1.800-2 .8-.6 3h-4l-.6-3-2-.8L4.800 22 2 19.200l1.800-2.600-.8-2-3-.6v-3l3-.6.8-2L2 5.800 4.800 3l2.600 1.900 2-.9zM12 8l-4 4 4 4 4-4z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><path d="M2 1h13v4h-3V4H5v11h1v3H2z"/><path d="M8 7h14v16H8z"/></symbol>
@@ -48,14 +49,23 @@
 <button id="btnView" class="hidden" type="button"><span class="viewKey">V</span><span class="viewName">1st person</span><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>
 <div id="roundMsg"></div>
 <div id="divider" class="hidden"></div>
+<div id="divider2" class="hidden"></div>
 <div id="frame1" class="playerFrame hidden"></div>
 <div id="frame2" class="playerFrame hidden"></div>
+<div id="frame3" class="playerFrame hidden"></div>
+<div id="frame4" class="playerFrame hidden"></div>
 <div id="label1" class="playerLabel hidden">Player 1</div>
 <div id="label2" class="playerLabel hidden">Player 2</div>
+<div id="label3" class="playerLabel hidden">Player 3</div>
+<div id="label4" class="playerLabel hidden">Player 4</div>
 <div id="ch1" class="crosshair hidden"></div>
 <div id="ch2" class="crosshair hidden"></div>
+<div id="ch3" class="crosshair hidden"></div>
+<div id="ch4" class="crosshair hidden"></div>
 <div id="chargeWrap1" class="chargeWrap hidden"><div id="chargeFill1" class="chargeFill"></div></div>
 <div id="chargeWrap2" class="chargeWrap hidden"><div id="chargeFill2" class="chargeFill"></div></div>
+<div id="chargeWrap3" class="chargeWrap hidden"><div id="chargeFill3" class="chargeFill"></div></div>
+<div id="chargeWrap4" class="chargeWrap hidden"><div id="chargeFill4" class="chargeFill"></div></div>
 <div id="dash1" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
@@ -66,6 +76,24 @@
   <span class="dashWord">BOOST</span>
 </div>
 <div id="dash2" class="dashInd hidden">
+  <svg viewBox="0 0 82 82">
+    <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
+    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+  </svg>
+  <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+  <span class="dashSecs"></span>
+  <span class="dashWord">BOOST</span>
+</div>
+<div id="dash3" class="dashInd hidden">
+  <svg viewBox="0 0 82 82">
+    <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
+    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+  </svg>
+  <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
+  <span class="dashSecs"></span>
+  <span class="dashWord">BOOST</span>
+</div>
+<div id="dash4" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
     <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
@@ -86,7 +114,7 @@
     <div class="modeCards">
       <button type="button" class="modeCard teal" data-place="local">
         <svg class="ic icon" aria-hidden="true"><use href="#i-local"/></svg>
-        <span class="txt"><span class="name">LOCAL</span><span class="desc" id="localText">Solo practice, or two on one screen</span></span>
+        <span class="txt"><span class="name">LOCAL</span><span class="desc" id="localText">Solo practice, or up to four on one screen</span></span>
       </button>
       <button type="button" class="modeCard blue" data-place="online">
         <svg class="ic icon" aria-hidden="true"><use href="#i-online"/></svg>
@@ -97,14 +125,18 @@
 
   <!-- STEP 2a: local sub-mode -->
   <div id="localStep" class="hidden">
-    <div class="modeCards pair">
+    <div class="modeCards pair modes">
       <button type="button" class="modeCard teal selected" data-mode="free">
         <svg class="ic icon" aria-hidden="true"><use href="#i-solo"/></svg>
-        <span class="txt"><span class="name">FREE PLAY</span><span class="desc">Keep the balloon in the air as long as you can</span></span>
+        <span class="txt"><span class="name">FREE PLAY</span><span class="desc">Keep the balloon up, on your own</span></span>
       </button>
       <button type="button" class="modeCard red" data-mode="1v1">
         <svg class="ic icon" aria-hidden="true"><use href="#i-duel"/></svg>
-        <span class="txt"><span class="name">1 VS 1</span><span class="desc">Two players, one screen, split in half</span></span>
+        <span class="txt"><span class="name">1 VS 1</span><span class="desc">Two on one screen</span></span>
+      </button>
+      <button type="button" class="modeCard blue" data-mode="2v2">
+        <svg class="ic icon" aria-hidden="true"><use href="#i-four"/></svg>
+        <span class="txt"><span class="name">2 VS 2</span><span class="desc">Four on one screen</span></span>
       </button>
     </div>
   </div>
@@ -165,6 +197,12 @@
       </div>
       <div class="settingRow" id="colorRow2">
         <span class="settingLabel">Player 2 colour</span>
+      </div>
+      <div class="settingRow" id="colorRow3">
+        <span class="settingLabel">Player 3 colour</span>
+      </div>
+      <div class="settingRow" id="colorRow4">
+        <span class="settingLabel">Player 4 colour</span>
       </div>
     </div>
   </div>
@@ -274,7 +312,7 @@
     <div id="bindRows"></div>
     <div id="bindHint" class="bindHint">Click a key to change it, then press the new one. Esc cancels.</div>
     <div class="p2Block">
-      <div class="p2Title">Local 1v1 — Player 2 (fixed)</div>
+      <div class="p2Title">More players on this computer (fixed keys)</div>
       <div id="p2Keys"></div>
     </div>
     <button class="pill" id="bindResetBtn">Reset keys</button>
@@ -464,7 +502,7 @@ let matchTime = 180;
 
 /* Game state: 'menu' | 'playing' | 'paused' | 'ended' */
 let state = 'menu';
-let mode = 'free';           // 'free' | '1v1' | 'online'
+let mode = 'free';           // 'free' | '1v1' | '2v2' (both on one computer) | 'online'
 let matchMode = '1v1';       // how many against how many: '1v1' | '2v1' | '1v2' | '2v2'
 let fallbackMode = false;    // no pointer lock available (e.g. sandboxed preview)
 
@@ -478,7 +516,18 @@ let netSendTimer = 0;
 const NET_RATE = 1/30;       // seconds between two reports of where I am
 
 /* Duel = any mode with two sides (local split-screen or online) */
-function isDuel() { return mode === '1v1' || mode === 'online'; }
+function isDuel() { return mode !== 'free'; }
+/* How many play on this computer when it isn't online, and whether each has a picture of his own */
+function localCount() { return mode === '2v2' ? 4 : mode === '1v1' ? 2 : 1; }
+function isSplit() { return !online && localCount() > 1; }
+/* Where on the screen the picture of local player i is: x, y (from the top), w, h.
+   Side 1 has the left of the screen and side 2 the right. Two of a side stand above each other. */
+function viewRect(i) {
+  const w = innerWidth, h = innerHeight;
+  if (!isSplit()) return [0, 0, w, h];
+  if (mode === '1v1') return [i * w / 2, 0, w / 2, h];
+  return [i % 2 * w / 2, i > 1 ? h / 2 : 0, w / 2, h / 2];
+}
 
 /* ================= SCENE ================= */
 const scene = new THREE.Scene();
@@ -495,6 +544,7 @@ document.body.appendChild(renderer.domElement);
 
 const camera1 = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, 0.05, 90);
 const camera2 = new THREE.PerspectiveCamera(74, (innerWidth/2)/innerHeight, 0.05, 90);
+const cameras = [camera1, camera2, camera1.clone(), camera1.clone()];      // the third and fourth only for four on one computer
 
 const ambient = new THREE.AmbientLight(0xffe6cf, 0.22);
 scene.add(ambient);
@@ -1686,27 +1736,29 @@ function ensureNameTag(slot) {
 }
 
 function updateNameTags() {
-  const showTags = online || mode === '1v1';
-  for (let slot = 1; slot <= 4; slot++) {
-    const el = ensureNameTag(slot);
+  const views = mode === '2v2' && !online ? 4 : 1;           // with four on the screen everybody needs to see who is with him
+  for (let view = 0; view < 4; view++) for (let slot = 1; slot <= 4; slot++) {
+    const key = view ? slot + '@' + (view + 1) : slot;
+    if (view >= views) { if (nameTags[key]) nameTags[key].classList.add('hidden'); continue; }
+    const el = ensureNameTag(key);
     const pl = players[slot - 1];
-    const isMe = online ? (slot === myNum) : (slot === 1);
+    const isMe = slot === (online ? myNum : view + 1);
 
-    if (!showTags || !pl || !pl.body.visible || isMe || (online && !pl.active)) {
+    if (mode === 'free' || !pl || !pl.body.visible || isMe || !pl.active) {
       el.classList.add('hidden');
       continue;
     }
 
     // Project the player's head into screen space
-    const cam = (mode === '1v1' && !online) ? camera1 : myCamera();
+    const cam = online ? myCamera() : cameras[view], [left, top, w, h] = viewRect(view);
     const pos = new THREE.Vector3(pl.pos.x, pl.pos.y + PLAYER.height + 0.55, pl.pos.z);
     pos.project(cam);
 
-    if (pos.z > 1) { el.classList.add('hidden'); continue; }   // behind the camera
+    // Behind the camera, or outside this player's part of the screen
+    if (pos.z > 1 || (views > 1 && (Math.abs(pos.x) > 0.9 || Math.abs(pos.y) > 0.85))) { el.classList.add('hidden'); continue; }
 
-    const half = (mode === '1v1' && !online) ? 0.5 : 1;        // left half in split screen
-    const x = (pos.x * 0.5 + 0.5) * innerWidth * half;
-    const y = (-pos.y * 0.5 + 0.5) * innerHeight;
+    const x = left + (pos.x * 0.5 + 0.5) * w;
+    const y = top + (-pos.y * 0.5 + 0.5) * h;
 
     el.style.left = x + 'px';
     el.style.top = y + 'px';
@@ -1840,7 +1892,7 @@ function teamOf(num) { const p = playerByNum(num); return p ? p.team : 0; }
 function otherTeam(t) { return t === 1 ? 2 : 1; }
 const lastSide = () => (lastToucher ? teamOf(lastToucher) : 0);
 function sideOf(team) { return activePlayers().filter(p => p.team === team); }
-function isTeamMode() { return online && activePlayers().length > 2; }
+function isTeamMode() { return (online || mode === '2v2') && activePlayers().length > 2; }
 
 function mayHit(num) {
   if (mode === 'free' || !lastToucher) return true;
@@ -2055,6 +2107,38 @@ function tryDash(pl) {
 const keys = {};
 const GAME_KEYS = ['KeyW','KeyA','KeyS','KeyD','Space','ShiftLeft','ControlRight','Backquote',
                    'ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter','ShiftRight'];
+/* The others on this computer. They have no mouse, so they always look at the balloon. */
+const LOCAL_KEYS = {
+  2: { forward: 'ArrowUp', back: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight', jump: 'Enter', slap: 'ShiftRight', dash: 'ControlRight' },
+  3: { forward: 'KeyI', back: 'KeyK', left: 'KeyJ', right: 'KeyL', jump: 'KeyH', slap: 'KeyG', dash: 'KeyY' },
+  4: { forward: 'Numpad8', back: 'Numpad5', left: 'Numpad4', right: 'Numpad6', jump: 'NumpadEnter', slap: 'Numpad0', dash: 'NumpadAdd' }
+};
+/* The players who use these keys now */
+function keyPlayers() { return online ? [] : players.slice(1, localCount()); }
+let numWarned = false;                   // once in a match is enough
+function hop(pl) { if (pl.onGround) { pl.vy = PLAYER.jump; pl.onGround = false; } }
+
+/* Controllers, for four on one computer: the first one connected is for player 4, then 3, then 2. The keys keep working.
+   Left stick or the cross to walk, A jumps, X or the right trigger charges and hits, B or the left trigger boosts. */
+const PAD_ORDER = [4, 3, 2];
+function readPads() {
+  let pads = [];
+  if (mode === '2v2' && !online && navigator.getGamepads) try { pads = [...navigator.getGamepads()].filter(p => p && p.connected); } catch (e) {}
+  PAD_ORDER.forEach((num, i) => {
+    const pl = playerByNum(num), pad = pads[i], was = pl.pad;
+    if (!pad) { if (was) { pl.pad = null; if (was.slap && pl.charging) releaseSlap(pl, null); } return; }
+    const on = (...ids) => ids.some(b => pad.buttons[b] && (pad.buttons[b].pressed || pad.buttons[b].value > 0.4));
+    let x = pad.axes[0] || 0, z = -(pad.axes[1] || 0);
+    if (Math.hypot(x, z) < 0.2) x = z = 0;                 // a stick that is let go is never quite in the middle
+    if (on(15)) x = 1; if (on(14)) x = -1; if (on(12)) z = 1; if (on(13)) z = -1;
+    const now = pl.pad = { x, z, jump: on(0), slap: on(2, 7), dash: on(1, 6) }, old = was || {};
+    if (now.jump && !old.jump) hop(pl);
+    if (now.dash && !old.dash) tryDash(pl);
+    if (now.slap && !old.slap) startCharge(pl);
+    if (!now.slap && old.slap) releaseSlap(pl, null);
+  });
+}
+
 /* While the player is typing in a field, the keyboard belongs to that field —
    swallowing W/A/S/D for movement made it impossible to type those letters. */
 function isTyping(e) {
@@ -2121,17 +2205,21 @@ addEventListener('keydown', e => {
     // Aiming down turns the dash into a diving save
     if (!tryDive(me, online ? myCamera() : camera1)) tryDash(me);
   }
-  if (mode === '1v1') {
-    if (e.code === 'Enter' && p2.onGround) { p2.vy = PLAYER.jump; p2.onGround = false; }
-    if (e.code === 'ShiftRight' && !e.repeat) startCharge(p2);
-    if (e.code === 'ControlRight' && !e.repeat) tryDash(p2);
-  }
+  keyPlayers().forEach(pl => {
+    const k = LOCAL_KEYS[pl.num];
+    if (Object.values(k).includes(e.code)) e.preventDefault();
+    if (e.code === k.jump) hop(pl);
+    if (e.code === k.slap && !e.repeat) startCharge(pl);
+    if (e.code === k.dash && !e.repeat) tryDash(pl);
+    // With Num Lock on, Windows lets go of everybody's Shift whenever a number is pressed
+    if (pl.num === 4 && !numWarned && /^Numpad\d/.test(e.code) && e.getModifierState('NumLock')) { numWarned = true; HUD.no(pl, 'TURN NUM LOCK OFF', 4000); }
+  });
   if (e.code === 'Escape' && fallbackMode) pauseGame();
 });
 addEventListener('keyup', e => {
   keyUp(e);
   if (isTyping(e)) return;
-  if (e.code === 'ShiftRight' && state === 'playing' && mode === '1v1') releaseSlap(p2, null);
+  if (state === 'playing') keyPlayers().forEach(pl => { if (e.code === LOCAL_KEYS[pl.num].slap) releaseSlap(pl, null); });
 });
 addEventListener('blur', () => letGo());
 document.addEventListener('visibilitychange', () => letGo());
@@ -2882,10 +2970,7 @@ function showView() {
 }
 
 function applySettings() {
-  camera1.fov = settings.fov;
-  camera2.fov = settings.fov;
-  camera1.updateProjectionMatrix();
-  camera2.updateProjectionMatrix();
+  cameras.forEach(cam => { cam.fov = settings.fov; cam.updateProjectionMatrix(); });
 
   renderer.shadowMap.enabled = settings.shadows;
   ART.shadows(settings.shadows, settings.quality);
@@ -3077,7 +3162,12 @@ buildBindRows();
 refreshControlsHint();
 
 const nameInput = document.getElementById('nameInput');
-nameInput.addEventListener('input', () => { myName = cleanName(nameInput.value); });
+let beforeNag = '';                      // what stood there before 'Enter a nickname first'
+const NAG = 'Enter a nickname first';
+nameInput.addEventListener('input', () => {
+  myName = cleanName(nameInput.value);
+  if (myName && connStatus.textContent === NAG) connStatus.textContent = beforeNag;
+});
 
 /* Focusing any text field clears held keys, so nothing keeps moving while you type */
 ['focusin'].forEach(ev => addEventListener(ev, e => {
@@ -3216,6 +3306,10 @@ const settingsStep = document.getElementById('settingsStep');
 const playBtn = document.getElementById('playBtn');
 const menuBackBtn = document.getElementById('menuBackBtn');
 
+function showColorRows(n) {
+  mainMenu.dataset.mode = mode;
+  [1, 2, 3, 4].forEach(i => document.getElementById('colorRow' + i).classList.toggle('hidden', i > n));
+}
 function showMenuStep(step) {
   menuStep = step;
   mainMenu.dataset.step = step;
@@ -3223,10 +3317,9 @@ function showMenuStep(step) {
   playBtn.classList.add('hidden');
   menuBackBtn.classList.toggle('hidden', step === 'home' || step === 'roomSetup');
 
-  const setup = step === 'hostSetup' || step === 'roomSetup', alone = step === 'local' && mode === 'free';
-  document.getElementById('timeRow').classList.toggle('hidden', alone);
-  document.getElementById('colorRow2').classList.toggle('hidden', alone || setup);
-  document.getElementById('colorRow1').classList.toggle('hidden', setup);           // online everybody picks his own in the room
+  const setup = step === 'hostSetup' || step === 'roomSetup';
+  document.getElementById('timeRow').classList.toggle('hidden', step === 'local' && mode === 'free');
+  showColorRows(setup ? 0 : localCount());                 // online everybody picks his own in the room
   document.getElementById('colorDivider').classList.toggle('hidden', setup);
 
   if (step === 'home') {
@@ -3275,7 +3368,8 @@ document.querySelectorAll('[data-mode]').forEach(card => {
     card.classList.add('selected');
     mode = card.dataset.mode;
     document.getElementById('timeRow').classList.toggle('hidden', mode === 'free');
-    document.getElementById('colorRow2').classList.toggle('hidden', mode === 'free');
+    showColorRows(localCount());
+    applyColors();
     updateAspect();
   });
 });
@@ -3287,7 +3381,8 @@ function requireName() {
   if (cleanName(myName)) return true;
   nameInput.classList.add('needsName');
   nameInput.focus();
-  connStatus.textContent = 'Enter a nickname first';
+  if (connStatus.textContent !== NAG) beforeNag = connStatus.textContent;
+  connStatus.textContent = NAG;
   setTimeout(() => nameInput.classList.remove('needsName'), 1200);
   return false;
 }
@@ -3329,7 +3424,7 @@ const PALETTE = [
   { name: 'Pink',   hex: 0xee6fae, css: '#ee6fae' },
   { name: 'Yellow', hex: 0xf7c02f, css: '#f7c02f' }
 ];
-const playerColorIdx = [0, 1];          // picked in the menu, for playing on one computer
+const playerColorIdx = [0, 1, 2, 3];          // picked in the menu, for playing on one computer
 const wears = [0, 1, 2, 3];             // what each player has on now
 const SIDE_CSS = { 1: '#3f70d8', 2: '#e5483b' };      // a side of two has a colour of its own: blue and red
 
@@ -3344,29 +3439,34 @@ function paint(el, css) {
 }
 
 function applyColors() {
-  wears[0] = playerColorIdx[0]; wears[1] = playerColorIdx[1];
+  const n = Math.max(2, localCount());
+  // Two who chose the same colour while they weren't in one game: the later one gets another
+  for (let i = 2; i < n; i++) if (playerColorIdx.indexOf(playerColorIdx[i]) < i) playerColorIdx[i] = PALETTE.findIndex((c, k) => !playerColorIdx.includes(k));
+  playerColorIdx.forEach((c, i) => { wears[i] = c; });
   dress();
-  [1, 2].forEach(pn => {
+  [1, 2, 3, 4].forEach(pn => {
     document.querySelectorAll('#colorRow' + pn + ' .swatch').forEach((sw, idx) => {
       sw.classList.toggle('selected', playerColorIdx[pn-1] === idx);
-      sw.classList.toggle('taken', playerColorIdx[pn === 1 ? 1 : 0] === idx);
+      sw.classList.toggle('taken', playerColorIdx.some((c, i) => i < n && i !== pn - 1 && c === idx));
     });
   });
 }
 /* Shirts, and everything on the screen that has the colour of a player */
 function dress() {
   players.forEach((pl, i) => pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex));
+  [1, 2, 3, 4].forEach(n => {
+    const own = PALETTE[wears[n - 1]].css;
+    document.getElementById('frame' + n).style.borderColor = mode === '2v2' ? SIDE_CSS[teamOf(n)] : own;
+    paint(document.getElementById('label' + n), own);
+    document.getElementById('chargeFill' + n).style.background = PALETTE[wears[n === 1 && online ? myNum - 1 : n - 1]].css;
+  });
   [1, 2].forEach(t => {
     const own = PALETTE[wears[t - 1]].css, side = sideOf(t);
-    document.getElementById('frame' + t).style.borderColor = own;
-    paint(document.getElementById('label' + t), own);
     paint(document.getElementById('plate' + t), side.length > 1 ? SIDE_CSS[t] : side.length ? PALETTE[wears[side[0].num - 1]].css : own);
   });
-  document.getElementById('chargeFill1').style.background = PALETTE[wears[online ? myNum - 1 : 0]].css;
-  document.getElementById('chargeFill2').style.background = PALETTE[wears[1]].css;
 }
 
-[1, 2].forEach(pn => {
+[1, 2, 3, 4].forEach(pn => {
   let row = document.getElementById('colorRow' + pn);
   if (!row) return;
   let wrap = row.querySelector('.optWrap');
@@ -3378,7 +3478,7 @@ function dress() {
     sw.style.background = c.css;
     sw.title = c.name;
     sw.addEventListener('click', () => {
-      if (playerColorIdx[pn === 1 ? 1 : 0] === idx) return;
+      if (sw.classList.contains('taken')) return;
       playerColorIdx[pn-1] = idx;
       applyColors();
     });
@@ -3390,8 +3490,7 @@ if (IS_TOUCH) {
   setupTouchControls();
   document.getElementById('localText').textContent = 'Solo practice';
   // Split-screen needs two keyboards, so it isn't offered on a phone
-  const localDuel = document.querySelector('[data-mode="1v1"]');
-  if (localDuel) localDuel.classList.add('hidden');
+  document.querySelectorAll('[data-mode="1v1"], [data-mode="2v2"]').forEach(card => card.classList.add('hidden'));
   document.getElementById('touchUI').classList.add('hidden');   // until a match starts
 }
 
@@ -3405,30 +3504,25 @@ function setHudVisible(on) {
     if (ui) ui.classList.toggle('hidden', !on);
   }
   const duel = isDuel();
-  const split = mode === '1v1';        // split-screen chrome only for local duel
+  const n = online ? 1 : localCount(), split = n > 1;
   scoreboard.classList.toggle('hidden', !on || !duel);
   hudFree.classList.toggle('hidden', !on || duel);
   divider.classList.toggle('hidden', !on || !split);
-  document.getElementById('frame1').classList.toggle('hidden', !on || !split);
-  document.getElementById('frame2').classList.toggle('hidden', !on || !split);
-  document.getElementById('label1').classList.toggle('hidden', !on || !split);
-  document.getElementById('label2').classList.toggle('hidden', !on || !split);
-  document.getElementById('ch2').classList.toggle('hidden', !on || !split);
-  document.getElementById('chargeWrap2').classList.toggle('hidden', !on || !split);
-  document.getElementById('ch1').classList.toggle('hidden', !on);
+  document.getElementById('divider2').classList.toggle('hidden', !on || n < 4);
   document.getElementById('btnView').classList.toggle('hidden', !on);
   document.body.classList.toggle('duel', duel);
-  document.getElementById('chargeWrap1').classList.toggle('hidden', !on);
-  document.getElementById('dash1').classList.toggle('hidden', !on);
-  document.getElementById('dash2').classList.toggle('hidden', !on || !split);
+  document.body.classList.toggle('four', n > 2);
+  // Every picture has its own frame, name, crosshair, charge bar and boost. Side 1 has the left half, side 2 the right.
+  [1, 2, 3, 4].forEach(i => {
+    const at = split ? (i % 2 ? '25%' : '75%') : '50%';
+    ['frame', 'label'].forEach(id => document.getElementById(id + i).classList.toggle('hidden', !on || !split || i > n));
+    ['ch', 'chargeWrap', 'dash'].forEach(id => {
+      const el = document.getElementById(id + i);
+      el.classList.toggle('hidden', !on || i > n);
+      el.style.left = id === 'dash' ? 'calc(' + at + ' + ' + (n > 2 ? 142 : 158) + 'px)' : at;
+    });
+  });
   HUD.show(on);
-  // Crosshair / charge bar sit on the left half only in local split-screen
-  document.getElementById('ch1').style.left = split ? '25%' : '50%';
-  document.getElementById('chargeWrap1').style.left = split ? '25%' : '50%';
-  document.getElementById('dash1').style.left = split ? 'calc(25% + 158px)' : 'calc(50% + 158px)';
-  document.getElementById('dash2').style.left = 'calc(75% + 158px)';
-  document.getElementById('ch2').style.left = '75%';          // these two were left at the screen's edge
-  document.getElementById('chargeWrap2').style.left = '75%';
 }
 
 function requestLock() {
@@ -3640,11 +3734,14 @@ document.getElementById('playBtn').addEventListener('click', () => {
   state = 'starting';
   useSettings({ diff: currentWeightKey(), time: matchTimeChosen() });
   const def = buildMap(pickMapKey(mapChoice));
-  p2.body.visible = (mode === '1v1');
-  matchMode = '1v1';
+  players.forEach((pl, i) => { pl.active = i < Math.max(2, localCount()); pl.team = i % 2 + 1; pl.pad = null; });
+  players.forEach((pl, i) => { pl.body.visible = i < localCount(); });
+  matchMode = mode === '2v2' ? '2v2' : '1v1';
+  numWarned = false;
+  HUD.newMatch();
   applyColors();
-  // Obstacle density: full map in Free Play, leaner map in 1v1 (more will return for team modes)
-  extrasEnabled = (mode === 'free');
+  // Obstacle density: full map in Free Play and for four players, leaner map in 1v1
+  extrasEnabled = mode !== '1v1';
   extraMeshes.forEach(m => m.visible = extrasEnabled);
   startNewMatch();
   mainMenu.classList.add('hidden');
@@ -4308,6 +4405,13 @@ function updateScoreLabels() {
   });
 }
 
+/* What each player on this computer presses */
+function keyHelp(n) {
+  return n === 1 ? [['Move', [binds.forward, binds.left, binds.back, binds.right].map(keyName).join(' ')], ['Slap', 'Hold Left Click'], ['Jump', keyName(binds.jump)], ['Boost', keyName(binds.dash)]]
+    : n === 2 ? [['Move', 'Arrow keys'], ['Slap', 'Hold Right Shift'], ['Jump', 'Enter'], ['Boost', 'Right Ctrl']]
+    : n === 3 ? [['Move', 'I J K L'], ['Slap', 'Hold G'], ['Jump', 'H'], ['Boost', 'Y']]
+    : [['Move', 'Pad 8 4 5 6'], ['Slap', 'Hold Pad 0'], ['Jump', 'Pad Enter'], ['Boost', 'Pad +']];
+}
 function refreshControlsHint() {
   showView();                              // the on-screen hint shows the current key
   const el = document.getElementById('howToPlay');
@@ -4346,14 +4450,11 @@ function refreshControlsHint() {
     '<div class="howRow"><span class="howAction">' + action + '</span> ' +
     '<span class="howText">' + text + '</span></div>').join('');
 
-  // Player 2's split-screen keys are fixed, so they're shown for reference only
-  const p2 = document.getElementById('p2Keys');
-  if (p2) {
-    p2.innerHTML = [
-      ['Move', 'Arrow keys'], ['Jump', 'Enter'],
-      ['Boost', 'Right Ctrl'], ['Slap', 'Hold Right Shift']
-    ].map(([a, v]) => '<span class="p2Key">' + a + ' <b>' + v + '</b></span>').join('');
-  }
+  // The split-screen keys of the others are fixed, so they're shown for reference only
+  document.getElementById('p2Keys').innerHTML = [2, 3, 4].map(n => '<div class="p2Row"><b>Player ' + n + '</b>' +
+    keyHelp(n).map(([a, v]) => '<span class="p2Key">' + a + ' <b>' + v + '</b></span>').join('') + '</div>').join('') +
+    '<div class="p2Note">Player 4 uses the number pad, with Num Lock off. In 2 vs 2 you can also connect controllers: ' +
+    'the first is for player 4, then 3, then 2. Left stick moves, A jumps, X slaps, B boosts.</div>';
 }
 
 /* ================= SCORING ================= */
@@ -4512,7 +4613,7 @@ function floorWatchdog(dt) {
    been parked out of play for too long is returned to the centre of the room.
    Physics alone can't promise this for every alcove in every future map. */
 function activeLocalPlayers() {
-  return (mode === 'free') ? [p1] : [p1, p2];
+  return players.slice(0, localCount());
 }
 
 /* Somewhere with clear floor beneath it — dropping the balloon straight back onto
@@ -4677,7 +4778,7 @@ function updateBalloon(dt) {
     floorWatchdog(dt);
   }
   // Every computer looks after the bodies of its own players
-  (online ? [myPlayer()] : mode === 'free' ? [p1] : [p1, p2]).forEach(pl => { if (playerPushesBalloon(pl, dt) && !referee) tellPush(); });
+  (online ? [myPlayer()] : activeLocalPlayers()).forEach(pl => { if (playerPushesBalloon(pl, dt) && !referee) tellPush(); });
 
   /* Spin + damping + soft self-righting (heavy knot pulls down) */
   if (balloonAngVel.lengthSq() > 0.0001) {
@@ -4754,7 +4855,7 @@ function resolvePlayerBoxCollision(pl, box) {
 function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   // Update the boost tank first so this frame moves at the right speed
   const boostHeld = (!online || pl === myPlayer())
-    ? (!online && pl === p2 ? !!keys.ControlRight : (!!keys[binds.dash] || !!pl.touchBoost))
+    ? (!online && pl !== p1 ? !!keys[LOCAL_KEYS[pl.num].dash] || !!(pl.pad && pl.pad.dash) : (!!keys[binds.dash] || !!pl.touchBoost))
     : false;
   updateBoost(pl, boostHeld, dt);
 
@@ -4794,8 +4895,14 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
     }
   }
 
+  if (!online && pl.pad && (pl.pad.x || pl.pad.z)) {
+    move.addScaledVector(forward, pl.pad.z).addScaledVector(rightv, pl.pad.x);
+    analog = Math.min(1, Math.hypot(pl.pad.x, pl.pad.z));
+  }
+
   if (committed) move.set(0, 0, 0);              // no steering mid-dive or while getting up
   pl.moving = pl.moving || move.lengthSq() > 0;
+  if (pl.moving && mode === '2v2') HUD.moved(pl, dt);
   if (move.lengthSq() > 0) {
     const spd = PLAYER.speed * (pl.boosting ? DASH_MULT : 1) * analog;
     move.normalize().multiplyScalar(spd * dt);
@@ -4859,14 +4966,15 @@ function updatePlayers(dt) {
 
   movePlayer(p1, binds.forward, binds.back, binds.right, binds.left, keys[binds.jump], dt);
 
-  if (mode === '1v1') {
-    const eye2 = p2.pos.clone(); eye2.y += PLAYER.height;
-    const toB = balloon.position.clone().sub(eye2);
-    p2.yaw = Math.atan2(-toB.x, -toB.z);
-    p2.pitch = Math.atan2(toB.y, Math.hypot(toB.x, toB.z));
-    p2.pitch = Math.max(-1.35, Math.min(1.35, p2.pitch));
-    movePlayer(p2, 'ArrowUp', 'ArrowDown', 'ArrowRight', 'ArrowLeft', false, dt);
-  }
+  readPads();
+  keyPlayers().forEach(pl => {
+    const eye = pl.pos.clone(), k = LOCAL_KEYS[pl.num]; eye.y += PLAYER.height;
+    const toB = balloon.position.clone().sub(eye);
+    pl.yaw = Math.atan2(-toB.x, -toB.z);
+    pl.pitch = Math.atan2(toB.y, Math.hypot(toB.x, toB.z));
+    pl.pitch = Math.max(-1.35, Math.min(1.35, pl.pitch));
+    movePlayer(pl, k.forward, k.back, k.right, k.left, false, dt);
+  });
 }
 
 /* Third person: over the right shoulder, so the player never hides the crosshair */
@@ -4955,8 +5063,8 @@ function setCamera(cam, pl) {
 }
 
 /* ================= MAIN LOOP ================= */
-const chargeFill1 = document.getElementById('chargeFill1');
-const chargeFill2 = document.getElementById('chargeFill2');
+const chargeFills = [1, 2, 3, 4].map(n => document.getElementById('chargeFill' + n)), [chargeFill1] = chargeFills;
+const dashRings = [1, 2, 3, 4].map(n => document.getElementById('dash' + n));
 
 let last = performance.now();
 
@@ -5015,14 +5123,13 @@ function stepGame(dt) {
     for (const pl of players) {
       if (pl.charging) pl.charge = Math.min(1, pl.charge + dt / CHARGE_TIME);
     }
-    // Online: bar 1 is MY bar whichever player I am. Local split-screen keeps 1=P1, 2=P2.
-    const bar1Player = online ? myPlayer() : p1;
-    chargeFill1.style.width = (bar1Player.charge * 100) + '%';
-    chargeFill2.style.width = (p2.charge * 100) + '%';
+    // Online: bar 1 is MY bar whichever player I am. On a split screen everybody has his own.
+    const shown = online ? [myPlayer()] : activeLocalPlayers();
+    shown.forEach((pl, i) => { chargeFills[i].style.width = (pl.charge * 100) + '%'; });
 
     // Dash indicators: lightning when ready, countdown while cooling
-    [[bar1Player, 'dash1'], [p2, 'dash2']].forEach(([pl, id]) => {
-      const el = document.getElementById(id);
+    shown.forEach((pl, i) => {
+      const el = dashRings[i];
       const fill = el.querySelector('.dashFill');
       const secs = el.querySelector('.dashSecs');
       const CIRC = 201;                       // circumference of the r=32 ring
@@ -5118,34 +5225,32 @@ function draw() {
     players.forEach(pl => { pl.body.visible = !!pl.active; });
     drawView(myCamera(), myPlayer(), 0, w, h);
     pointAt(0, myCamera(), myPlayer(), 0, w, h);
-  } else if (mode === '1v1') {
-    players.forEach((pl, i) => { pl.body.visible = i < 2; });
-    drawView(camera1, p1, 0, w/2, h);
-    renderer.shadowMap.autoUpdate = !p1.rig;     // both halves share the same shadows
-    drawView(camera2, p2, w/2, w/2, h);
-    renderer.shadowMap.autoUpdate = true;
-    pointAt(0, camera1, p1, 0, w/2, h);
-    pointAt(1, camera2, p2, w/2, w/2, h);
   } else {
-    players.forEach((pl, i) => { pl.body.visible = i === 0; });
-    drawView(camera1, p1, 0, w, h);
-    pointAt(0, camera1, p1, 0, w, h);
+    const mine = activeLocalPlayers();
+    players.forEach((pl, i) => { pl.body.visible = i < mine.length; });
+    mine.forEach((pl, i) => {
+      const [x, y, vw, vh] = viewRect(i);
+      if (i) renderer.shadowMap.autoUpdate = !p1.rig;     // all the pictures share the same shadows
+      drawView(cameras[i], pl, x, vw, vh, h - y - vh);
+    });
+    renderer.shadowMap.autoUpdate = true;
+    mine.forEach((pl, i) => { const [x, y, vw, vh] = viewRect(i); pointAt(i, cameras[i], pl, x, vw, vh, y); });
   }
 }
 /* The arrow to the balloon, and a crosshair that lights up when a hit would meet it */
-const crosshairs = [document.getElementById('ch1'), document.getElementById('ch2')];
-function pointAt(i, cam, pl, x, w, h) {
-  HUD.point(i, cam, pl, x, w, h);
-  const hot = state === 'playing' && !balloonDown && roundPause <= 0 && mayHit(pl.num) && !!aimOf(pl, pl === p2 && !online ? null : cam);
+const crosshairs = [1, 2, 3, 4].map(n => document.getElementById('ch' + n));
+function pointAt(i, cam, pl, x, w, h, y = 0) {
+  HUD.point(i, cam, pl, x, w, h, y);
+  const hot = state === 'playing' && !balloonDown && roundPause <= 0 && mayHit(pl.num) && !!aimOf(pl, pl !== p1 && !online ? null : cam);
   if (crosshairs[i].hot !== hot) { crosshairs[i].hot = hot; crosshairs[i].classList.toggle('hot', hot); }
 }
 
 /* One player's picture: the world from his camera, and in first person his own hands on top */
-function drawView(cam, pl, x, w, h) {
+function drawView(cam, pl, x, w, h, y = 0) {          // y: from the bottom of the screen
   const third = thirdPerson();
   setCamera(cam, pl);
-  renderer.setViewport(x, 0, w, h);
-  renderer.setScissor(x, 0, w, h);
+  renderer.setViewport(x, y, w, h);
+  renderer.setScissor(x, y, w, h);
   const hide = !third || pl.camInside;
   if (pl.rig) pl.rig.ghost(hide);                  // not drawn, but he still throws a shadow
   else pl.body.visible = !hide;
@@ -5269,16 +5374,11 @@ function updateAspect() {
   if (online) {
     camera1.aspect = innerWidth/innerHeight;
     camera2.aspect = innerWidth/innerHeight;
-  } else if (mode === '1v1') {
-    camera1.aspect = (innerWidth/2)/innerHeight;
-    camera2.aspect = (innerWidth/2)/innerHeight;
   } else {
-    camera1.aspect = innerWidth/innerHeight;
+    const [, , w, h] = viewRect(0);
+    cameras.forEach(cam => { cam.aspect = w / h; });
   }
-  camera1.fov = settings.fov;
-  camera2.fov = settings.fov;
-  camera1.updateProjectionMatrix();
-  camera2.updateProjectionMatrix();
+  cameras.forEach(cam => { cam.fov = settings.fov; cam.updateProjectionMatrix(); });
 }
 document.querySelectorAll('.modeCard').forEach(c => c.addEventListener('click', updateAspect));
 updateAspect();

@@ -16,7 +16,7 @@ export default async function (env, R) {
         if (typeof setView === 'function') setView(v);
         mode = m;
         buildMap(k);
-        extrasEnabled = m === 'free';
+        extrasEnabled = m !== '1v1';
         extraMeshes.forEach(x => {
           x.visible = extrasEnabled;
         });
@@ -42,9 +42,10 @@ export default async function (env, R) {
       ['free', 'first', 'first person'],
       ['free', 'third', 'from behind'],
       ['1v1', 'first', 'split screen'],
+      ['2v2', 'first', 'four pictures'],
     ]) {
       const r = await count(k, m, v),
-        split = m === '1v1' ? 1.8 : 1;
+        split = m === '1v1' ? 1.8 : m === '2v2' ? 3.4 : 1;
       if (r.art)
         R.ok(
           `${k}, ${name}: light to draw`,
