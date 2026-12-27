@@ -3307,7 +3307,7 @@ const playBtn = document.getElementById('playBtn');
 const menuBackBtn = document.getElementById('menuBackBtn');
 
 function showColorRows(n) {
-  mainMenu.dataset.mode = mode;
+  mainMenu.dataset.split = localCount();
   [1, 2, 3, 4].forEach(i => document.getElementById('colorRow' + i).classList.toggle('hidden', i > n));
 }
 function showMenuStep(step) {

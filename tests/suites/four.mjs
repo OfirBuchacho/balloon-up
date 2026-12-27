@@ -9,6 +9,11 @@ export default async function (env, R) {
     }),
     S = () => p.evaluate(() => T.snap()),
     pills = () => p.evaluate(() => [...document.querySelectorAll('.turnPill')].map(e => (e.classList.contains('hidden') ? '' : e.textContent)));
+  await p.click('.modeCard[data-place="local"]');
+  const chosen = () => p.evaluate(() => [...document.querySelectorAll('.modeCard.selected')].map(c => c.dataset.mode + ' ' + mode).join());
+  R.ok('LOCAL starts with free play chosen', (await chosen()) === 'free free', await chosen());
+  await p.click('.modeCard[data-mode="2v2"]');
+  R.ok('one card is chosen at a time', (await chosen()) === '2v2 2v2', await chosen());
   await playLocal(p, { mode: '2v2', map: 'living', time: 300 });
   await p.evaluate(() => T.freeze());
   let s = await S();
