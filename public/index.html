@@ -73,7 +73,7 @@
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">AIR</span>
+  <span class="dashWord">ENERGY</span><span class="gifts"></span>
 </div>
 <div id="dash2" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
@@ -82,7 +82,7 @@
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">AIR</span>
+  <span class="dashWord">ENERGY</span><span class="gifts"></span>
 </div>
 <div id="dash3" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
@@ -91,7 +91,7 @@
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">AIR</span>
+  <span class="dashWord">ENERGY</span><span class="gifts"></span>
 </div>
 <div id="dash4" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
@@ -100,7 +100,7 @@
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">AIR</span>
+  <span class="dashWord">ENERGY</span><span class="gifts"></span>
 </div>
 
 <!-- MAIN MENU: the column on the left (on a phone: the whole width). The players stand in the free "spot", see js/stage.js -->
@@ -1708,9 +1708,9 @@ const Sound = (() => {
       tone({ freq: 700 + step * 90, dur: 0.09, type: 'square', gain: 0.07 });
       tone({ freq: 1050 + step * 120, dur: 0.11, type: 'square', gain: 0.05, delay: 0.06 });
     },
-    pop(loud, gold) {                // a little balloon
+    take(loud, kind) {               // an item: a snack crunches, the special ones ring
       noise({ dur: 0.05, gain: 0.20 * loud, freq: 2400 });
-      (gold ? [784, 988, 1319] : [784, 1175]).forEach((freq, i) => tone({ freq, dur: 0.08, type: 'triangle', gain: 0.09 * loud, delay: 0.03 + i * 0.05 }));
+      ({ snack: [784, 1175], gold: [784, 988, 1319], jump: [587, 880, 1175], dash: [880, 1175, 1760], slap: [392, 523, 784, 1047] })[kind].forEach((freq, i) => tone({ freq, dur: 0.08, type: 'triangle', gain: 0.09 * loud, delay: 0.03 + i * 0.05 }));
     },
     jumpAgain() {
       noise({ dur: 0.16, gain: 0.06, freq: 900, sweepTo: 2600 });
@@ -2074,7 +2074,7 @@ function makePlayer(slot, color) {
     pos: new THREE.Vector3(sp.x, 0, sp.z), vy: 0, onGround: true,
     yaw: sp.yaw, pitch: 0, slapTimer: 0, punchAnim: 0,
     charging: false, charge: 0, dashTimer: 0,
-  diveTimer: 0, diveCd: 0, getUpTimer: 0, boost: 0.5, boosting: false, dashDir: null, jumped: false, over: 0, diveDir: new THREE.Vector3(0, 0, -1),
+  diveTimer: 0, diveCd: 0, getUpTimer: 0, boost: 0.5, boosting: false, gift: { jump: 0, dash: 0, slap: 0 }, dashDir: null, jumped: false, over: 0, diveDir: new THREE.Vector3(0, 0, -1),
     active: slot < 2,
     body: makeBody(color)
   };
@@ -2093,11 +2093,11 @@ function activePlayers() { return players.filter(p => p.active); }
 function playerByNum(n) { return players[n - 1]; }
 
 const isMine = pl => !online || pl === myPlayer();
-function noAir(pl) { if (isMine(pl)) { HUD.no(pl, 'NO AIR · pop the little balloons'); Sound.noAir(); } }
+function noAir(pl) { if (isMine(pl)) { HUD.no(pl, 'NO ENERGY · grab a snack'); Sound.noAir(); } }
 
 function tryDash(pl) {
   if (pl.dashTimer > 0 || pl.diveTimer > 0 || pl.getUpTimer > 0 || roundPause > 0 || !begun()) return;
-  if (!AIR.spend(pl)) { noAir(pl); return; }
+  if (!AIR.free(pl, 'dash') && !AIR.spend(pl)) { noAir(pl); return; }
   pl.dashTimer = DASH_TIME;
   pl.dashDir = null;                      // movePlayer knows which way he is going
   pl.boosting = true;
@@ -2106,7 +2106,7 @@ function tryDash(pl) {
 /* Once in the air, until he lands */
 function jumpAgain(pl) {
   if (pl.onGround || pl.jumped || pl.diveTimer > 0 || pl.getUpTimer > 0 || roundPause > 0) return;
-  if (!AIR.spend(pl)) { noAir(pl); return; }
+  if (!AIR.free(pl, 'jump') && !AIR.spend(pl)) { noAir(pl); return; }
   pl.jumped = true;
   pl.vy = JUMP_AGAIN;
   AIR.burst(pl.pos.x, pl.pos.y + 0.1, pl.pos.z, null, 6, 2);
@@ -2317,12 +2317,12 @@ function swingArm(pl) {
   ART.swing(pl, near && scoopFactor(pl) > 0 ? 'scoop' : 'slap');
 }
 
-/* Fully charged and held on: the next hit takes two puffs and flies like nothing else */
-const isSuper = pl => pl.charging && pl.over >= SUPER_HOLD && AIR.has(pl, SUPER_COST);
+/* Fully charged and held on: the next hit takes two puffs and flies like nothing else. With the red hand every hit does, once */
+const isSuper = pl => pl.charging && pl.gift.slap > 0 || pl.charging && pl.over >= SUPER_HOLD && AIR.has(pl, SUPER_COST);
 
 function releaseSlap(pl, cam) {
   if (!pl.charging) return;
-  const mighty = isSuper(pl), power = (POWER_MIN + (POWER_MAX - POWER_MIN) * pl.charge) * (mighty ? SUPER_MULT : 1);
+  const mighty = isSuper(pl), power = (POWER_MIN + (POWER_MAX - POWER_MIN) * (mighty ? 1 : pl.charge)) * (mighty ? SUPER_MULT : 1);
   pl.charging = false;
   pl.charge = 0;
   if (roundPause > 0 || pl.slapTimer > 0) return;
@@ -2345,7 +2345,7 @@ function releaseSlap(pl, cam) {
   // Seen and heard at once, on the computer of whoever did it
   spawnImpact(balloon.position, power);
   addShake(0.10 + power * 0.09);
-  if (mighty) { AIR.spend(pl, SUPER_COST); superHit(); addShake(0.25); }
+  if (mighty) { if (!AIR.free(pl, 'slap')) AIR.spend(pl, SUPER_COST); superHit(); addShake(0.25); }
   if (hit.scooped) {
     AIR.gain(pl);                                          // a save gives a puff back
     Sound.scoop(hit.scoop);
@@ -4450,12 +4450,14 @@ function refreshControlsHint() {
     ['Look',   'Move the mouse'],
     ['Slap',   'Hold <span class="howKey">Left Click</span> to charge, release to hit. ' +
                'A longer charge sends the balloon further.'],
-    ['Jump',   k(binds.jump) + '. Press it again in the air for a second jump (1 puff of air).'],
+    ['Jump',   k(binds.jump) + '. Press it again in the air for a second jump (1 energy).'],
     ['View',   k(binds.view) + ' switches between first person (your own hands) and third person (from behind).'],
-    ['Air',    'Run through the little balloons to fill your tank, up to 4 puffs. A gold one hangs high and holds two. ' +
-               'A save gives you one as well. Only the first puff comes back by itself.'],
-    ['Dash',   k(binds.dash) + ' throws you forward the way you are going (1 puff).'],
-    ['Super slap', 'Keep holding after the bar is full until it turns gold. The hit takes 2 puffs and flies across the room.'],
+    ['Energy', 'Grab snacks to fill your tank, up to 4. The golden doughnut hangs high and gives two. ' +
+               'A save gives you one as well. Only the first one comes back by itself.'],
+    ['Items',  'Blue winged shoe: three second jumps for free. Green flash: three dashes for free. ' +
+               'Red hand: your next hit is a super slap.'],
+    ['Dash',   k(binds.dash) + ' throws you forward the way you are going (1 energy).'],
+    ['Super slap', 'Keep holding after the bar is full until it turns gold. The hit takes 2 energy and flies across the room.'],
     ['Save',   'A balloon below chest height is scooped upward automatically — ' +
                'you cannot spike it into the floor by mistake.'],
     ['Dive',   'Aim down and press ' + k(binds.dash) +
@@ -5101,6 +5103,7 @@ function setCamera(cam, pl) {
 
 /* ================= MAIN LOOP ================= */
 const chargeFills = [1, 2, 3, 4].map(n => document.getElementById('chargeFill' + n)), [chargeFill1] = chargeFills;
+const touchUI = document.getElementById('touchUI');
 const dashRings = [1, 2, 3, 4].map(n => document.getElementById('dash' + n));
 
 let last = performance.now();
@@ -5182,14 +5185,26 @@ function stepGame(dt) {
         el.querySelector('.dashSecs').textContent = text;
         el.classList.toggle('empty', !puffs);
       }
+      const gift = pl.gift, has = gift.jump + ' ' + gift.dash + ' ' + gift.slap;
+      if (el.has !== has) {                                // what he got from the special items
+        el.has = has;
+        el.querySelector('.gifts').innerHTML = (gift.slap ? '<b class="slap">SUPER SLAP</b>' : '') + (gift.jump ? '<b class="jump">JUMP ×' + gift.jump + '</b>' : '') +
+          (gift.dash ? '<b class="dash">DASH ×' + gift.dash + '</b>' : '');
+      }
       if (IS_TOUCH && pl === myPlayer()) {
+        if (touchUI.has !== has) {
+          touchUI.has = has;
+          ['Jump', 'Dash', 'Slap'].forEach(w => document.getElementById('btn' + w).classList.toggle('gift', gift[w.toLowerCase()] > 0));
+          document.getElementById('btnJump').textContent = gift.jump ? 'JUMP ×' + gift.jump : 'JUMP';
+          document.getElementById('btnDash').firstChild.textContent = gift.dash ? 'DASH ×' + gift.dash : 'DASH';
+        }
         const pips = document.getElementById('dashAir');
         if (pips.dataset.n !== text) {
           pips.dataset.n = text;
           pips.innerHTML = [0, 1, 2, 3].map(k => '<i' + (k < puffs ? ' class="on"' : '') + '></i>').join('');
-          document.getElementById('btnDash').classList.toggle('disabled', !puffs);
+          document.getElementById('btnDash').classList.toggle('disabled', !puffs);      // a gift still works, see .gift
         }
-        const s = document.getElementById('btnSlap'), word = isSuper(pl) ? 'SUPER!' : 'SLAP';
+        const s = document.getElementById('btnSlap'), word = isSuper(pl) || gift.slap ? 'SUPER!' : 'SLAP';
         if (s.textContent !== word) s.textContent = word;
       }
       if (pl.gained) {

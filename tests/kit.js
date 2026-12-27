@@ -203,7 +203,7 @@ window.T = (() => {
       return r;
     },
   };
-  /* The little balloons hang at random places. The suites that aren't about them play without. */
+  /* The items hang at random places. The suites that aren't about them play without. */
   if (typeof AIR !== 'undefined') AIR.on = false;
   return kit;
 })();

@@ -353,6 +353,11 @@ body.duel #awardFeed { top: 190px; }
 .dashInd .dashIcon { display: none; }
 .dashInd .dashSecs { font: 400 34px/1 var(--big); color: #fff; }
 .dashInd .dashWord { position: absolute; left: 50%; transform: translateX(-50%); bottom: -18px; padding: 1px 8px; background: var(--cream); font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+/* what the special items gave, in the colour they glow in */
+.dashInd .gifts { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.gifts b { clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); padding: 3px 11px 2px; font: 400 17px/1.2 var(--big); white-space: nowrap; color: var(--ink); animation: giftIn 0.35s ease-out; }
+.gifts .jump { background: #4fdcff; } .gifts .dash { background: #9bef4c; } .gifts .slap { background: #f03a34; color: #fff; }
+@keyframes giftIn { from { transform: scale(1.7); } }
 .dashInd.empty .dashFill { stroke: #a9b5b0; }
 .dashInd.ready { animation: dashPop 0.5s ease-out; }
 @keyframes dashPop { 45% { transform: translateX(-50%) scale(1.3); filter: brightness(1.5); } }
@@ -411,7 +416,10 @@ body.four #awardFeed { display: none; }                                  /* styl
 #dashAir i { width: 11px; height: 11px; background: #0003; clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%); }
 #dashAir i.on { background: var(--tealD); }
 .touchBtn.charging { --c: #ff8a34; }
-.touchBtn.disabled { opacity: 0.45; }
+.touchBtn.disabled:not(.gift) { opacity: 0.45; }
+#btnJump.gift { filter: drop-shadow(0 0 9px #2fd8ff) drop-shadow(0 0 3px #2fd8ff); }
+#btnDash.gift { filter: drop-shadow(0 0 9px #7dea2c) drop-shadow(0 0 3px #7dea2c); }
+#btnSlap.gift { filter: drop-shadow(0 0 12px #ff2e2e) drop-shadow(0 0 4px #fff); }
 
 @media (max-aspect-ratio: 1/1) { .menu:not([data-step="home"]) .logo { display: none; } }          /* the players need the room */
 
@@ -550,7 +558,7 @@ body.four #awardFeed { display: none; }                                  /* styl
   #lobbyRoom .spot { flex-basis: 60px; }
 }
 @media (max-width: 900px), (pointer: coarse) {
-  .dashInd { display: none; }          /* the DASH button shows the air */
+  .dashInd { display: none; }          /* the buttons show it */
   .chargeWrap { bottom: 148px; width: 140px; height: 22px; }
   #scoreboard { top: calc(12px + env(safe-area-inset-top)); }
   #scoreRow { gap: 4px; }

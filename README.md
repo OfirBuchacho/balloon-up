@@ -20,10 +20,11 @@ How it got here, step by step: [HISTORY.md](HISTORY.md) (Hebrew).
 - Nobody touches a serve → 10 seconds come off the match clock.
 - First to 5 points, or whoever leads when time runs out. A tie goes to overtime.
 
-## Air
+## Energy and items
 
 - Everybody has a tank of 4 puffs and starts with 2. Only the first puff comes back by itself.
-- Run through the little balloons around the room for a puff each. A gold one hangs high and holds two. A save gives one as well.
+- A snack gives one puff, the golden doughnut hangs high and gives two. A save gives one as well.
+- Winged shoe (glows light blue): 3 free second jumps. Flash (green): 3 free dashes. Red hand: the next hit is a super slap.
 - A dash, a second jump and a dive cost 1 puff. Keep holding a fully charged slap until the bar turns gold: a super slap, for 2.
 
 ## Controls
