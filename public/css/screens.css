@@ -353,11 +353,25 @@ body.duel #awardFeed { top: 190px; }
 .dashInd .dashIcon { display: none; }
 .dashInd .dashSecs { font: 400 34px/1 var(--big); color: #fff; }
 .dashInd .dashWord { position: absolute; left: 50%; transform: translateX(-50%); bottom: -18px; padding: 1px 8px; background: var(--cream); font-size: 12px; font-weight: 700; letter-spacing: 1px; }
-/* what the special items gave, in the colour they glow in */
-.dashInd .gifts { position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 4px; }
-.gifts b { clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); padding: 3px 11px 2px; font: 400 17px/1.2 var(--big); white-space: nowrap; color: var(--ink); animation: giftIn 0.35s ease-out; }
-.gifts .jump { background: #4fdcff; } .gifts .dash { background: #9bef4c; } .gifts .slap { background: #f03a34; color: #fff; }
-@keyframes giftIn { from { transform: scale(1.7); } }
+/* what a player has from the items, at the bottom right of his picture */
+.gifts { position: fixed; right: 16px; bottom: 16px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+body.split .gifts.at1, body.split .gifts.at3 { right: calc(50% + 14px); }
+body.split .gift .say { display: none; }             /* no room for words beside the tank */
+body.split .gift { padding-right: 10px; }
+body.four .gifts { transform: scale(0.8); transform-origin: 100% 100%; bottom: 10px; }
+body.four .gifts.at1, body.four .gifts.at2 { bottom: calc(50% + 10px); }
+.gift { --o: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%); display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; background: var(--cream); color: var(--ink);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+.gift .token { width: 46px; height: 46px; padding: 9px; background: var(--g); color: #fff; clip-path: var(--o); box-shadow: inset 0 0 0 40px #0003; }
+.gift .token svg { display: block; width: 100%; height: 100%; }
+.gift .say { font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+.gift .say i { display: block; width: 96px; height: 8px; margin-top: 5px; background: #0002; }
+.gift .say u { display: block; height: 100%; background: var(--g); transform-origin: 0 50%; }
+.gift b { min-width: 24px; text-align: right; font: 400 27px/1 var(--big); }
+.gift.new { animation: giftIn 0.35s ease-out; }
+.gift.soon { animation: giftOut 0.25s infinite alternate; }
+@keyframes giftIn { from { transform: scale(1.25); filter: brightness(1.5); } }
+@keyframes giftOut { to { opacity: 0.45; } }
 .dashInd.empty .dashFill { stroke: #a9b5b0; }
 .dashInd.ready { animation: dashPop 0.5s ease-out; }
 @keyframes dashPop { 45% { transform: translateX(-50%) scale(1.3); filter: brightness(1.5); } }
@@ -416,10 +430,10 @@ body.four #awardFeed { display: none; }                                  /* styl
 #dashAir i { width: 11px; height: 11px; background: #0003; clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%); }
 #dashAir i.on { background: var(--tealD); }
 .touchBtn.charging { --c: #ff8a34; }
-.touchBtn.disabled:not(.gift) { opacity: 0.45; }
-#btnJump.gift { filter: drop-shadow(0 0 9px #2fd8ff) drop-shadow(0 0 3px #2fd8ff); }
-#btnDash.gift { filter: drop-shadow(0 0 9px #7dea2c) drop-shadow(0 0 3px #7dea2c); }
-#btnSlap.gift { filter: drop-shadow(0 0 12px #ff2e2e) drop-shadow(0 0 4px #fff); }
+.touchBtn.disabled:not(.lit) { opacity: 0.45; }
+#btnJump.lit { filter: drop-shadow(0 0 9px #2fd8ff) drop-shadow(0 0 3px #2fd8ff); }
+#btnDash.lit { filter: drop-shadow(0 0 9px #7dea2c) drop-shadow(0 0 3px #7dea2c); }
+#btnSlap.lit { filter: drop-shadow(0 0 12px #ff2e2e) drop-shadow(0 0 4px #fff); }
 
 @media (max-aspect-ratio: 1/1) { .menu:not([data-step="home"]) .logo { display: none; } }          /* the players need the room */
 
@@ -559,6 +573,10 @@ body.four #awardFeed { display: none; }                                  /* styl
 }
 @media (max-width: 900px), (pointer: coarse) {
   .dashInd { display: none; }          /* the buttons show it */
+  .gift { padding: 4px 9px 4px 4px; gap: 7px; }
+  .gift .token { width: 34px; height: 34px; padding: 7px; }
+  .gift .say { display: none; }
+  .gift b { font-size: 21px; min-width: 18px; }
   .chargeWrap { bottom: 148px; width: 140px; height: 22px; }
   #scoreboard { top: calc(12px + env(safe-area-inset-top)); }
   #scoreRow { gap: 4px; }
@@ -579,6 +597,9 @@ body.four #awardFeed { display: none; }                                  /* styl
   body.duel #timingMsg { top: 108px; }
   .awardItem { font-size: 13px; padding: 4px 10px; }
   .nameTag { font-size: 14px; padding: 3px 9px 2px; }
+}
+@media (pointer: coarse) {
+  .gifts { right: calc(250px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); gap: 6px; }       /* beside the buttons */
 }
 @media (pointer: coarse) {              /* on a phone the view button sits under the pause button */
   #btnView { left: auto; bottom: auto; right: calc(14px + env(safe-area-inset-right)); top: calc(72px + env(safe-area-inset-top)); width: 50px; height: 52px; padding: 0 0 6px; justify-content: center; --k: 22%; touch-action: none; }

@@ -23,8 +23,8 @@ How it got here, step by step: [HISTORY.md](HISTORY.md) (Hebrew).
 ## Energy and items
 
 - Everybody has a tank of 4 puffs and starts with 2. Only the first puff comes back by itself.
-- A snack gives one puff, the golden doughnut hangs high and gives two. A save gives one as well.
-- Winged shoe (glows light blue): 3 free second jumps. Flash (green): 3 free dashes. Red hand: the next hit is a super slap.
+- A snack on the floor gives one puff. A save gives one as well.
+- The tokens work for some seconds, the badge shows how long: blue shoe, free second jumps; green flash, free dashes; red hand, every hit is a super slap; gold doughnut (high up), the tank stays full.
 - A dash, a second jump and a dive cost 1 puff. Keep holding a fully charged slap until the bar turns gold: a super slap, for 2.
 
 ## Controls

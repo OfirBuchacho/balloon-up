@@ -102,6 +102,8 @@ export default async function (env, R) {
   R.ok('holding on after a full charge makes a super slap for two puffs', !hit[0].ready && hit[1].ready && hit[1].v > hit[0].v * 1.35 && hit[1].tank === 0.5, hit.map(h => r2(h.v)));
   R.ok('without the air it stays an ordinary full slap', !hit[2].ready && near(hit[2].v, hit[0].v, 1.5) && hit[2].tank === 0.25);
   const gifts = await V(() => {
+    const r1 = v => Math.round(v * 10) / 10;
+    T.shown2 = k => !document.querySelectorAll('.gifts.at1 .gift')[['gold', 'jump', 'dash', 'slap'].indexOf(k)].classList.contains('hidden');
     const take = kind => {                                 // the next one that appears is of this kind
       AIR.reset();
       AIR.on = true;
@@ -109,41 +111,63 @@ export default async function (env, R) {
       for (let i = 0; i < 400 && !AIR.list.some(m => m.kind === kind); i++) { AIR.reset(); T.pin(0, 7, 0); T.step(7); }
       const m = AIR.list.find(q => q.kind === kind);
       AIR.on = false;
-      T.put(p1, m.x, m.base, m.z);
+      T.put(p1, m.x, Math.max(m.base, m.y - 1), m.z);
       p1.boost = 0;
       T.step(1);
       return { ...p1.gift };
     };
-    const out = { jump: take('jump') };
+    const out = { all: {} };
+    for (const k of ['gold', 'jump', 'dash', 'slap']) {
+      const got = take(k);
+      out.all[k] = { t: r1(got[k]), badge: T.shown2(k), tank: p1.boost };
+      T.step(Math.round((AIR.LASTS[k] + 0.1) * 60));
+      out.all[k].after = p1.gift[k];
+      out.all[k].gone = !T.shown2(k);
+    }
+    take('jump');
     T.put(p1, 0, 0, 7, 0);
     p1.boost = 0;
     hop(p1);
     T.step(10);
     hop(p1);
-    out.rose = p1.vy > 5 && p1.gift.jump === 2;
-    out.dash = take('dash');
+    out.rose = p1.vy > 5 && p1.boost < 0.05;
+    take('dash');
+    T.put(p1, 0, 0, 7, 0);
     p1.boost = 0;
     tryDash(p1);
-    out.dashed = p1.dashTimer > 0 && p1.gift.dash === 2;
-    out.slap = take('slap');
-    resetPositions();
-    T.fresh();
-    T.put(p1, 0, 0, 8, 0, 0.1);
-    p1.boost = 0;
-    const a = T.ahead(p1, 1.6);
-    startCharge(p1);
-    T.free();
-    T.ball(...a);
-    setCamera(camera1, p1);
-    camera1.updateMatrixWorld();
-    releaseSlap(p1, camera1);
-    out.v = balloonVel.length();
-    out.left = p1.gift.slap;
+    out.dashed = p1.dashTimer > 0;
+    T.step(20);
+    tryDash(p1);
+    out.rest = !(p1.dashTimer > 0);
+    T.step(16);
+    tryDash(p1);
+    out.again = p1.dashTimer > 0;
+    take('gold');
+    T.put(p1, 0, 0, 7, 0);
+    tryDash(p1);
+    out.full = p1.boost;
+    take('slap');
+    out.v = [0, 1].map(() => {
+      resetPositions();
+      T.fresh();
+      T.put(p1, 0, 0, 8, 0, 0.1);
+      p1.boost = 0;
+      const a = T.ahead(p1, 1.6);
+      startCharge(p1);
+      T.free();
+      T.ball(...a);
+      setCamera(camera1, p1);
+      camera1.updateMatrixWorld();
+      releaseSlap(p1, camera1);
+      return balloonVel.length();
+    });
     return out;
   });
-  R.ok('the winged shoe gives three second jumps for nothing', gifts.jump.jump === 3 && gifts.rose, gifts.jump);
-  R.ok('the flash gives three dashes for nothing', gifts.dash.dash === 3 && gifts.dashed, gifts.dash);
-  R.ok('the red hand makes the next hit a super slap at once, a single time', gifts.slap.slap === 1 && gifts.v > hit[0].v * 1.35 && gifts.left === 0, r2(gifts.v));
+  R.ok('every token works for its time, with a badge as long', Object.values(gifts.all).every(g => g.t > 5 && g.badge && g.after === 0 && g.gone), gifts.all);
+  R.ok('the shoe: second jumps for nothing', gifts.rose);
+  R.ok('the flash: dashes for nothing, with a short rest between them', gifts.dashed && gifts.rest && gifts.again);
+  R.ok('the doughnut: the tank is full and stays full', gifts.all.gold.tank === 1 && gifts.full === 1);
+  R.ok('the red hand: every hit is a super slap at once', gifts.v.every(v => v > hit[0].v * 1.35), gifts.v.map(r2));
   const save = await V(() => {
     resetPositions();
     T.fresh();

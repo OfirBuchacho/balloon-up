@@ -9,7 +9,7 @@ const HUD = (() => {
   const pills = [0, 1, 2, 3].map(() => el('turnPill hidden'));
   let on = false;
   const views = () => (mode === 'free' ? [] : online ? [myPlayer()] : activeLocalPlayers());
-  hud.show = visible => { on = visible; if (!on) { pills.forEach(p => p.classList.add('hidden')); marks.forEach(hide); } hud.keys(); hud.turn(); };
+  hud.show = visible => { on = visible; shelves.forEach((s, i) => s.shelf.classList.toggle('hidden', !on || i >= (online ? 1 : localCount()))); if (!on) { pills.forEach(p => p.classList.add('hidden')); marks.forEach(hide); } hud.keys(); hud.turn(); };
   hud.turn = () => {
     const mine = on ? views() : [];
     pills.forEach((pill, i) => {
@@ -35,6 +35,28 @@ const HUD = (() => {
     });
   };
   hud.moved = (pl, dt) => { const i = pl.num - 1; if (learned[i] < 1.2 && (learned[i] += dt) >= 1.2) hud.keys(); };
+  /* What he has from the items, and for how long: badges at the bottom right of his picture */
+  const LIST = ['gold', 'jump', 'dash', 'slap'], NAMES = { gold: 'FULL ENERGY', jump: 'FREE JUMPS', dash: 'FREE DASHES', slap: 'SUPER SLAP' };
+  const shelves = [0, 1, 2, 3].map(i => {
+    const shelf = el('gifts at' + (i + 1));
+    LIST.forEach(k => {
+      const b = document.createElement('div');
+      b.className = 'gift hidden';
+      b.style.setProperty('--g', '#' + AIR.GLOW[k].toString(16).padStart(6, '0'));
+      b.innerHTML = '<span class="token">' + AIR.sign(k) + '</span><span class="say">' + NAMES[k] + '<i><u></u></i></span><b></b>';
+      shelf.appendChild(b);
+    });
+    return { shelf, all: [...shelf.children].map(b => ({ b, left: b.querySelector('u'), secs: b.lastChild, was: 0 })) };
+  });
+  hud.gifts = (i, pl) => shelves[i].all.forEach((g, n) => {
+    const kind = LIST[n], t = pl.gift[kind], secs = Math.ceil(t);
+    if (!t && !g.was) return;
+    if (!t !== !g.was) g.b.classList.toggle('hidden', !t);
+    if (t > g.was) { g.b.classList.remove('new'); void g.b.offsetWidth; g.b.classList.add('new'); }       // just taken
+    if (secs !== g.secs.n) { g.secs.n = secs; g.secs.textContent = secs; g.b.classList.toggle('soon', secs < 3); }
+    g.left.style.transform = 'scaleX(' + (t / AIR.LASTS[kind]).toFixed(3) + ')';
+    g.was = t;
+  });
   function write(pill, now, text) {
     if (pill.now !== now) { pill.classList.remove('you', 'may', 'them', 'any', 'no'); pill.classList.add(now); pill.now = now; }
     if (pill.textContent !== text) pill.textContent = text;
