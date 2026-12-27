@@ -6,7 +6,7 @@ const STAGE = (() => {
   const cam = new THREE.PerspectiveCamera(50, 1, 0.05, 90);
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const group = new THREE.Group(), cast = [];
-  let ball = null, last = 0, round = -1;
+  let ball = null, last = 0;
   group.visible = false;
 
   /* at: where the middle of the group stands. eye: the camera, from there. w, h: how much of the room has to fit in the free area.
@@ -56,18 +56,14 @@ const STAGE = (() => {
     c.rig.update(dt, Object.assign({ speed: 0, side: 0, pitch: 0, boosting: false, onGround: true, vy: 0, charging: false, charge: 0, diveT: -1, upT: -1 }, how));
   }
 
-  /* One or two players keep the balloon in the air */
-  const BEAT = 2.4;                       // s from hit to hit
-  function rally(colors, at, now, dt) {
-    const n = colors.length, beat = calm ? 0 : Math.floor(now / BEAT), u = calm ? 0.5 : now / BEAT - beat, next = (beat + 1) % n, was = beat % n;
-    if (beat !== round) { round = beat; if (!calm && cast[was]) cast[was].rig.hit('slap'); }
-    const x = i => n > 1 ? (i ? 0.85 : -0.85) : 0;
-    colors.forEach((c, i) => put(i, c, at[0] + x(i), at[1], n > 1 ? (i ? -0.5 : 0.5) : 0.25, dt,
-      { charging: !calm && i === next && u > 0.5, charge: Math.max(0, u - 0.5) * 2, pitch: 0.45 }));
-    const from = n > 1 ? x(was) * 0.45 : 0.5, to = n > 1 ? x(next) * 0.45 : 0.5, b = balloonToo();
+  /* One or two players a moment before the slap: the arm is up, and the balloon comes down to it */
+  function ready(colors, at, now, dt) {
+    const two = colors.length > 1, t = calm ? 0 : now, b = balloonToo();
+    colors.forEach((c, i) => put(i, c, at[0] + (two ? (i ? 0.85 : -0.85) : -0.2), at[1], 0.42, dt,
+      { charging: true, charge: 0.86 + 0.09 * Math.sin(t * 1.5 + i * 1.9), pitch: 0.5 }));
     b.visible = true;
-    b.position.set(at[0] + from + (to - from) * u, 2.5 + 0.6 * Math.pow(4 * u * (1 - u), 0.8), at[1] + 0.25);
-    b.rotation.z = calm ? 0 : Math.sin(now * 1.7) * 0.08;
+    b.position.set(at[0] + (two ? 0 : 0.5) + Math.sin(t * 0.7) * 0.05, 2.85 + Math.sin(t * 1.5) * 0.09, at[1] - 0.2);
+    b.rotation.z = Math.sin(t * 1.1) * 0.06;
   }
 
   /* Everybody in the room, each at his place, and the name tags of the page above their heads */
@@ -120,9 +116,9 @@ const STAGE = (() => {
 
   /* Draws the picture behind the menu. False: the models aren't here, and the menu keeps its plain background. */
   stage.draw = (w, h) => {
-    const ready = ART.has('living') && ART.hasPlayer();
-    if (document.body.classList.contains('plain') === ready) document.body.classList.toggle('plain', !ready);
-    if (!ready) return false;
+    const loaded = ART.has('living') && ART.hasPlayer();
+    if (document.body.classList.contains('plain') === loaded) document.body.classList.toggle('plain', !loaded);
+    if (!loaded) return false;
     if (currentMapKey !== 'living') buildMap('living');
     const now = performance.now() / 1000, dt = Math.min(0.05, Math.max(0, now - last)), shape = w > h ? 'wide' : 'tall';
     last = now;
@@ -131,7 +127,7 @@ const STAGE = (() => {
     const inRoom = room && !document.getElementById('lobbyRoom').classList.contains('hidden') && !document.getElementById('lobbyMenu').classList.contains('hidden');
     const shot = SHOTS[inRoom ? 'room' : menuStep === 'local' && mode === '1v1' ? 'duel' : 'play'][shape];
     if (inRoom) gathering(shot, shape, dt);
-    else rally(menuStep === 'local' ? (mode === '1v1' ? playerColorIdx : [playerColorIdx[0]]) : [mode === 'online' ? myColor : playerColorIdx[0]], shot.at, now, dt);
+    else ready(menuStep === 'local' ? (mode === '1v1' ? playerColorIdx : [playerColorIdx[0]]) : [mode === 'online' ? myColor : playerColorIdx[0]], shot.at, now, dt);
     frame(shot, w, h);
 
     const shown = players.map(p => p.body.visible), was = balloon.visible;
