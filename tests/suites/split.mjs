@@ -28,7 +28,7 @@ export default async function (env, R) {
     `sd ${r2(v.l.sd)} / ${r2(v.r.sd)}`,
   );
   R.ok('and they are different views', v.d > 4, 'difference ' + r2(v.d));
-  (await import('fs')).writeFileSync(`/home/claude/test/shots/${env.old ? 'old' : 'new'}-split.jpg`, Buffer.from(v.url.split(',')[1], 'base64'));
+  (await import('fs')).writeFileSync(new URL(`../shots/${env.old ? 'old' : 'new'}-split.jpg`, import.meta.url), Buffer.from(v.url.split(',')[1], 'base64'));
   // ---- moving together ----
   await p.evaluate(() => {
     T.pin(0, 7, 8);

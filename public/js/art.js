@@ -194,6 +194,10 @@ const ART = (() => {
     pl.move = { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z, vx: 0, vz: 0, vy: 0, seen: 0 };
   }
 
+  /* Another copy of the player, for the picture behind the menus */
+  art.hasPlayer = () => !!model.player;
+  art.newPlayer = () => new PlayerAnim(model.player);
+
   /* What the animation needs to know about a player, worked out from how he really moved.
      Reading it from the position works the same for me and for players on the network. */
   function motion(pl, dt) {

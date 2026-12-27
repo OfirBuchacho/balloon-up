@@ -5,638 +5,47 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="theme-color" content="#1a1626">
+<meta name="theme-color" content="#f3b57c">
 <title>Balloon Up!</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🎈</text></svg>">
-<style>
-  html, body { margin: 0; padding: 0; overflow: hidden; height: 100%;
-    -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
-    overscroll-behavior: none; background: #000; font-family: 'Segoe UI', Arial, sans-serif; }
-
-  /* ---------- HUD ---------- */
-  #scoreboard {
-    position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 6;
-    background: rgba(20,20,30,0.6); padding: 8px 22px; border-radius: 14px;
-    color: #fff; font-size: 24px; font-weight: 700;
-    display: flex; flex-direction: column; align-items: center; gap: 2px;
-    backdrop-filter: blur(4px);
-  }
-  #scoreRow { display: flex; gap: 14px; align-items: center; }
-  #scoreRow .turn {
-    text-decoration: underline; text-underline-offset: 5px;
-    filter: brightness(1.35) drop-shadow(0 0 6px currentColor);
-  }
-  #scoreRow .me::after {                     /* which side is mine */
-    content: 'YOU'; margin-left: 7px; padding: 1px 6px; border-radius: 6px; vertical-align: 3px;
-    background: rgba(255,255,255,0.16); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: 1px;
-  }
-  #scoreRow .up { display: inline-block; animation: scoreUp 0.7s ease-out; }
-  @keyframes scoreUp { 0% { transform: scale(1); } 30% { transform: scale(2); color: #ffd166; } 100% { transform: scale(1); } }
-  #timer { color: #ffd166; font-size: 19px; font-weight: 600; }
-  #timer.low { color: #ff6b6b; }
-  #hudFree {
-    position: fixed; top: 16px; right: 16px; color: #fff; z-index: 6;
-    background: rgba(20,20,30,0.55); padding: 10px 16px; border-radius: 12px;
-    font-size: 18px; backdrop-filter: blur(4px);
-  }
-  #hudFree .big { font-size: 26px; font-weight: 700; }
-  #btnView {
-    position: fixed; left: 16px; bottom: 16px; z-index: 8; display: flex; align-items: center; gap: 9px;
-    background: rgba(20,20,30,0.55); color: #fff; border: none; border-radius: 12px; padding: 8px 13px 8px 9px;
-    font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; backdrop-filter: blur(4px);
-  }
-  #btnView .viewKey {
-    min-width: 26px; box-sizing: border-box; padding: 3px 7px; border-radius: 6px; text-align: center;
-    background: #ffd166; color: #1a1626; font-weight: 800;
-  }
-  #btnView svg { display: none; }
-  #btnView:active { filter: brightness(1.25); }
-  #roundMsg {                                /* what just happened: a point, a new serve, somebody left */
-    position: fixed; top: 20%; left: 50%; transform: translateX(-50%); z-index: 7; display: none;
-    width: max-content; max-width: 92vw; text-align: center; pointer-events: none;
-    text-shadow: 0 2px 10px rgba(0,0,0,0.9);
-  }
-  #roundMsg .big { font-size: clamp(26px, 4.4vw, 46px); font-weight: 900; letter-spacing: 1px; color: #ffd166; }
-  #roundMsg .why { font-size: clamp(16px, 1.9vw, 23px); font-weight: 700; color: #fff; margin-top: 4px; }
-  #roundMsg.good .big { color: #9be29b; }
-  #roundMsg.bad .big { color: #ff9a86; }
-  #roundMsg.show .big { animation: roundPop 0.32s ease-out; }
-  @keyframes roundPop { 0% { transform: scale(0.6); opacity: 0; } 65% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
-  .turnPill {                                /* whose turn it is */
-    position: fixed; top: 98px; left: 50%; transform: translateX(-50%); z-index: 6; pointer-events: none;
-    padding: 5px 18px; border-radius: 999px; white-space: nowrap;
-    font-size: 17px; font-weight: 800; letter-spacing: 0.5px;
-    background: rgba(20,20,30,0.6); color: #dfe3f5; border: 2px solid transparent; backdrop-filter: blur(4px);
-  }
-  .turnPill.left { left: 25%; top: 14px; }
-  .turnPill.right { left: 75%; top: 14px; }
-  .turnPill.you { background: #ffd166; color: #1a1626; box-shadow: 0 0 20px rgba(255,209,102,0.5); }
-  .turnPill.any, .turnPill.may { border-color: rgba(255,209,102,0.75); }
-  .turnPill.no { background: #b3402f; color: #fff; animation: pillShake 0.4s; }
-  @keyframes pillShake { 0%,100% { margin-left: 0; } 25%,75% { margin-left: -12px; } 50% { margin-left: 12px; } }
-  .ballTip, .ballWay {                       /* where the balloon is */
-    position: fixed; left: 0; top: 0; z-index: 5; display: none; pointer-events: none; will-change: transform;
-    fill: rgba(236,239,250,0.9); stroke: rgba(20,20,30,0.8); stroke-width: 2.5; stroke-linejoin: round;
-    filter: drop-shadow(0 2px 5px rgba(0,0,0,0.35));
-  }
-  .ballTip.gold, .ballWay.gold { fill: #ffd166; }
-  .ballTip svg, .ballWay svg { display: block; overflow: visible; }
-  .ballWay circle { fill: rgba(20,20,30,0.78); stroke: rgba(236,239,250,0.7); stroke-width: 3; }
-  .ballWay.gold circle { stroke: #ffd166; }
-  .ballWay .red { fill: #e5483b; stroke: none; }
-  .ballWay .shine { fill: rgba(255,255,255,0.75); stroke: none; }
-  .ballWay .cord { fill: none; stroke: #fff1d6; stroke-width: 1.6; }
-  .ballWay.gold .aim { animation: wayPulse 0.7s ease-in-out infinite; }
-  @keyframes wayPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.6; } }
-  #divider {
-    position: fixed; left: 50%; top: 0; bottom: 0; width: 3px; z-index: 4;
-    background: rgba(0,0,0,0.85); transform: translateX(-50%);
-  }
-  .crosshair {
-    position: fixed; top: 50%; width: 8px; height: 8px; border-radius: 50%;
-    background: rgba(255,255,255,0.85); z-index: 5; pointer-events: none;
-    transform: translate(-50%,-50%); box-shadow: 0 0 6px rgba(0,0,0,0.6);
-    transition: width 0.08s, height 0.08s, background 0.08s;
-  }
-  .crosshair.hot { width: 16px; height: 16px; background: #ffd166; }      /* a hit would meet the balloon now */
-  .chargeWrap {
-    position: fixed; bottom: 30px; width: 190px; height: 12px; z-index: 5;
-    transform: translateX(-50%); border-radius: 999px; overflow: hidden;
-    background: rgba(20,20,30,0.55); border: 1px solid rgba(255,255,255,0.35);
-    pointer-events: none;
-  }
-  .chargeFill { height: 100%; width: 0%; }
-  .dashInd {
-    position: fixed; bottom: 26px; z-index: 6; transform: translateX(-50%);
-    width: 82px; height: 82px; pointer-events: none;
-    filter: drop-shadow(0 3px 10px rgba(0,0,0,0.55));
-  }
-  .dashInd svg { width: 82px; height: 82px; transform: rotate(-90deg); }
-  .dashTrack { fill: rgba(14,14,24,0.72); stroke: rgba(255,255,255,0.22); stroke-width: 5; }
-  .dashFill {
-    fill: none; stroke: #ffd166; stroke-width: 6; stroke-linecap: round;
-    stroke-dasharray: 201; stroke-dashoffset: 0;      /* r = 32 */
-  }
-  .dashInd .dashIcon {
-    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-    font-size: 30px; color: #ffd166;
-  }
-  .dashInd .dashSecs {
-    position: absolute; inset: 0; display: none; align-items: center; justify-content: center;
-    font-size: 24px; font-weight: 800; color: #c9c9e0; font-family: monospace;
-  }
-  .dashInd .dashWord {
-    position: absolute; left: 50%; transform: translateX(-50%); bottom: -17px;
-    font-size: 11px; letter-spacing: 2px; font-weight: 800; color: #ffd166;
-  }
-  .dashInd.cooling .dashFill { stroke: #ffb03a; }
-  .dashInd.empty .dashFill { stroke: #7b7b9c; }
-  .dashInd.empty .dashWord, .dashInd.empty .dashSecs { color: #7b7b9c; }
-  .dashInd.cooling .dashIcon { display: none; }
-  .dashInd.cooling .dashSecs { display: flex; }
-  .dashInd.cooling .dashWord { color: #7b7b9c; }
-  .dashInd.ready .dashTrack { stroke: #ffd166; }
-  .dashInd.ready { animation: dashPop 0.5s ease-out; }
-  @keyframes dashPop {
-    0%   { transform: translateX(-50%) scale(1);    filter: brightness(2.4) drop-shadow(0 0 16px #ffd166); }
-    45%  { transform: translateX(-50%) scale(1.35); filter: brightness(2.4) drop-shadow(0 0 22px #ffd166); }
-    100% { transform: translateX(-50%) scale(1);    filter: brightness(1) drop-shadow(0 3px 10px rgba(0,0,0,0.55)); }
-  }
-  }
-  .playerFrame {
-    position: fixed; top: 0; bottom: 0; width: 50%; z-index: 4;
-    pointer-events: none; box-sizing: border-box; border: 5px solid transparent;
-  }
-  #frame1 { left: 0; }
-  #frame2 { right: 0; }
-  .playerLabel {
-    position: fixed; bottom: 52px; z-index: 5; transform: translateX(-50%);
-    font-size: 18px; font-weight: 800; pointer-events: none; color: #fff;
-    background: rgba(20,20,30,0.55); padding: 4px 16px; border-radius: 999px;
-    text-shadow: 0 1px 4px rgba(0,0,0,0.7);
-  }
-  #label1 { left: 25%; }
-  #label2 { left: 75%; }
-
-  /* ---------- Menus ---------- */
-  .menu {
-    position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column;
-    align-items: center; text-align: center;
-    justify-content: flex-start;          /* fallback for older browsers */
-    justify-content: safe center;         /* never clips the top when it overflows */
-    background: radial-gradient(ellipse at 50% 30%, rgba(45,40,80,0.95), rgba(10,10,20,0.97));
-    color: #fff; overflow-y: auto; overscroll-behavior: contain;
-    padding: 28px 16px 44px;
-  }
-  .menu > * { flex-shrink: 0; }
-  /* Tidy scrollbar so long screens don't look broken */
-  .menu::-webkit-scrollbar { width: 10px; }
-  .menu::-webkit-scrollbar-track { background: rgba(255,255,255,0.04); }
-  .menu::-webkit-scrollbar-thumb { background: #4a4a66; border-radius: 6px; }
-  .menu::-webkit-scrollbar-thumb:hover { background: #5e5e80; }
-  .menu h1 {
-    font-size: clamp(34px, 6vw, 58px); margin: 0; letter-spacing: 3px; font-weight: 900;
-    background: linear-gradient(180deg, #ffd166, #ff6b6b);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    text-shadow: 0 6px 24px rgba(255,107,107,0.25);
-  }
-  .menu .tagline { font-size: 19px; color: #b8b8d0; margin: 6px 0 22px; }
-  .menu h2 {
-    font-size: clamp(26px, 4vw, 40px); margin: 4px 0 18px; letter-spacing: 2px;
-    position: sticky; top: -28px; z-index: 2;
-    padding: 8px 26px; border-radius: 12px;
-    background: rgba(16,14,28,0.92); backdrop-filter: blur(4px);
-  }
-
-  .modeCards { display: flex; gap: 18px; margin-bottom: 24px; }
-  .modeCard {
-    width: 250px; padding: 20px 18px; border-radius: 18px; cursor: pointer;
-    background: rgba(255,255,255,0.05); border: 2px solid #445;
-    transition: all 0.15s; text-align: center;
-  }
-  .modeCard:hover { border-color: #778; transform: translateY(-2px); }
-  .modeCard.selected { border-color: #ffd166; background: rgba(255,209,102,0.1); }
-  .modeCard .icon { font-size: 44px; }
-  .modeCard .name { font-size: 24px; font-weight: 800; margin: 8px 0 6px; }
-  .modeCard .desc { font-size: 14px; color: #aab; line-height: 1.5; }
-
-  .settingRow { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-  .settingLabel { font-size: 17px; color: #d8d8e8; min-width: 130px; text-align: right; }
-  .pill {
-    font-family: inherit; font-size: 17px; padding: 8px 20px; border-radius: 999px;
-    background: rgba(255,255,255,0.08); color: #d8d8e8; border: 2px solid #556;
-    cursor: pointer; transition: all 0.15s;
-  }
-  .pill:hover { border-color: #99a; }
-  .pill.selected { background: #ffd166; color: #222; border-color: #ffd166; font-weight: 700; }
-
-  .swatch {
-    width: 28px; height: 28px; border-radius: 50%; cursor: pointer;
-    border: 3px solid transparent; transition: transform 0.1s;
-  }
-  .swatch:hover { transform: scale(1.15); }
-  .swatch.selected { border-color: #fff; transform: scale(1.15); }
-  .swatch.taken { opacity: 0.25; cursor: not-allowed; }
-
-  #playBtn {
-    margin-top: 28px; font-family: inherit; font-size: 30px; font-weight: 900;
-    letter-spacing: 4px; padding: 16px 90px; border-radius: 999px; cursor: pointer;
-    color: #1a1626; border: none;
-    background: linear-gradient(180deg, #ffd166, #ff9f43);
-    box-shadow: 0 8px 28px rgba(255,159,67,0.45);
-    transition: transform 0.12s, box-shadow 0.12s;
-  }
-  #playBtn:hover { transform: scale(1.05); box-shadow: 0 10px 34px rgba(255,159,67,0.65); }
-
-  .menuBtn {
-    font-family: inherit; font-size: 22px; font-weight: 700; letter-spacing: 1px;
-    padding: 13px 0; width: 280px; margin-top: 12px; border-radius: 14px;
-    cursor: pointer; border: 2px solid #556; color: #e8e8f4;
-    background: rgba(255,255,255,0.06); transition: all 0.15s;
-  }
-  .menuBtn:hover { border-color: #ffd166; color: #ffd166; }
-  .menuBtn.primary {
-    background: linear-gradient(180deg, #ffd166, #ff9f43);
-    color: #1a1626; border: none;
-  }
-  .menuBtn.primary:hover { transform: scale(1.03); color: #1a1626; }
-
-  #howToPlay { text-align: left; }
-  .howRow { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0; font-size: 15px; }
-  .howAction { min-width: 104px; color: #ffd166; font-weight: 700; }
-  .howText { flex: 1; color: #c9c9e0; line-height: 1.5; }
-  .howKey {
-    display: inline-block; background: rgba(255,255,255,0.1); border: 1px solid #556;
-    border-radius: 5px; padding: 1px 7px; font-size: 13px; font-weight: 700; color: #ffd166;
-  }
-  .p2Block { margin-top: 14px; padding-top: 12px; border-top: 1px solid #3a3a52; }
-  .p2Title { font-size: 13px; letter-spacing: 1px; color: #8a8aa0; margin-bottom: 8px; text-align: left; }
-  #p2Keys { display: flex; flex-wrap: wrap; gap: 8px; }
-  .p2Key {
-    background: rgba(255,255,255,0.05); border: 1px solid #445; border-radius: 8px;
-    padding: 4px 10px; font-size: 13px; color: #b9b9cc;
-  }
-  .p2Key b { color: #d8d8e8; }
-  .lobbyNote { font-size: 18px; color: #b8b8d0; margin: 14px 0 6px; }
-  .lobbyErr { color: #ff6b6b; font-size: 16px; min-height: 22px; margin-top: 6px; }
-  /* the room: who is here, and who plays against whom */
-  #lobbyRoom, #lobbyGuest { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  .roomTop { display: flex; align-items: center; gap: 22px; margin: 2px 0 6px; }
-  #roomCode {
-    font-size: 58px; font-weight: 900; letter-spacing: 12px; color: #ffd166; line-height: 1.1;
-    text-shadow: 0 4px 20px rgba(255,209,102,0.4); user-select: text; -webkit-user-select: text;
-  }
-  .sides { display: flex; align-items: stretch; justify-content: center; gap: 14px; width: min(660px, 94vw); margin: 10px 0 4px; }
-  .side {
-    flex: 1 1 0; min-width: 0; padding: 12px 12px 14px; border-radius: 16px;
-    background: rgba(255,255,255,0.05); border: 2px solid #445; display: flex; flex-direction: column; gap: 8px;
-  }
-  .side.mine { border-color: #ffd166; background: rgba(255,209,102,0.08); }
-  .seats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 7px; }
-  .sideName { font-size: 17px; font-weight: 800; letter-spacing: 1px; margin-bottom: 2px; }
-  .seat {
-    display: flex; align-items: center; gap: 9px; min-height: 42px; box-sizing: border-box; padding: 6px 11px; border-radius: 11px;
-    background: rgba(255,255,255,0.07); font-size: 18px; font-weight: 700; text-align: left;
-  }
-  .seat.free { background: none; border: 2px dashed #445; color: #7f7f9c; font-weight: 600; font-size: 15px; justify-content: center; }
-  .seat .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
-  .seat .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .seat .ping { font-size: 12px; font-weight: 600; color: #9a9ab4; white-space: nowrap; }
-  .seat.away { opacity: 0.5; }
-  .sideBtn { font-size: 15px; padding: 6px 0; }
-  #versus { align-self: center; font-size: 22px; font-weight: 900; color: #ffd166; white-space: nowrap; min-width: 74px; }
-  #roomColors { display: flex; align-items: center; gap: 9px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
-  #roomSetup { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 16px; color: #b8b8d0; flex-wrap: wrap; justify-content: center; }
-  #roomSetup .pill { font-size: 14px; padding: 4px 14px; }
-  #hostStatus { font-size: 20px; font-weight: 700; color: #ffd166; margin: 16px 0 2px; min-height: 27px; }
-  #hostStatus.shake { animation: nameShake 0.4s; }
-  #startMatchBtn.off { filter: grayscale(1) brightness(0.62); }
-  #codeInput {
-    font-family: inherit; font-size: 42px; font-weight: 900; letter-spacing: 12px;
-    width: 250px; text-align: center; text-transform: uppercase; margin-top: 10px;
-    padding: 10px; border-radius: 14px; border: 3px solid #556; outline: none;
-    background: rgba(255,255,255,0.07); color: #ffd166;
-  }
-  #codeInput:focus { border-color: #ffd166; }
-  #clickToPlay {
-    position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center;
-    background: rgba(10,10,20,0.55); cursor: pointer;
-  }
-  .ctpBox {
-    background: rgba(20,20,30,0.92); border: 2px solid #ffd166; border-radius: 18px;
-    padding: 26px 42px; text-align: center; color: #fff; max-width: 460px;
-  }
-  .ctpIcon { font-size: 46px; }
-  .ctpTitle { font-size: 26px; font-weight: 800; color: #ffd166; margin: 8px 0 10px; }
-  .ctpSub { font-size: 16px; color: #c8c8dc; line-height: 1.6; }
-  #netDebug {
-    position: fixed; bottom: 8px; left: 8px; z-index: 90; display: none;
-    background: rgba(0,0,0,0.75); color: #7CFC98; font-family: monospace; font-size: 12px;
-    padding: 8px 12px; border-radius: 8px; line-height: 1.5; white-space: pre; pointer-events: none;
-  }
-  #errBanner {
-    position: fixed; top: 0; left: 0; right: 0; z-index: 99; display: none;
-    background: #b3261e; color: #fff; font-size: 14px; font-family: monospace;
-    padding: 10px 16px; text-align: left; white-space: pre-wrap; max-height: 30vh; overflow: auto;
-  }
-  #mapLoading {
-    position: fixed; inset: 0; z-index: 12; display: flex;
-    align-items: center; justify-content: center;
-    background: radial-gradient(ellipse at 50% 40%, #241f3d, #0b0b14 70%);
-  }
-  .mapCard {
-    width: min(680px, 88vw); border-radius: 18px; overflow: hidden;
-    background: rgba(20,20,32,0.9); border: 2px solid rgba(255,209,102,0.35);
-    box-shadow: 0 20px 60px rgba(0,0,0,0.55);
-  }
-  #mapShot { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: fill; background: #11111a; }   /* always taken as 16:9 */
-  .mapMeta { padding: 16px 22px 20px; text-align: center; }
-  #mapName {
-    font-size: 34px; font-weight: 900; letter-spacing: 3px; color: #fff;
-    text-transform: uppercase;
-  }
-  #mapSub { font-size: 15px; color: #9a9ab4; margin-top: 4px; letter-spacing: 1px; }
-  #mapTip { font-size: 17px; font-weight: 600; color: #ffe3a3; line-height: 1.5; margin-top: 10px; }
-  .loadTrack {
-    margin: 14px auto 0; width: 70%; height: 6px; border-radius: 999px;
-    background: rgba(255,255,255,0.12); overflow: hidden;
-  }
-  #loadBar {
-    height: 100%; width: 0%; border-radius: 999px;
-    background: linear-gradient(90deg, #ffd166, #ff9f43);
-    transition: width 0.25s linear;
-  }
-  .setGroup {
-    width: min(560px, 90vw); margin: 10px 0; padding: 14px 20px 16px;
-    background: rgba(255,255,255,0.045); border: 1px solid #3a3a52; border-radius: 14px;
-  }
-  .setTitle {
-    font-size: 15px; letter-spacing: 2px; text-transform: uppercase;
-    color: #ffd166; margin-bottom: 10px; text-align: left;
-  }
-  .setRow { display: flex; align-items: center; gap: 12px; margin: 9px 0; }
-  .setLabel { flex: 1; text-align: left; font-size: 17px; color: #d8d8e8; }
-  .setVal { width: 46px; text-align: right; font-size: 15px; color: #9a9ab4; font-family: monospace; }
-  .setRow input[type=range] {
-    flex: 0 0 210px; accent-color: #ffd166; height: 4px; cursor: pointer;
-  }
-  .pill.toggle { min-width: 78px; font-size: 15px; padding: 6px 16px; }
-  .pill.toggle.on { background: #ffd166; color: #222; border-color: #ffd166; font-weight: 700; }
-  .qBtn { font-size: 15px; padding: 6px 16px; }
-  #confetti { position: fixed; inset: 0; z-index: 11; pointer-events: none; overflow: hidden; }
-  #confetti i {
-    position: absolute; top: -20px; width: 9px; height: 15px; opacity: 0.95;
-    animation: confettiFall linear forwards;
-  }
-  @keyframes confettiFall {
-    0%   { transform: translateY(-20px) rotate(0deg); }
-    100% { transform: translateY(105vh) rotate(720deg); }
-  }
-  .matchCard {
-    width: min(620px, 92vw); margin: 6px auto 0; padding: 16px 22px 18px;
-    background: rgba(255,255,255,0.045); border: 1px solid #3a3a52; border-radius: 16px;
-  }
-  .matchCardTitle {
-    font-size: 15px; letter-spacing: 2px; text-transform: uppercase;
-    color: #ffd166; margin-bottom: 12px; text-align: left;
-  }
-  .matchCard .settingRow { margin: 10px 0; align-items: flex-start; }
-  .matchCard .settingLabel {
-    min-width: 128px; max-width: 128px; text-align: left;
-    font-size: 16px; color: #c9c9dd; padding-top: 6px;
-  }
-  .optWrap { display: flex; flex-wrap: wrap; gap: 8px; flex: 1; }
-  .matchDivider { height: 1px; background: #3a3a52; margin: 14px 0 4px; }
-  .bindRow { display: flex; align-items: center; gap: 12px; margin: 7px 0; }
-  .bindLabel { flex: 1; text-align: left; font-size: 16px; color: #d8d8e8; }
-  .bindKey {
-    min-width: 104px; font-family: inherit; font-size: 15px; font-weight: 700;
-    padding: 6px 14px; border-radius: 8px; cursor: pointer;
-    background: rgba(255,255,255,0.08); color: #ffd166; border: 2px solid #556;
-    transition: all 0.12s;
-  }
-  .bindKey:hover { border-color: #99a; }
-  .bindKey.listening {
-    background: #ffd166; color: #222; border-color: #fff;
-    animation: bindPulse 0.8s ease-in-out infinite;
-  }
-  .bindKey.clash { border-color: #ff6b6b; color: #ff6b6b; }
-  @keyframes bindPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.55; } }
-  .bindHint { font-size: 13px; color: #8a8aa0; text-align: left; margin-top: 8px; }
-  .nameRow { display: flex; align-items: center; gap: 12px; margin: 4px 0 18px; }
-  #nameInput {
-    font-family: inherit; font-size: 20px; font-weight: 700; letter-spacing: 1px;
-    width: 260px; text-align: center; padding: 9px 14px; border-radius: 12px;
-    border: 2px solid #556; outline: none;
-    background: rgba(255,255,255,0.07); color: #ffd166;
-  }
-  #nameInput:focus { border-color: #ffd166; }
-  #nameInput.needed { border-color: #ff6b6b; animation: nameShake 0.4s; }
-  @keyframes nameShake {
-    0%,100% { transform: translateX(0); }
-    25% { transform: translateX(-7px); } 75% { transform: translateX(7px); }
-  }
-  #nameInput::placeholder { color: #6a6a86; font-weight: 400; letter-spacing: 0; }
-  .nameTag {
-    position: fixed; z-index: 5; transform: translate(-50%, -100%);
-    font-size: 15px; font-weight: 800; letter-spacing: 0.5px;
-    padding: 3px 10px; border-radius: 999px; pointer-events: none;
-    background: rgba(14,14,24,0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.8);
-    white-space: nowrap;
-  }
-  /* ---- touch controls ---- */
-  #touchUI { position: fixed; inset: 0; z-index: 7; pointer-events: none; }
-  #stickZone {
-    position: absolute; left: 0; bottom: 0; width: 45%; height: 55%;
-    pointer-events: auto; touch-action: none;
-  }
-  #stickBase {
-    position: absolute; width: 132px; height: 132px; border-radius: 50%;
-    background: rgba(20,20,32,0.4); border: 2px solid rgba(255,255,255,0.25);
-    transform: translate(-50%, -50%); opacity: 0; transition: opacity 0.15s;
-  }
-  #stickBase.active { opacity: 1; }
-  #stickKnob {
-    position: absolute; left: 50%; top: 50%; width: 58px; height: 58px;
-    border-radius: 50%; background: rgba(255,209,102,0.85);
-    transform: translate(-50%, -50%); box-shadow: 0 2px 12px rgba(0,0,0,0.5);
-  }
-  #touchBtns {
-    position: absolute; right: 18px; bottom: 20px;
-    display: grid; grid-template-columns: auto auto; gap: 12px; align-items: end;
-    pointer-events: auto;
-  }
-  .touchBtn {
-    pointer-events: auto; touch-action: none; user-select: none;
-    font-family: inherit; font-weight: 800; letter-spacing: 1px; color: #1a1626;
-    background: rgba(255,209,102,0.9); border: none; border-radius: 50%;
-    width: 84px; height: 84px; font-size: 15px;
-    box-shadow: 0 3px 12px rgba(0,0,0,0.45);
-  }
-  .touchBtn:active { transform: scale(0.94); filter: brightness(1.15); }
-  .touchBtn.big { width: 116px; height: 116px; font-size: 19px; grid-row: span 2; }
-  .touchBtn.small { width: 74px; height: 74px; font-size: 13px; background: rgba(255,255,255,0.82); }
-  .touchBtn.tiny {
-    position: absolute; top: 14px; right: 14px; width: 46px; height: 46px;
-    font-size: 17px; background: rgba(20,20,32,0.7); color: #ffd166;
-  }
-  .touchBtn.charging { background: #ff9f43; }
-  .touchBtn.disabled { opacity: 0.4; }
-  /* Phones are short: shrink the menus so everything still fits */
-  @media (max-width: 900px), (pointer: coarse) {
-    .dashInd { display: none; }          /* the DASH button shows its own state */
-    .chargeWrap { bottom: 148px; width: 140px; }
-    .menu h1 { font-size: clamp(28px, 8vw, 44px); }
-    .modeCards { flex-direction: column; gap: 10px; }
-    .modeCard { width: min(88vw, 340px); box-sizing: border-box; padding: 12px 14px; }
-    .modeCard .icon { font-size: 30px; }
-    .modeCard .name { font-size: 19px; margin: 4px 0 3px; }
-    .modeCard .desc { font-size: 12px; }
-    .matchCard, .setGroup { width: 100%; max-width: 94vw; box-sizing: border-box; padding: 12px 14px; }
-    .matchCard .settingLabel, .setLabel { min-width: 96px; max-width: 96px; font-size: 14px; }
-    .pill { font-size: 14px; padding: 6px 13px; }
-    #playBtn { font-size: 22px; padding: 13px 46px; }
-    .setRow input[type=range] { flex: 1 1 120px; }
-    #roomCode { font-size: 40px; letter-spacing: 7px; }
-    .roomTop { gap: 12px; }
-    .sides { gap: 7px; }
-    .side { padding: 9px 8px 10px; }
-    .seat { font-size: 15px; padding: 5px 8px; gap: 7px; min-height: 38px; }
-    #versus { font-size: 16px; min-width: 48px; }
-    .turnPill { font-size: 14px; padding: 4px 13px; top: 76px; }
-    #roundMsg { top: 24%; }
-    .ballWay svg { width: 84px; height: 84px; }
-    #hudFree, #scoreboard { font-size: 15px; padding: 6px 12px; }
-    #scoreboard .p1, #scoreboard .p2, #scoreRow { font-size: 17px; }
-  }
-  @media (pointer: coarse) {              /* on a phone the view button sits under the pause button */
-    #btnView {
-      left: auto; bottom: auto; right: 14px; top: 68px; width: 46px; height: 46px; padding: 0;
-      justify-content: center; border-radius: 50%; background: rgba(20,20,32,0.7); touch-action: none;
-    }
-    #btnView .viewKey, #btnView .viewName { display: none; }
-    #btnView svg { display: block; }
-    #hudFree { left: 14px; right: auto; top: 14px; }
-  }
-  @media (max-width: 560px) {              /* long names must not push the score under the pause button */
-    #scoreboard { max-width: calc(100vw - 150px); box-sizing: border-box; padding: 6px 10px; }
-    #scoreRow { gap: 8px; max-width: 100%; }
-    #name1, #name2 { max-width: 22vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    #scoreRow .me::after { display: none; }
-    #scoreRow .me::before { content: '▸'; margin-right: 3px; }
-    .seat .ping { display: none; }
-  }
-  @media (pointer: coarse) and (orientation: portrait) {
-    .chargeWrap { bottom: 252px !important; }      /* above the buttons, not behind them */
-    #timingMsg { top: 126px !important; }
-    #awardFeed { top: 160px !important; }
-  }
-  #boardList {
-    width: min(640px, 94vw); margin: 14px 0 6px;
-    background: rgba(255,255,255,0.045); border: 1px solid #3a3a52; border-radius: 14px;
-    padding: 10px 6px; min-height: 120px;
-  }
-  .boardRow {
-    display: flex; align-items: center; gap: 10px; padding: 7px 14px;
-    font-size: 16px; border-radius: 8px;
-  }
-  .boardRow:nth-child(odd) { background: rgba(255,255,255,0.03); }
-  .boardRow.mine { background: rgba(255,209,102,0.14); }
-  .bRank { width: 38px; text-align: right; font-weight: 800; color: #8a8aa0; }
-  .bRank.top { color: #ffd166; }
-  .bName { flex: 1; text-align: left; font-weight: 700; color: #e8e8f4;
-           overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .bTime { font-family: monospace; font-weight: 800; color: #ffd166; min-width: 74px; text-align: right; }
-  .bSlaps { font-size: 13px; color: #8a8aa0; min-width: 78px; text-align: right; }
-  .boardEmpty { color: #8a8aa0; padding: 26px 0; font-size: 16px; }
-  .boardNote { color: #9be29b; font-size: 15px; margin-top: 4px; }
-  #saveMsg {
-    position: fixed; top: 34%; left: 50%; transform: translate(-50%,-50%) scale(0.7);
-    z-index: 8; pointer-events: none; opacity: 0;
-    font-size: 46px; font-weight: 900; letter-spacing: 3px; color: #9be29b;
-    text-shadow: 0 3px 14px rgba(0,0,0,0.7);
-  }
-  #saveMsg.show { animation: savePop 0.9s ease-out; }
-  @keyframes savePop {
-    0%   { opacity: 0; transform: translate(-50%,-50%) scale(0.7); }
-    20%  { opacity: 1; transform: translate(-50%,-50%) scale(1.12); }
-    70%  { opacity: 1; transform: translate(-50%,-58%) scale(1); }
-    100% { opacity: 0; transform: translate(-50%,-70%) scale(1); }
-  }
-  #nameInput.needsName {
-    border-color: #ff6b6b; animation: nameShake 0.4s;
-  }
-  @keyframes nameShake {
-    0%,100% { transform: translateX(0); }
-    25% { transform: translateX(-7px); }
-    75% { transform: translateX(7px); }
-  }
-  #awardFeed {
-    position: fixed; left: 50%; transform: translateX(-50%); top: 72px; z-index: 6;
-    display: flex; flex-direction: column; gap: 6px; align-items: center;
-    pointer-events: none;
-  }
-  #timingMsg {
-    position: fixed; left: 50%; transform: translateX(-50%) scale(0.8); top: 22px;
-    z-index: 7; pointer-events: none; opacity: 0;
-    font-size: 30px; font-weight: 900; letter-spacing: 4px;
-    text-shadow: 0 3px 12px rgba(0,0,0,0.75);
-  }
-  body.duel #timingMsg { top: 140px; }       /* below the scoreboard and the turn */
-  body.duel #awardFeed { top: 188px; }
-  body.duel .awardPts { display: none; }     /* style points are no points in the match, and there they only confuse */
-  #timingMsg.show { animation: timingPop 0.8s ease-out; }
-  @keyframes timingPop {
-    0%   { opacity: 0; transform: translateX(-50%) scale(0.8); }
-    18%  { opacity: 1; transform: translateX(-50%) scale(1.14); }
-    75%  { opacity: 1; transform: translateX(-50%) scale(1); }
-    100% { opacity: 0; transform: translateX(-50%) scale(1); }
-  }
-  .awardItem {
-    display: flex; align-items: center; gap: 12px;
-    background: rgba(14,14,24,0.72); border-radius: 10px; padding: 6px 14px;
-    font-weight: 800; letter-spacing: 1px; font-size: 16px;
-    animation: awardIn 0.28s ease-out; transition: opacity 0.5s, transform 0.5s;
-  }
-  .awardItem.fade { opacity: 0; transform: translateY(-14px); }
-  .awardPts { font-family: monospace; font-size: 15px; opacity: 0.85; }
-  @keyframes awardIn {
-    from { opacity: 0; transform: translateY(-16px) scale(0.92); }
-    to   { opacity: 1; transform: translateY(0) scale(1); }
-  }
-  #scoreTotal { font-size: 15px; color: #ffd166; font-weight: 700; }
-  @media (max-width: 900px), (pointer: coarse) {
-    #awardFeed { top: 104px; }
-    body.duel #awardFeed { top: 146px; }
-    #timingMsg { font-size: 22px; top: 70px; }
-    body.duel #timingMsg { font-size: 22px; top: 110px; }
-    .awardItem { font-size: 13px; padding: 4px 10px; }
-  }
-  .sumBox {
-    margin: 14px auto 0; width: min(340px, 86vw); text-align: left;
-    background: rgba(255,255,255,0.05); border: 1px solid #3a3a52;
-    border-radius: 12px; padding: 10px 16px;
-  }
-  .sumTitle { font-size: 17px; color: #c9c9e0; margin-bottom: 6px; }
-  .sumTitle b { color: #ffd166; font-size: 20px; }
-  .sumRow {
-    display: flex; justify-content: space-between; font-size: 15px;
-    padding: 3px 0; font-weight: 700; color: #c9c9e0;
-  }
-  #netMsg {
-    position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 9;
-    background: rgba(20,20,30,0.85); color: #ffd166; font-size: 22px; font-weight: 700;
-    padding: 16px 34px; border-radius: 14px; display: none;
-  }
-  #endText { font-size: 22px; color: #d8d8e8; margin-bottom: 10px; }
-  #endTitle { font-size: 44px; font-weight: 900; margin-bottom: 8px; }
-  .menu.liveMatch {
-    background: rgba(10,10,20,0.55);
-  }
-  .menu.liveMatch .liveWarn {
-    color: #ff9f43; font-size: 17px; font-weight: 700; margin-bottom: 14px;
-  }
-  .hidden { display: none !important; }
-</style>
+<link rel="preload" href="fonts/lilita-one.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/screens.css">
 </head>
-<body>
+<body class="plain">
+
+<!-- Icons, used as <svg class="ic"><use href="#i-name"/></svg> -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-local" viewBox="0 0 24 24"><path d="M2 3h20v13H2z"/><path d="M4 5h7.4v9H4z" fill="#0007"/><path d="M12.6 5H20v9h-7.4z" fill="#0004"/><path d="M9 16h6l1.5 5h-9z"/></symbol>
+  <symbol id="i-online" viewBox="0 0 24 24"><path d="M12 1l8 3.5 3 7.5-3 7.5-8 3.5-8-3.5L1 12l3-7.5z"/><path d="M5 8l5-3 3 3-2 4-4 1zM14 13l5-1-2 6-3 1z" fill="#0007"/></symbol>
+  <symbol id="i-solo" viewBox="0 0 24 24"><path d="M12 1l6 3 2 6-3 5-5 3-5-3-3-5 2-6z"/><path d="M8 5l3-1-1 4-2 2z" fill="#fff8"/><path d="M10 18h4l1 3H9z"/></symbol>
+  <symbol id="i-duel" viewBox="0 0 24 24"><path d="M7 2l3 2v4L7 10 4 8V4zM17 2l3 2v4l-3 2-3-2V4zM2 12h9v10H2zM13 12h9v10h-9z"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 2h12v2h4v4l-4 4-3 3h-2v4h4v3H7v-3h4v-4H9l-3-3-4-4V4h4zM4 6v1l2 2V6zm14 0v3l2-2V6z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 1h4l.6 3 2 .9L19.2 3 22 5.8l-1.800 2.600.8 2 3 .6v3l-3 .6-.8 2 1.800 2.600L19.200 22l-2.600-1.800-2 .8-.6 3h-4l-.6-3-2-.8L4.800 22 2 19.200l1.800-2.600-.8-2-3-.6v-3l3-.6.8-2L2 5.800 4.800 3l2.600 1.900 2-.9zM12 8l-4 4 4 4 4-4z"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><path d="M2 1h13v4h-3V4H5v11h1v3H2z"/><path d="M8 7h14v16H8z"/></symbol>
+  <symbol id="i-crown" viewBox="0 0 24 24"><path d="M2 6l5 4 5-7 5 7 5-4-2 14H4z"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 5l5 2 1.500 3.500H23V15h-3v3h-4v-3h-2.500L12 17l-5 2-5-2-2-5 2-5zM6 9.500L4 12l2 2.500L8.500 12z"/></symbol>
+  <symbol id="i-room" viewBox="0 0 24 24"><path d="M5 4h14v6H5z"/><path d="M1 9h4v5h14V9h4v10H1z"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M3 2h11v4h-3V5H6v14h5v-1h3v4H3zM14 7l7 5-7 5v-3.500H9v-3h5z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M11 3v6h11v6H11v6L1 12z"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 1L4 13h6l-2 10 12-14h-7z"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 12l5-5.500h12L23 12l-5 5.500H6zM12 8l-4 4 4 4 4-4z"/></symbol>
+</svg>
 
 <!-- HUD -->
 <div id="scoreboard" class="hidden">
   <div id="scoreRow">
-    <span id="name1">Player 1</span>
-    <span id="score1">0</span> : <span id="score2">0</span>
-    <span id="name2">Player 2</span>
+    <div id="plate1" class="plate"><span id="name1">Player 1</span><span id="score1">0</span></div>
+    <div id="clock"><div id="timer">3:00</div><div id="scoreTotal"></div></div>
+    <div id="plate2" class="plate"><span id="score2">0</span><span id="name2">Player 2</span></div>
   </div>
-  <div id="timer">3:00</div>
-  <div id="scoreTotal"></div>
 </div>
 <div id="hudFree" class="hidden">
-  <div>Slaps: <span id="hits" class="big">0</span></div>
-  <div>Air time: <span id="airTime" class="big">0.0</span>s</div>
-  <div>Style: <span id="stylePts" class="big">0</span></div>
+  <div><span class="stat">Slaps</span><span id="hits" class="big">0</span></div>
+  <div><span class="stat">Air time</span><span class="big"><span id="airTime">0.0</span>s</span></div>
+  <div><span class="stat">Style</span><span id="stylePts" class="big">0</span></div>
 </div>
-<button id="btnView" class="hidden" type="button"><span class="viewKey">V</span><span class="viewName">1st person</span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#ffd166" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2.6-4.6 6-7 10-7s7.4 2.4 10 7c-2.6 4.6-6 7-10 7s-7.4-2.4-10-7z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
+<button id="btnView" class="hidden" type="button"><span class="viewKey">V</span><span class="viewName">1st person</span><svg class="ic" aria-hidden="true"><use href="#i-eye"/></svg></button>
 <div id="roundMsg"></div>
 <div id="divider" class="hidden"></div>
 <div id="frame1" class="playerFrame hidden"></div>
@@ -649,78 +58,73 @@
 <div id="chargeWrap2" class="chargeWrap hidden"><div id="chargeFill2" class="chargeFill"></div></div>
 <div id="dash1" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
-    <circle class="dashTrack" cx="41" cy="41" r="32"></circle>
-    <circle class="dashFill" cx="41" cy="41" r="32"></circle>
+    <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
+    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
-  <span class="dashIcon">⚡</span>
+  <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
   <span class="dashWord">BOOST</span>
 </div>
 <div id="dash2" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
-    <circle class="dashTrack" cx="41" cy="41" r="32"></circle>
-    <circle class="dashFill" cx="41" cy="41" r="32"></circle>
+    <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
+    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
-  <span class="dashIcon">⚡</span>
+  <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
   <span class="dashWord">BOOST</span>
 </div>
 
-<!-- MAIN MENU -->
-<div id="mainMenu" class="menu">
-  <h1>BALLOON UP!</h1>
-  <div class="tagline">Don't let the balloon touch the floor 🎈</div>
+<!-- MAIN MENU: the column on the left (on a phone: the whole width). The players stand in the free "spot", see js/stage.js -->
+<div id="mainMenu" class="menu" data-step="home">
+  <div class="col">
+  <h1 class="logo" aria-label="Balloon Up!"><span class="word"><i>B</i><i>A</i><i>L</i><i>L</i><i>O</i><i>O</i><i>N</i></span><span class="word"><i>U</i><i>P</i><i>!</i></span></h1>
+  <div class="spot"></div>
 
   <!-- STEP 1: where do you play -->
   <div id="homeStep">
     <div class="modeCards">
-      <div class="modeCard" data-place="local">
-        <div class="icon">🖥️</div>
-        <div class="name">LOCAL</div>
-        <div class="desc">Play on this computer — solo practice, or a split-screen duel with a friend beside you.</div>
-      </div>
-      <div class="modeCard" data-place="online">
-        <div class="icon">🌐</div>
-        <div class="name">ONLINE</div>
-        <div class="desc">Play with friends on other computers: 1 vs 1, 2 vs 1 or 2 vs 2. Create a room or join with a 4-letter code.</div>
-      </div>
+      <button type="button" class="modeCard teal" data-place="local">
+        <svg class="ic icon" aria-hidden="true"><use href="#i-local"/></svg>
+        <span class="txt"><span class="name">LOCAL</span><span class="desc" id="localText">Solo practice, or two on one screen</span></span>
+      </button>
+      <button type="button" class="modeCard blue" data-place="online">
+        <svg class="ic icon" aria-hidden="true"><use href="#i-online"/></svg>
+        <span class="txt"><span class="name">ONLINE</span><span class="desc">Up to 4 friends, each on their own device</span></span>
+      </button>
     </div>
   </div>
 
   <!-- STEP 2a: local sub-mode -->
   <div id="localStep" class="hidden">
-    <div class="modeCards">
-      <div class="modeCard selected" data-mode="free">
-        <div class="icon">🎈</div>
-        <div class="name">FREE PLAY</div>
-        <div class="desc">Solo practice in the giant living room. Keep the balloon in the air as long as you can!</div>
-      </div>
-      <div class="modeCard" data-mode="1v1">
-        <div class="icon">🥊</div>
-        <div class="name">1 VS 1</div>
-        <div class="desc">Split-screen duel. You hit it, then your rival has to: if it lands on his turn, the point is yours.</div>
-      </div>
+    <div class="modeCards pair">
+      <button type="button" class="modeCard teal selected" data-mode="free">
+        <svg class="ic icon" aria-hidden="true"><use href="#i-solo"/></svg>
+        <span class="txt"><span class="name">FREE PLAY</span><span class="desc">Keep the balloon in the air as long as you can</span></span>
+      </button>
+      <button type="button" class="modeCard red" data-mode="1v1">
+        <svg class="ic icon" aria-hidden="true"><use href="#i-duel"/></svg>
+        <span class="txt"><span class="name">1 VS 1</span><span class="desc">Two players, one screen, split in half</span></span>
+      </button>
     </div>
   </div>
 
   <!-- STEP 2b: online role -->
   <div id="onlineStep" class="hidden">
-    <div id="connStatus" class="lobbyNote">Connecting to server…</div>
-    <div class="nameRow">
-      <span class="settingLabel" style="min-width:auto">Your name</span>
+    <div class="sheet nameRow">
+      <label for="nameInput">Your name</label>
       <input id="nameInput" maxlength="14" placeholder="Enter a nickname" autocomplete="off">
+      <div id="connStatus">Connecting to server…</div>
     </div>
     <div class="modeCards">
-      <div class="modeCard" id="hostCard">
-        <div class="icon">👑</div>
-        <div class="name">CREATE ROOM</div>
-        <div class="desc">You're the host: you choose the map and start the match. Up to 4 players.</div>
-      </div>
-      <div class="modeCard" id="guestCard">
-        <div class="icon">🔑</div>
-        <div class="name">JOIN ROOM</div>
-        <div class="desc" id="guestCardText">Enter the code your friend sent you.</div>
-      </div>
+      <button type="button" class="modeCard blue" id="hostCard">
+        <svg class="ic icon" aria-hidden="true"><use href="#i-crown"/></svg>
+        <span class="txt"><span class="name">CREATE ROOM</span><span class="desc">You choose the map and start the match. Up to 4 players.</span></span>
+      </button>
+      <button type="button" class="modeCard teal" id="guestCard">
+        <svg class="ic icon" aria-hidden="true"><use href="#i-key"/></svg>
+        <span class="txt"><span class="name">JOIN ROOM</span><span class="desc" id="guestCardText">Enter the code your friend sent you.</span></span>
+      </button>
     </div>
   </div>
 
@@ -732,16 +136,16 @@
       <div class="settingRow" id="mapRow">
         <span class="settingLabel">Map</span>
         <div class="optWrap">
-          <button class="pill mapBtn selected" data-map="random">🎲 Random</button>
+          <button class="pill mapBtn selected" data-map="random">Random</button>
         </div>
       </div>
 
       <div class="settingRow">
         <span class="settingLabel">Balloon weight</span>
         <div class="optWrap">
-          <button class="pill diffBtn" data-diff="easy">Light 🪶</button>
-          <button class="pill diffBtn selected" data-diff="normal">Normal 🎈</button>
-          <button class="pill diffBtn" data-diff="hard">Heavy 🪨</button>
+          <button class="pill diffBtn" data-diff="easy">Light</button>
+          <button class="pill diffBtn selected" data-diff="normal">Normal</button>
+          <button class="pill diffBtn" data-diff="hard">Heavy</button>
         </div>
       </div>
 
@@ -765,48 +169,59 @@
     </div>
   </div>
 
-  <button id="playBtn" class="hidden">▶ PLAY</button>
-  <button class="menuBtn" id="openBoardBtn" style="width:200px;font-size:17px;padding:9px 0">🏆 BEST RUNS</button>
-  <button class="menuBtn" id="openSettingsBtn" style="width:200px;font-size:17px;padding:9px 0">⚙️ SETTINGS</button>
-  <button class="menuBtn hidden" id="menuBackBtn" style="width:200px; font-size:17px; padding:9px 0">← BACK</button>
-
+  <div class="menuFoot">
+    <button class="menuBtn yel" id="openBoardBtn"><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg>BEST RUNS</button>
+    <button class="menuBtn pur" id="openSettingsBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>SETTINGS</button>
+    <button class="menuBtn hidden" id="menuBackBtn"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>BACK</button>
+    <button id="playBtn" class="hidden">PLAY</button>
+  </div>
+  </div>
 </div>
 
 <!-- ONLINE LOBBY -->
 <div id="lobbyMenu" class="menu hidden">
   <!-- Typing a friend's code -->
-  <div id="lobbyGuest" class="hidden">
-    <h2>🔑 JOIN A ROOM</h2>
-    <div class="lobbyNote">Enter your friend's room code:</div>
-    <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
-    <div id="joinError" class="lobbyErr"></div>
+  <div id="lobbyGuest" class="col hidden">
+    <h2>JOIN A ROOM</h2>
+    <div class="spot"></div>
+    <div class="sheet">
+      <label class="lobbyNote" for="codeInput">Your friend's room code</label>
+      <input id="codeInput" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <div id="joinError" class="lobbyErr"></div>
+    </div>
     <button class="menuBtn primary" id="confirmJoinBtn">JOIN</button>
-    <button class="menuBtn" id="guestCancelBtn">BACK</button>
+    <button class="menuBtn" id="guestCancelBtn"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>BACK</button>
   </div>
 
-  <!-- The room. Everybody sees the same: who is here, who plays against whom, and what is still missing. -->
+  <!-- The room. Everybody sees the same: who is here, who plays against whom, and what is still missing.
+       The name tags (.seat) hang above the players in the picture: js/stage.js puts them there. -->
   <div id="lobbyRoom" class="hidden">
     <div class="roomTop">
-      <div><div class="lobbyNote" style="margin:0">Room code</div><div id="roomCode">----</div></div>
-      <button class="pill" id="copyCodeBtn">📋 COPY LINK</button>
+      <div class="side" id="side1"><div class="sideName">TEAM 1</div><div class="seats"></div><button class="pill sideBtn" data-team="1">PLAY HERE</button></div>
+      <div class="codeBox">
+        <div class="codeRow"><div id="roomCode" aria-label="Room code">----</div><button class="menuBtn" id="copyCodeBtn"><svg class="ic" aria-hidden="true"><use href="#i-copy"/></svg><span>COPY LINK</span></button></div>
+        <div id="versus">1 vs 1</div>
+      </div>
+      <div class="side" id="side2"><div class="sideName">TEAM 2</div><div class="seats"></div><button class="pill sideBtn" data-team="2">PLAY HERE</button></div>
     </div>
-    <div class="sides">
-      <div class="side" id="side1"><div class="sideName">TEAM 1 🔵</div><div class="seats"></div><button class="pill sideBtn" data-team="1">PLAY HERE</button></div>
-      <div id="versus">1 vs 1</div>
-      <div class="side" id="side2"><div class="sideName">TEAM 2 🔴</div><div class="seats"></div><button class="pill sideBtn" data-team="2">PLAY HERE</button></div>
-    </div>
-    <div id="roomColors"><span class="lobbyNote" style="margin:0">Your colour</span></div>
-    <div id="roomSetup"><span id="setupText"></span><button class="pill" id="setupBtn">CHANGE</button></div>
+    <div class="spot"></div>
     <div id="hostStatus"></div>
-    <button class="menuBtn primary" id="startMatchBtn">START MATCH</button>
-    <button class="menuBtn" id="leaveRoomBtn">LEAVE</button>
+    <div class="dock">
+      <button class="menuBtn" id="leaveRoomBtn"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg><span>LEAVE</span></button>
+      <div class="sheet dockMid">
+        <div id="roomColors"><span class="lobbyNote">Your colour</span></div>
+        <div id="roomSetup"><svg class="ic" aria-hidden="true"><use href="#i-room"/></svg><span id="setupText"></span><button class="pill" id="setupBtn">CHANGE</button></div>
+      </div>
+      <button class="menuBtn primary" id="startMatchBtn">START MATCH</button>
+    </div>
   </div>
 </div>
 
 <!-- LEADERBOARD -->
 <div id="boardMenu" class="menu hidden">
-  <h2>🏆 BEST RUNS</h2>
-  <div class="setGroup" style="width:min(640px,94vw)">
+  <div class="col">
+  <h2>BEST RUNS</h2>
+  <div class="setGroup">
     <div class="settingRow" id="boardMapRow">
       <span class="settingLabel">Map</span>
       <div class="optWrap" id="boardMapWrap"></div>
@@ -814,19 +229,22 @@
     <div class="settingRow">
       <span class="settingLabel">Weight</span>
       <div class="optWrap">
-        <button class="pill bwBtn" data-w="easy">Light 🪶</button>
-        <button class="pill bwBtn selected" data-w="normal">Normal 🎈</button>
-        <button class="pill bwBtn" data-w="hard">Heavy 🪨</button>
+        <button class="pill bwBtn" data-w="easy">Light</button>
+        <button class="pill bwBtn selected" data-w="normal">Normal</button>
+        <button class="pill bwBtn" data-w="hard">Heavy</button>
       </div>
     </div>
   </div>
   <div id="boardList"></div>
-  <button class="menuBtn primary" id="boardBackBtn">BACK</button>
+  <button class="menuBtn primary" id="boardBackBtn"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>BACK</button>
+  </div>
+  <div class="spot"></div>
 </div>
 
 <!-- SETTINGS -->
 <div id="settingsMenu" class="menu hidden">
-  <h2>⚙️ SETTINGS</h2>
+  <div class="col">
+  <h2>SETTINGS</h2>
 
   <div class="setGroup">
     <div class="setTitle">Controls</div>
@@ -859,7 +277,7 @@
       <div class="p2Title">Local 1v1 — Player 2 (fixed)</div>
       <div id="p2Keys"></div>
     </div>
-    <button class="pill" id="bindResetBtn" style="margin-top:8px;font-size:14px;padding:5px 14px">Reset keys</button>
+    <button class="pill" id="bindResetBtn">Reset keys</button>
   </div>
 
   <div class="setGroup">
@@ -903,28 +321,32 @@
     </div>
   </div>
 
-  <button class="menuBtn primary" id="setBackBtn">BACK</button>
-  <button class="menuBtn" id="setResetBtn" style="width:200px;font-size:16px;padding:9px 0">RESET TO DEFAULTS</button>
+  <div class="menuFoot">
+    <button class="menuBtn" id="setResetBtn">RESET TO DEFAULTS</button>
+    <button class="menuBtn primary" id="setBackBtn"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>BACK</button>
+  </div>
+  </div>
+  <div class="spot"></div>
 </div>
 
 <!-- PAUSE MENU -->
-<div id="pauseMenu" class="menu hidden">
-  <h2 id="pauseTitle">⏸ PAUSED</h2>
-  <div id="liveWarn" class="liveWarn hidden">⚠️ The match is still running — your rival isn't waiting!</div>
+<div id="pauseMenu" class="menu over hidden">
+  <h2 id="pauseTitle">PAUSED</h2>
+  <div id="liveWarn" class="liveWarn hidden">The match is still running, your rival isn't waiting!</div>
   <button class="menuBtn primary" id="resumeBtn">RESUME GAME</button>
-  <button class="menuBtn" id="rematchBtn">REMATCH</button>
-  <button class="menuBtn" id="pauseSettingsBtn">⚙️ SETTINGS</button>
+  <button class="menuBtn teal" id="rematchBtn">REMATCH</button>
+  <button class="menuBtn pur" id="pauseSettingsBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>SETTINGS</button>
   <button class="menuBtn" id="pauseMainBtn">MAIN MENU</button>
 </div>
 
 <!-- END MENU -->
-<div id="endMenu" class="menu hidden">
-  <div id="endTitle">🏆</div>
-  <div id="endText"></div>
+<div id="endMenu" class="menu over hidden">
+  <h2 id="endTitle"></h2>
+  <div class="sheet"><div id="endText"></div></div>
   <button class="menuBtn primary" id="endRematchBtn">REMATCH</button>
-  <div id="rematchNote" class="lobbyNote hidden"></div>
-  <button class="menuBtn hidden" id="endRoomBtn">BACK TO THE ROOM</button>
-  <button class="menuBtn hidden" id="endBoardBtn">🏆 BEST RUNS</button>
+  <div id="rematchNote" class="chip hidden"></div>
+  <button class="menuBtn teal hidden" id="endRoomBtn">BACK TO THE ROOM</button>
+  <button class="menuBtn pur hidden" id="endBoardBtn"><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg>BEST RUNS</button>
   <button class="menuBtn" id="endMainBtn">MAIN MENU</button>
 </div>
 
@@ -942,6 +364,15 @@
   </div>
 </div>
 <!-- TOUCH CONTROLS (mobile only) -->
+<!-- A phone held upright when a game starts, see js/turn.js -->
+<div id="turnPhone" class="hidden">
+  <div class="turnPic" aria-hidden="true"><i></i></div>
+  <h2>TURN YOUR PHONE</h2>
+  <p>The game is better sideways.</p>
+  <button class="menuBtn primary" id="turnBtn">TURN IT FOR ME</button>
+  <button class="menuBtn" id="uprightBtn">PLAY UPRIGHT</button>
+</div>
+
 <div id="touchUI" class="hidden">
   <div id="stickZone">
     <div id="stickBase"><div id="stickKnob"></div></div>
@@ -951,7 +382,7 @@
     <button id="btnDash" class="touchBtn small">DASH</button>
     <button id="btnSlap" class="touchBtn big">SLAP</button>
   </div>
-  <button id="btnPause" class="touchBtn tiny">II</button>
+  <button id="btnPause" class="touchBtn tiny" aria-label="Pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
 </div>
 
 <div id="confetti" class="hidden"></div>
@@ -961,7 +392,6 @@
 <div id="netMsg"></div>
 <div id="clickToPlay" class="hidden">
   <div class="ctpBox">
-    <div class="ctpIcon">🖱️</div>
     <div class="ctpTitle">Click to play</div>
     <div class="ctpSub">One click anywhere, and the mouse turns your head.</div>
   </div>
@@ -978,6 +408,8 @@
 <script src="js/toys.js"></script>
 <script src="js/net.js"></script>
 <script src="js/hud.js"></script>
+<script src="js/stage.js"></script>
+<script src="js/turn.js"></script>
 <script>
 "use strict";
 
@@ -2010,7 +1442,7 @@ function fireConfetti() {
   if (!layer) return;
   layer.innerHTML = '';
   layer.classList.remove('hidden');
-  const colours = ['#ffd166', '#ff6b6b', '#6bb3ff', '#9be29b', '#d45d9e', '#ffb36b'];
+  const colours = ['#ffc933', '#ff6250', '#3f70d8', '#23a08f', '#7a4bbb', '#fff4d8'];
   for (let i = 0; i < 90; i++) {
     const bit = document.createElement('i');
     bit.style.left = Math.random() * 100 + 'vw';
@@ -2278,8 +1710,9 @@ function updateNameTags() {
 
     el.style.left = x + 'px';
     el.style.top = y + 'px';
-    el.textContent = (isTeamMode() ? (pl.team === 1 ? '🔵 ' : '🔴 ') : '') + displayName(slot);     // who plays with whom
-    el.style.color = PALETTE[wears[slot - 1]].css;
+    el.textContent = displayName(slot);
+    el.dataset.side = isTeamMode() ? pl.team : '';               // who plays with whom
+    paint(el, PALETTE[wears[slot - 1]].css);
     el.classList.remove('hidden');
   }
 }
@@ -3054,7 +2487,7 @@ function showAward(text, pts, colour) {
   if (!host) return;
   const el = document.createElement('div');
   el.className = 'awardItem';
-  el.style.color = colour;
+  el.style.setProperty('--c', colour);
   el.innerHTML = '<span class="awardName"></span><span class="awardPts">+' + pts + '</span>';
   el.querySelector('.awardName').textContent = text;
   host.appendChild(el);
@@ -3177,9 +2610,8 @@ function renderBoard(rows) {
   rows.forEach((r, i) => {
     const row = document.createElement('div');
     row.className = 'boardRow' + (lastRunKey && r.at === lastRunKey ? ' mine' : '');
-    const medal = ['🥇', '🥈', '🥉'][i] || (i + 1);
     row.innerHTML =
-      '<span class="bRank' + (i < 3 ? ' top' : '') + '">' + medal + '</span>' +
+      '<span class="bRank' + (i < 3 ? ' top top' + (i + 1) : '') + '">' + (i + 1) + '</span>' +
       '<span class="bName"></span>' +
       '<span class="bTime">' + r.time.toFixed(1) + 's</span>' +
       '<span class="bSlaps">' + r.slaps + ' slaps</span>';
@@ -3249,6 +2681,7 @@ const IS_TOUCH = (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) &&
 const touch = { moveX: 0, moveZ: 0, lookDX: 0, lookDY: 0, active: false };
 let stickId = null, lookId = null, stickOrigin = { x: 0, y: 0 };
 
+/* In full screen the browser doesn't let the first finger's touch be cancelled, and says so on every touch: hence e.cancelable */
 function setupTouchControls() {
   if (!IS_TOUCH) return;
   const ui = document.getElementById('touchUI');
@@ -3267,7 +2700,7 @@ function setupTouchControls() {
     base.classList.add('active');
     knob.style.transform = 'translate(-50%, -50%)';
     touch.active = true;
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
   }, { passive: false });
 
   zone.addEventListener('touchmove', e => {
@@ -3280,7 +2713,7 @@ function setupTouchControls() {
       knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
       touch.moveX = dx / RADIUS;         // right on screen = strafe right
       touch.moveZ = -dy / RADIUS;        // up on screen = forward
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
     }
   }, { passive: false });
 
@@ -3331,8 +2764,8 @@ function setupTouchControls() {
   const pauseBtn = document.getElementById('btnPause');
 
   const press = (el, down, up) => {
-    el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false });
-    el.addEventListener('touchend', e => { e.preventDefault(); if (up) up(); }, { passive: false });
+    el.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); down(); }, { passive: false });
+    el.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); if (up) up(); }, { passive: false });
     el.addEventListener('touchcancel', () => { if (up) up(); });
   };
 
@@ -3658,7 +3091,7 @@ nameInput.addEventListener('input', () => { myName = cleanName(nameInput.value);
     const b = document.createElement('button');
     b.className = 'pill bmBtn' + (i === 0 ? ' selected' : '');
     b.dataset.map = key;
-    b.textContent = MAPS[key].emoji + ' ' + MAPS[key].name;
+    b.textContent = MAPS[key].name;
     b.addEventListener('click', () => {
       wrap.querySelectorAll('.bmBtn').forEach(o => o.classList.remove('selected'));
       b.classList.add('selected');
@@ -3710,7 +3143,7 @@ let pendingMapKey = null;        // resolved map for the match about to start
     const b = document.createElement('button');
     b.className = 'pill mapBtn';
     b.dataset.map = key;
-    b.textContent = MAPS[key].emoji + ' ' + MAPS[key].name;
+    b.textContent = MAPS[key].name;
     row.appendChild(b);
   });
 })();
@@ -3752,7 +3185,7 @@ function captureMapShot(def) {
 
 const mapLoading = document.getElementById('mapLoading');
 function showMapLoading(def, ms, onDone) {
-  document.getElementById('mapName').textContent = def.emoji + '  ' + def.name;
+  document.getElementById('mapName').textContent = def.name;
   document.getElementById('mapSub').textContent = mode === 'free' ? 'Free Play' : online ? sideName(1) + ' against ' + sideName(2) : versus();
   document.getElementById('mapTip').innerHTML = mode === 'free' ? 'Keep it off the floor as long as you can.'
     : 'Hit the balloon, then the other side has to save it.<br>If it lands on their turn, the point is yours. First to ' + WIN_SCORE + '.';
@@ -3785,6 +3218,7 @@ const menuBackBtn = document.getElementById('menuBackBtn');
 
 function showMenuStep(step) {
   menuStep = step;
+  mainMenu.dataset.step = step;
   [homeStep, localStep, onlineStep, settingsStep].forEach(el => el.classList.add('hidden'));
   playBtn.classList.add('hidden');
   menuBackBtn.classList.toggle('hidden', step === 'home' || step === 'roomSetup');
@@ -3801,14 +3235,14 @@ function showMenuStep(step) {
     localStep.classList.remove('hidden');
     settingsStep.classList.remove('hidden');
     playBtn.classList.remove('hidden');
-    playBtn.textContent = '▶ PLAY';
+    playBtn.textContent = 'PLAY';
   } else if (step === 'online') {
     onlineStep.classList.remove('hidden');
     connectSocket();
   } else if (setup) {
     settingsStep.classList.remove('hidden');
     playBtn.classList.remove('hidden');
-    playBtn.textContent = step === 'roomSetup' ? '✔ BACK TO THE ROOM' : '▶ CREATE ROOM';
+    playBtn.textContent = step === 'roomSetup' ? 'BACK TO THE ROOM' : 'CREATE ROOM';
   }
 }
 
@@ -3853,14 +3287,14 @@ function requireName() {
   if (cleanName(myName)) return true;
   nameInput.classList.add('needsName');
   nameInput.focus();
-  connStatus.textContent = '⚠️ Enter a nickname first';
+  connStatus.textContent = 'Enter a nickname first';
   setTimeout(() => nameInput.classList.remove('needsName'), 1200);
   return false;
 }
 function readyForRoom() {
   if (!requireName()) return false;
   if (socket && socket.connected) return true;
-  connStatus.textContent = '⚠️ Not connected to the server yet';
+  connStatus.textContent = 'Not connected to the server yet';
   return false;
 }
 document.getElementById('hostCard').addEventListener('click', () => { if (readyForRoom()) showMenuStep('hostSetup'); });
@@ -3897,7 +3331,17 @@ const PALETTE = [
 ];
 const playerColorIdx = [0, 1];          // picked in the menu, for playing on one computer
 const wears = [0, 1, 2, 3];             // what each player has on now
-const SIDE_CSS = { 1: '#6bb3ff', 2: '#ff7f6b' };      // a side of two has a colour of its own: 🔵 and 🔴
+const SIDE_CSS = { 1: '#3f70d8', 2: '#e5483b' };      // a side of two has a colour of its own: blue and red
+
+/* A block of the screen in the colour of a player: the face, its darker edge, and writing that can be read on it */
+function paint(el, css) {
+  if (el.dataset.paint === css) return;
+  el.dataset.paint = css;
+  const rgb = [1, 3, 5].map(i => parseInt(css.slice(i, i + 2), 16));
+  el.style.setProperty('--c', css);
+  el.style.setProperty('--d', 'rgb(' + rgb.map(v => Math.round(v * 0.68)) + ')');
+  el.style.setProperty('--t', rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11 > 128 ? 'var(--ink)' : '#fff');
+}
 
 function applyColors() {
   wears[0] = playerColorIdx[0]; wears[1] = playerColorIdx[1];
@@ -3915,8 +3359,8 @@ function dress() {
   [1, 2].forEach(t => {
     const own = PALETTE[wears[t - 1]].css, side = sideOf(t);
     document.getElementById('frame' + t).style.borderColor = own;
-    document.getElementById('label' + t).style.color = own;
-    document.getElementById('name' + t).style.color = side.length > 1 ? SIDE_CSS[t] : side.length ? PALETTE[wears[side[0].num - 1]].css : own;
+    paint(document.getElementById('label' + t), own);
+    paint(document.getElementById('plate' + t), side.length > 1 ? SIDE_CSS[t] : side.length ? PALETTE[wears[side[0].num - 1]].css : own);
   });
   document.getElementById('chargeFill1').style.background = PALETTE[wears[online ? myNum - 1 : 0]].css;
   document.getElementById('chargeFill2').style.background = PALETTE[wears[1]].css;
@@ -3944,6 +3388,7 @@ function dress() {
 applyColors();
 if (IS_TOUCH) {
   setupTouchControls();
+  document.getElementById('localText').textContent = 'Solo practice';
   // Split-screen needs two keyboards, so it isn't offered on a phone
   const localDuel = document.querySelector('[data-mode="1v1"]');
   if (localDuel) localDuel.classList.add('hidden');
@@ -4018,7 +3463,7 @@ function showClickToPlay() {
   if (IS_TOUCH) return;                 // nothing to capture on a touchscreen
   clickToPlay.classList.remove('hidden');
 }
-const askingToClick = () => !clickToPlay.classList.contains('hidden');
+const askingToClick = () => !clickToPlay.classList.contains('hidden') || TURN.asking();
 function hideClickToPlay() {
   clickToPlay.classList.add('hidden');
 }
@@ -4034,6 +3479,7 @@ renderer.domElement.addEventListener('mousedown', () => {
 });
 
 function beginPlaying() {
+  if (TURN.hold(beginPlaying)) return;             // a phone held upright: the game starts when it is turned
   state = 'playing';
   letGo(4000);                                     // whatever has been down since long before isn't a player running
   mainMenu.classList.add('hidden');
@@ -4065,7 +3511,7 @@ function syncPauseMenuButtons() {
   document.getElementById('rematchBtn').classList.toggle('hidden', online && !isHost);
   document.getElementById('pauseMainBtn').textContent = online ? 'LEAVE THE ROOM' : 'MAIN MENU';
   document.getElementById('liveWarn').classList.toggle('hidden', !online);
-  document.getElementById('pauseTitle').textContent = online ? '⏸ MENU' : '⏸ PAUSED';
+  document.getElementById('pauseTitle').textContent = online ? 'MENU' : 'PAUSED';
   pauseMenu.classList.toggle('liveMatch', online);
 }
 
@@ -4150,7 +3596,7 @@ function statsSummary() {
   const order = ['diveSave', 'epicSave', 'save', 'clear', 'cleanHit', 'wallShot', 'rally', 'point'];
   const rows = order
     .filter(k => stats.counts[k])
-    .map(k => '<div class="sumRow"><span style="color:' + AWARDS[k].colour + '">' +
+    .map(k => '<div class="sumRow"><span><i style="background:' + AWARDS[k].colour + '"></i>' +
               AWARDS[k].label + '</span><span>x' + stats.counts[k] + '</span></div>')
     .join('');
   if (!rows && !stats.score) return '';
@@ -4281,23 +3727,23 @@ function showNetMsg(text, ms) {
 function connectSocket() {
   if (socket) return;
   if (typeof io === 'undefined') {
-    connStatus.textContent = '⚠️ Server not reachable — open the game via the server address (http://localhost:3000)';
+    connStatus.textContent = 'Server not reachable — open the game via the server address (http://localhost:3000)';
     return;
   }
   socket = io({ transports: ['websocket', 'polling'], tryAllTransports: true });
   let greeting = 0;
   socket.on('connect', () => {
-    connStatus.textContent = '✅ Connected to server';
+    connStatus.textContent = 'Connected to server';
     clearTimeout(greeting);
-    greeting = setTimeout(() => { connStatus.textContent = '⚠️ The game server is an old version. Stop it and start it again.'; }, 4000);
+    greeting = setTimeout(() => { connStatus.textContent = 'The game server is an old version. Stop it and start it again.'; }, 4000);
     if (room) comeBack();
   });
   socket.on('hello', d => {
     clearTimeout(greeting);
-    if (d.version !== VERSION) connStatus.textContent = '⚠️ There is a new version. Refresh the page (Ctrl + F5).';
+    if (d.version !== VERSION) connStatus.textContent = 'There is a new version. Refresh the page (Ctrl + F5).';
   });
   socket.on('disconnect', () => {
-    connStatus.textContent = '⚠️ Disconnected from server, trying again…';
+    connStatus.textContent = 'Disconnected from server, trying again…';
     renderRoom();
   });
   socket.on('room', d => { if (room && d.code === room.code) hearRoom(d); });
@@ -4329,7 +3775,7 @@ function hearRoom(d) {
   // The host ended the match, and the message about it got lost
   if (online && state !== 'ended' && was && was.playing && !d.playing) setTimeout(() => {
     if (!online || state === 'ended' || !room || room.playing || room.match !== d.match) return;
-    if (score1 !== score2) showResult(); else endGame('🏁', 'The match is over.');
+    if (score1 !== score2) showResult(); else endGame('MATCH OVER', 'The match is over.');
   }, 800);
 }
 /* The line dropped and came back */
@@ -4347,10 +3793,10 @@ function roomLost() {
   if (playing && others().every(pl => NET.isDirect(pl.num))) return;       // we can finish this match without it
   leaveRoom();
   lobbyMenu.classList.add('hidden');
-  if (playing) endGame('🔌', 'The connection to the room was lost.');
+  if (playing) endGame('CONNECTION LOST', 'The connection to the room was lost.');
   else if (state !== 'ended') { mainMenu.classList.remove('hidden'); showMenuStep('online'); }
   else syncEndMenu();
-  connStatus.textContent = '⚠️ The room was closed. Create a new one.';
+  connStatus.textContent = 'The room was closed. Create a new one.';
 }
 function somebodyLeft(d) {
   const pl = playerByNum(d.num);
@@ -4359,7 +3805,7 @@ function somebodyLeft(d) {
   pl.body.visible = false;
   updateScoreLabels();
   HUD.turn();
-  if (d.wasHost || !sideOf(pl.team).length) endGame('👋', cleanName(d.name) + ' left the match.');
+  if (d.wasHost || !sideOf(pl.team).length) endGame('MATCH OVER', cleanName(d.name) + ' left the match.');
   else showNetMsg(cleanName(d.name) + ' left the match', 2500);
 }
 function leaveRoom() {
@@ -4409,7 +3855,7 @@ document.getElementById('guestCancelBtn').onclick = backToMenu;
 function renderRoom() {
   if (!room || lobbyMenu.classList.contains('hidden') || lobbyRoom.classList.contains('hidden')) return;
   const me = room.players.find(p => p.num === myNum) || {}, sides = [1, 2].map(t => room.players.filter(p => p.team === t));
-  roomCodeEl.textContent = room.code;
+  roomCodeEl.innerHTML = [...room.code].map(c => '<span>' + c + '</span>').join('');
   document.getElementById('versus').textContent = sides[0].length + ' vs ' + sides[1].length;
   sides.forEach((side, i) => {
     const box = document.getElementById('side' + (i + 1)), seats = box.querySelector('.seats'), btn = box.querySelector('.sideBtn');
@@ -4418,29 +3864,30 @@ function renderRoom() {
       const p = side[k], el = document.createElement('div');
       el.className = 'seat' + (p ? p.away ? ' away' : '' : ' free');
       if (p) {
-        el.innerHTML = '<span class="dot"></span><span class="who"></span><span class="ping" data-num="' + p.num + '"></span>';
-        el.querySelector('.dot').style.background = PALETTE[p.color].css;
-        el.querySelector('.who').textContent = p.name + (p.num === room.host ? ' 👑' : '') + (p.num === myNum ? ' (you)' : '');
+        el.innerHTML = '<span class="who"></span><span class="ping" data-num="' + p.num + '"></span>';
+        el.querySelector('.who').textContent = p.name + (p.num === myNum ? ' (you)' : '');
+        if (p.num === room.host) el.insertAdjacentHTML('afterbegin', '<svg class="ic" role="img" aria-label="Host"><use href="#i-crown"/></svg>');
+        paint(el, PALETTE[p.color].css);
       } else el.textContent = k ? 'room for one more' : 'waiting for a player';
       seats.appendChild(el);
     }
     box.classList.toggle('mine', me.team === i + 1);
     btn.style.visibility = me.team === i + 1 || room.playing ? 'hidden' : 'visible';
-    btn.textContent = side.length > 1 ? '⇄ SWAP' : 'PLAY HERE';
+    btn.textContent = side.length > 1 ? 'SWAP' : 'PLAY HERE';
   });
   document.querySelectorAll('#roomColors .swatch').forEach((sw, idx) => {
     sw.classList.toggle('selected', me.color === idx);
     sw.classList.toggle('taken', me.color !== idx && room.players.some(p => p.color === idx));
   });
   const st = room.settings, map = MAPS[st.map];
-  document.getElementById('setupText').textContent = (map ? map.emoji + ' ' + map.name : '🎲 Random map') + ' · ' +
+  document.getElementById('setupText').textContent = (map ? map.name : 'Random map') + ' · ' +
     ({ easy: 'light', hard: 'heavy' }[st.diff] || 'normal') + ' balloon · ' + Math.round((st.time || 180) / 60) + ' min';
   document.getElementById('setupBtn').classList.toggle('hidden', !isHost || room.playing);
   const linked = socket && socket.connected;
   hostStatus.textContent = !linked ? 'Lost the connection, trying again…'
     : room.playing ? 'A match is going on. You will be in the next one.'
     : room.why ? (room.players.length < 2 ? 'Waiting for a friend. Send the link or the code.' : room.why)
-    : isHost ? '✅ Ready: ' + sides[0].length + ' vs ' + sides[1].length : 'Waiting for ' + hostName() + ' to start…';
+    : isHost ? 'Ready: ' + sides[0].length + ' vs ' + sides[1].length : 'Waiting for ' + hostName() + ' to start…';
   startMatchBtn.classList.toggle('hidden', !isHost);
   startMatchBtn.classList.toggle('off', !linked || room.playing || !!room.why);
   showPings();
@@ -4448,7 +3895,7 @@ function renderRoom() {
 function showPings() {
   document.querySelectorAll('#lobbyRoom .ping').forEach(el => {
     const n = +el.dataset.num, p = NET.peers[n];
-    el.textContent = !p || !p.trip ? '' : (NET.isDirect(n) ? '⚡ ' : '') + Math.round(p.trip * 2) + ' ms';
+    el.textContent = !p || !p.trip ? '' : Math.round(p.trip * 2) + ' ms';
     el.title = NET.isDirect(n) ? 'Your computers are connected directly' : 'Your computers are connected through the server';
   });
 }
@@ -4471,10 +3918,10 @@ PALETTE.forEach((c, idx) => {
   document.getElementById('roomColors').appendChild(sw);
 });
 document.getElementById('copyCodeBtn').onclick = e => {
-  const btn = e.currentTarget, link = location.origin + location.pathname + '?room=' + room.code;
-  const done = () => { btn.textContent = '✅ COPIED'; setTimeout(() => { btn.textContent = '📋 COPY LINK'; }, 1500); };
-  if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => { btn.textContent = room.code; });
-  else btn.textContent = room.code;
+  const label = e.currentTarget.querySelector('span'), link = location.origin + location.pathname + '?room=' + room.code;
+  const done = () => { label.textContent = 'COPIED!'; setTimeout(() => { label.textContent = 'COPY LINK'; }, 1500); };
+  if (navigator.clipboard) navigator.clipboard.writeText(link).then(done, () => { label.textContent = room.code; });
+  else label.textContent = room.code;
 };
 document.getElementById('setupBtn').onclick = () => {
   lobbyMenu.classList.add('hidden');
@@ -4507,7 +3954,7 @@ function useSettings(st) {
 function doCreateRoom() {
   if (!readyForRoom()) return;
   socket.emit('createRoom', { name: myDisplayName(), color: myColor, settings: currentSettings() }, res => {
-    if (res && res.ok) takeSeat(res); else connStatus.textContent = (res && res.error) || '⚠️ The server did not answer';
+    if (res && res.ok) takeSeat(res); else connStatus.textContent = (res && res.error) || 'The server did not answer';
   });
 }
 
@@ -4977,8 +4424,8 @@ function finishMatch() {
 function showResult() {
   const winner = score1 > score2 ? 1 : 2, won = !online || teamOf(myNum) === winner;
   if (won) { Sound.win(); fireConfetti(); } else Sound.lose();
-  endGame(!online ? '🏆' : won ? '🏆 YOU WIN!' : 'YOU LOST',
-          '<b style="font-size:30px">' + cleanName(sideName(winner), 60) + (sideOf(winner).length > 1 ? ' win!' : ' wins!') + '</b><br>' +
+  endGame(!online ? 'WE HAVE A WINNER!' : won ? 'YOU WIN!' : 'YOU LOST',
+          '<b class="winner">' + cleanName(sideName(winner), 60) + (sideOf(winner).length > 1 ? ' win!' : ' wins!') + '</b><br>' +
           'Final score: ' + score1 + ' : ' + score2);
 }
 
@@ -5256,9 +4703,9 @@ function freePlayOver() {
   const isPB = runTime > fpBest;
   fpBest = Math.max(fpBest, runTime);
 
-  endGame('🎈💥', 'The balloon touched the floor!<br>' +
+  endGame('GAME OVER', 'The balloon touched the floor!<br>' +
     'You lasted <b>' + runTime.toFixed(1) + 's</b> with <b>' + runSlaps + '</b> slaps.<br>' +
-    (isPB ? '<span style="color:#9be29b">New personal best!</span><br>' : '') +
+    (isPB ? '<span class="good">New personal best!</span><br>' : '') +
     'Best this session: <b>' + fpBest.toFixed(1) + 's</b>' +
     '<div id="rankNote" class="boardNote">Submitting your run…</div>');
 
@@ -5268,7 +4715,7 @@ function freePlayOver() {
     if (!note) return;
     if (!res || !res.ok) { note.textContent = runTime < 3 ? '' : 'Could not reach the leaderboard.'; return; }
     note.textContent = res.rank && res.rank <= 10
-      ? '🏆 You are #' + res.rank + ' on ' + MAPS[currentMapKey].name + '!'
+      ? 'You are #' + res.rank + ' on ' + MAPS[currentMapKey].name + '!'
       : 'Not in the top 10 this time — try again!';
   });
 }
@@ -5665,6 +5112,7 @@ function draw() {
   if (state === 'playing' || (online && state === 'paused')) updateNameTags();
   else Object.values(nameTags).forEach(el => el.classList.add('hidden'));
   const w = innerWidth, h = innerHeight;
+  if (state === 'menu' && STAGE.draw(w, h)) return;
 
   if (online) {
     players.forEach(pl => { pl.body.visible = !!pl.active; });
@@ -5790,6 +5238,7 @@ function tick() {
 
 function loop() {
   requestAnimationFrame(loop);
+  TURN.check();
   tick();
   renderFrame();
   if (netDebug.on) updateNetDebug();
