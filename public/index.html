@@ -329,6 +329,11 @@
       <input id="sfxSlider" type="range" min="0" max="100" value="70">
       <span id="sfxVal" class="setVal">70</span>
     </div>
+    <div class="setRow">
+      <span class="setLabel">Narrator</span>
+      <input id="voiceSlider" type="range" min="0" max="100" value="85">
+      <span id="voiceVal" class="setVal">85</span>
+    </div>
   </div>
 
   <div class="setGroup">
@@ -441,6 +446,7 @@
 <script src="js/net.js"></script>
 <script src="js/air.js"></script>
 <script src="js/hud.js"></script>
+<script src="js/voice.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/turn.js"></script>
 <script>
@@ -1500,9 +1506,9 @@ function fireConfetti() {
 }
 
 /* ================= SOUND ================= */
-/* Everything is synthesised in the browser — no audio files to load or host. */
+/* Everything is synthesised in the browser. Only the narrator is recorded (js/voice.js). */
 const Sound = (() => {
-  let ctx = null, master = null;
+  let ctx = null, master = null, voiceBus = null, duck = null;
 
   let musicBus = null, musicTimer = null, musicStep = 0;
 
@@ -1519,7 +1525,10 @@ const Sound = (() => {
     master.connect(ctx.destination);
     musicBus = ctx.createGain();
     musicBus.gain.value = 0.35;
-    musicBus.connect(ctx.destination);
+    duck = ctx.createGain();
+    musicBus.connect(duck); duck.connect(ctx.destination);
+    voiceBus = ctx.createGain();
+    voiceBus.connect(ctx.destination);
     return true;
   }
 
@@ -1649,8 +1658,23 @@ const Sound = (() => {
     musicBus.gain.value = Math.max(0, Math.min(1, v)) * 0.5;
   }
 
+  /* The narrator. The music makes room for him while he speaks. */
+  function setVoiceVolume(v) { if (ensure()) voiceBus.gain.value = Math.max(0, Math.min(1, v)); }
+  function decode(data) { return ensure() ? new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)) : null; }
+  function speak(buf, after = 0) {
+    if (!ensure() || ctx.state !== 'running' || voiceBus.gain.value <= 0) return null;
+    const src = ctx.createBufferSource(), g = ctx.createGain(), t0 = ctx.currentTime + after;
+    src.buffer = buf;
+    src.connect(g); g.connect(voiceBus);
+    src.start(t0);
+    duck.gain.cancelScheduledValues(ctx.currentTime);
+    duck.gain.setTargetAtTime(0.45, t0, 0.04);
+    duck.gain.setTargetAtTime(1, t0 + buf.duration, 0.15);
+    return () => { g.gain.setTargetAtTime(0, ctx.currentTime, 0.015); src.stop(ctx.currentTime + 0.1); };
+  }
+
   return {
-    unlock, setVolume, startMusic, stopMusic, setMusicVolume, tone, noise,
+    unlock, setVolume, startMusic, stopMusic, setMusicVolume, setVoiceVolume, decode, speak, tone, noise,
     get musicPlaying() { return !!musicTimer; },
     // A slap is a short airy thump — harder hits are lower and louder
     slap(power) {
@@ -1947,6 +1971,7 @@ function newServe() {
   if (online) { NET.send('serve', { m: room.match, r: round }); tellBalloon(); }
 }
 function beginRound(r) {
+  if (!round) VOICE.say('ready');                      // online, everybody is here
   round = r;
   roundPause = 0;
   resetPositions();
@@ -2352,12 +2377,14 @@ function releaseSlap(pl, cam) {
     AIR.gain(pl);                                          // a save gives a puff back
     Sound.scoop(hit.scoop);
     showSaveMsg(hit.scoop);
+    VOICE.say(pl.diveTimer > 0 ? 'dive' : hit.scoop > 0.65 ? 'close' : 'save');
     // The lower the balloon was, the more impressive the rescue
     if (pl.diveTimer > 0) award('diveSave');
     else if (hit.scoop > 0.65) award('epicSave');
     else award('save');
   } else {
     Sound.slap(power);
+    if (!mighty && lastTiming === 'perfect') VOICE.say(power > 1.5 ? 'slap' : 'perfect');
     judgeHit(pl, power);
   }
   if (mode === 'free') { fpHits++; hitsEl.textContent = fpHits; }
@@ -2380,6 +2407,7 @@ const LIFT = { slap: 1.6, scoop: 2.4 };                  // m/s, at least
 function superHit() {
   AIR.burst(balloon.position.x, balloon.position.y, balloon.position.z, null, 14, 6);
   Sound.superSlap();
+  VOICE.say('super');
   flashTiming('SUPER SLAP!', '#ffd166');
 }
 function strike(pl, dir, power, cam, mighty) {
@@ -2969,6 +2997,7 @@ const settings = {
   master: 80,
   music: 45,
   sfx: 70,
+  voice: 85,
   shadows: true,
   showStats: false,
   quality: 'high',
@@ -3006,6 +3035,7 @@ function applySettings() {
   const m = settings.master / 100;
   Sound.setVolume((settings.sfx / 100) * m);
   Sound.setMusicVolume((settings.music / 100) * m);
+  Sound.setVoiceVolume((settings.voice / 100) * m);
   if (settings.music > 0 && settings.master > 0) Sound.startMusic();
   else Sound.stopMusic();
   netDebug.on = settings.showStats;
@@ -3019,6 +3049,8 @@ function syncSettingsUI() {
   document.getElementById('fovVal').textContent = settings.fov;
   document.getElementById('sfxSlider').value = settings.sfx;
   document.getElementById('sfxVal').textContent = settings.sfx;
+  document.getElementById('voiceSlider').value = settings.voice;
+  document.getElementById('voiceVal').textContent = settings.voice;
   document.getElementById('masterSlider').value = settings.master;
   document.getElementById('masterVal').textContent = settings.master;
   document.getElementById('musicSlider').value = settings.music;
@@ -3070,9 +3102,9 @@ document.getElementById('fovSlider').addEventListener('input', e => {
 /* One gentle blip once the slider settles — previewing on every tick while
    dragging was genuinely painful to listen to. */
 let previewTimer = null;
-function schedulePreview() {
+function schedulePreview(play = Sound.blip) {
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { Sound.blip(); }, 260);
+  previewTimer = setTimeout(play, 260);
 }
 
 document.getElementById('sfxSlider').addEventListener('input', e => {
@@ -3080,6 +3112,12 @@ document.getElementById('sfxSlider').addEventListener('input', e => {
   document.getElementById('sfxVal').textContent = settings.sfx;
   applySettings();
   schedulePreview();
+});
+document.getElementById('voiceSlider').addEventListener('input', e => {
+  settings.voice = parseInt(e.target.value, 10);
+  document.getElementById('voiceVal').textContent = settings.voice;
+  applySettings();
+  schedulePreview(() => VOICE.say('save'));
 });
 document.getElementById('masterSlider').addEventListener('input', e => {
   settings.master = parseInt(e.target.value, 10);
@@ -3241,6 +3279,7 @@ document.getElementById('setResetBtn').addEventListener('click', () => {
 ['mousedown', 'keydown', 'touchstart'].forEach(ev =>
   addEventListener(ev, () => {
     Sound.unlock();
+    VOICE.load();
     if (settings.music > 0 && settings.master > 0 && !Sound.musicPlaying) {
       Sound.setMusicVolume((settings.music / 100) * (settings.master / 100));
       Sound.startMusic();
@@ -3601,6 +3640,7 @@ renderer.domElement.addEventListener('mousedown', () => {
 function beginPlaying() {
   if (TURN.hold(beginPlaying)) return;             // a phone held upright: the game starts when it is turned
   state = 'playing';
+  if (opening) { opening = false; VOICE.say('ready'); }
   letGo(4000);                                     // whatever has been down since long before isn't a player running
   mainMenu.classList.add('hidden');
   pauseMenu.classList.add('hidden');
@@ -3635,6 +3675,7 @@ function syncPauseMenuButtons() {
   pauseMenu.classList.toggle('liveMatch', online);
 }
 
+let opening = false;             // a match on this computer is about to start
 function startNewMatch() {
   setScore(0, 0);
   timeLeft = matchTime;
@@ -3654,6 +3695,7 @@ function startNewMatch() {
   dress();
   resetPositions();
   round = online ? 0 : 1;
+  opening = !online;
   HUD.turn();
 }
 
@@ -4402,7 +4444,7 @@ function showHit(rp, d) {
   ART.remoteSwing(rp, d.sc ? 'scoop' : 'slap');
   asSeen(() => spawnImpact(balloon.position, d.pw));
   if (d.su) asSeen(superHit);
-  if (d.sc) Sound.scoop(0.5); else Sound.slap(d.pw);
+  if (d.sc) { Sound.scoop(0.5); VOICE.say(rp.net && rp.net.dv === 1 ? 'dive' : 'save'); } else Sound.slap(d.pw);
 }
 
 /* ---------- the course of the match ---------- */
@@ -4544,6 +4586,7 @@ function showPoint(d) {
     addShake(0.16);
     if (online ? good : d.side === 1) award('point');
   }
+  VOICE.say(d.side && d.why === 'missed' ? 'point' : 'drop');
   stats.streak = 0;
   comboCount = 0;
   awardFeed.splice(0).forEach(el => el.remove());                // this is about the point now, not about the last hits
@@ -4559,6 +4602,7 @@ function finishMatch() {
 function showResult() {
   const winner = score1 > score2 ? 1 : 2, won = !online || teamOf(myNum) === winner;
   if (won) { Sound.win(); fireConfetti(); } else Sound.lose();
+  VOICE.say('winner');
   endGame(!online ? 'WE HAVE A WINNER!' : won ? 'YOU WIN!' : 'YOU LOST',
           '<b class="winner">' + cleanName(sideName(winner), 60) + (sideOf(winner).length > 1 ? ' win!' : ' wins!') + '</b><br>' +
           'Final score: ' + score1 + ' : ' + score2);
@@ -4573,6 +4617,7 @@ function overtime() {
   timerEl.textContent = '⚡';
   timerEl.classList.remove('low');
   HUD.say('OVERTIME ⚡', 'The next point wins', '', 2500);
+  VOICE.say('overtime');
 }
 
 /* ================= BALLOON PHYSICS ================= */
@@ -4837,6 +4882,7 @@ function freePlayOver() {
   const runTime = fpAirTime, runSlaps = fpHits;
   const isPB = runTime > fpBest;
   fpBest = Math.max(fpBest, runTime);
+  VOICE.say('drop');
 
   endGame('GAME OVER', 'The balloon touched the floor!<br>' +
     'You lasted <b>' + runTime.toFixed(1) + 's</b> with <b>' + runSlaps + '</b> slaps.<br>' +

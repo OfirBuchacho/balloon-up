@@ -56,6 +56,7 @@ node tests/run.mjs
 - `public/js/turn.js` בטלפון משחקים לרוחב: מסובב את המסך לבד כשאפשר, ואם לא מבקש לסובב.
 - `public/js/net.js` הקו בין המחשבים של השחקנים: ישיר כשאפשר, דרך השרת כשלא, ושעון אחד לכולם.
 - `public/js/hud.js` מה שהמסך אומר לשחקן: תור של מי, למה ניתנה נקודה, והחץ לבלון.
+- `public/js/voice.js` הקריין: מה הוא אומר ומתי. ההקלטות ב־`public/voice`, והכלי שחותך ומנקה אותן הוא `art/tools/voice.py`. בודקים עם `node tests/run.mjs voice`.
 - `public/js/art.js` טוען את המודלים ומלביש אותם על המשחק. אם מודל חסר, המשחק חוזר למראה המקורי.
 - `public/js/toys.js` החפצים שמתעוררים. כל אחד מהם נמצא ב־`public/js/toys` וב־`public/models/toys`.
 - `public/js/player-anim.js` תנועות הדמות, `public/js/hand-view.js` הידיים בגוף ראשון, `public/js/room.js` האור של חדר.

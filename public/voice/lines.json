@@ -1,0 +1,35 @@
+{
+ "save": [
+  "save-1.mp3"
+ ],
+ "close": [
+  "close-1.mp3"
+ ],
+ "dive": [
+  "dive-1.mp3"
+ ],
+ "perfect": [
+  "perfect-1.mp3"
+ ],
+ "slap": [
+  "slap-1.mp3"
+ ],
+ "super": [
+  "super-1.mp3"
+ ],
+ "point": [
+  "point-1.mp3"
+ ],
+ "drop": [
+  "drop-1.mp3"
+ ],
+ "ready": [
+  "ready-1.mp3"
+ ],
+ "overtime": [
+  "overtime-1.mp3"
+ ],
+ "winner": [
+  "winner-1.mp3"
+ ]
+}
