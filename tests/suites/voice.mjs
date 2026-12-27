@@ -93,10 +93,12 @@ export default async function (env, R) {
   await startOnline(pages);
   const start = await Promise.all(pages.map(said));
   R.ok('online both hear: ready, go', start.every(s => /^ready/.test(s)), start);
-  await pages[0].waitForTimeout(3500);
+  await pages[0].evaluate(() => T.pin(0, 5, 0.5));         // the serve doesn't land while we wait until he may speak again
+  await pages[0].waitForTimeout(4200);
   await pages[0].evaluate(() => {
     const me = myPlayer(), pos = me.pos;
     T.put(me, pos.x, 0, pos.z, 0);
+    T.free();
     T.fresh();
     T.ball(pos.x, 0.9, pos.z - 1.1);
     T.aim(me);
