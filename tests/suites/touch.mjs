@@ -1,5 +1,59 @@
 import { openPage, playLocal, near, r2 } from '../lib.mjs';
+/* Held upright, a game waits until the phone is turned */
+async function turning(env, R) {
+  const p = await openPage(env, { w: 390, h: 780, touch: true, dpr: 1 }),
+    V = f => p.evaluate(f),
+    asks = () => V(() => T.shown('turnPhone'));
+  R.ok('turning: the menu does not ask', !(await asks()));
+  await p.tap('.modeCard[data-place="local"]');
+  // As on an iPhone: the browser may not turn the screen, so the picture has to do it
+  await V(() => { document.documentElement.requestFullscreen = () => Promise.reject(new Error('no')); });
+  await p.tap('#playBtn');
+  await p.waitForFunction(() => T.shown('turnPhone'));
+  await p.waitForFunction(() => !T.shown('mapLoading'), null, { timeout: 15000 });
+  await p.waitForTimeout(600);
+  R.ok('turning: an upright phone is asked to turn, and the game waits', (await asks()) && (await V(() => state === 'starting' && fpAirTime === 0)));
+  await p.setViewportSize({ width: 780, height: 390 });
+  await p.waitForFunction(() => state === 'playing', null, { timeout: 5000 });
+  R.ok('turning: turned, the game starts', !(await asks()) && (await V(() => T.shown('touchUI'))));
+  await p.setViewportSize({ width: 390, height: 780 });
+  await p.waitForFunction(() => state === 'paused', null, { timeout: 5000 });
+  R.ok('turning: upright again in the middle of a game pauses it', await V(() => T.shown('pauseMenu') && !T.shown('turnPhone')));
+  await p.tap('#resumeBtn');
+  R.ok('turning: going on asks again', (await asks()) && (await V(() => state === 'starting')));
+  await p.tap('#uprightBtn');
+  R.ok('turning: and it can be played upright', !(await asks()) && (await V(() => state === 'playing')));
+  await V(() => pauseGame());
+  await p.tap('#resumeBtn');
+  R.ok('turning: it does not ask twice', !(await asks()) && (await V(() => state === 'playing')));
+  R.ok('turning: no page or console errors', !p.errs.length, p.errs.slice(0, 3));
+  // ---- as on Android: the page may turn the screen (here the window changes its size instead) ----
+  const a = await openPage(env, { w: 390, h: 780, touch: true, dpr: 1 }),
+    calls = [];
+  await a.exposeFunction('turned', async o => {
+    calls.push(o);
+    await a.setViewportSize(o === 'landscape' ? { width: 780, height: 390 } : { width: 390, height: 780 });
+  });
+  await a.evaluate(() => {
+    document.documentElement.requestFullscreen = () => Promise.resolve();
+    screen.orientation.lock = o => turned(o);
+    screen.orientation.unlock = () => { turned('free'); };
+  });
+  await a.tap('.modeCard[data-place="local"]');
+  await a.tap('#playBtn');
+  await a.waitForFunction(() => state === 'playing', null, { timeout: 15000 });
+  R.ok('turning: PLAY turns the screen by itself', calls.join() === 'landscape' && !(await a.evaluate(() => T.shown('turnPhone'))), calls);
+  await a.evaluate(() => pauseGame());
+  await a.tap('#pauseMainBtn');
+  await a.waitForFunction(() => innerHeight > innerWidth, null, { timeout: 5000 }).catch(() => {});
+  R.ok('turning: back in the menu the phone may stand up again', calls.join() === 'landscape,free', calls);
+  await a.tap('#playBtn');
+  await a.waitForFunction(() => state === 'playing', null, { timeout: 15000 });
+  R.ok('turning: and the next game turns it once more', calls.join() === 'landscape,free,landscape', calls);
+  R.ok('turning: no errors there either', !a.errs.length, a.errs.slice(0, 3));
+}
 export default async function (env, R) {
+  await turning(env, R);
   for (const [name, w, h] of [
     ['portrait', 390, 780],
     ['landscape', 844, 390],

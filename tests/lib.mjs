@@ -197,6 +197,10 @@ export async function playLocal(page, { mode = 'free', map = 'living', diff, tim
   if (diff) await press(`.diffBtn[data-diff="${diff}"]`);
   if (time) await press(`.timeBtn[data-time="${time}"]`);
   await press('#playBtn');
+  if (touch && (await page.evaluate(() => innerHeight > innerWidth))) {
+    await page.waitForFunction(() => T.shown('turnPhone'));
+    await page.tap('#uprightBtn');          // these tests hold the phone upright
+  }
   await waitPlaying(page);
 }
 export async function pause(page) {

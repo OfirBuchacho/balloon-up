@@ -364,6 +364,15 @@
   </div>
 </div>
 <!-- TOUCH CONTROLS (mobile only) -->
+<!-- A phone held upright when a game starts, see js/turn.js -->
+<div id="turnPhone" class="hidden">
+  <div class="turnPic" aria-hidden="true"><i></i></div>
+  <h2>TURN YOUR PHONE</h2>
+  <p>The game is better sideways.</p>
+  <button class="menuBtn primary" id="turnBtn">TURN IT FOR ME</button>
+  <button class="menuBtn" id="uprightBtn">PLAY UPRIGHT</button>
+</div>
+
 <div id="touchUI" class="hidden">
   <div id="stickZone">
     <div id="stickBase"><div id="stickKnob"></div></div>
@@ -400,6 +409,7 @@
 <script src="js/net.js"></script>
 <script src="js/hud.js"></script>
 <script src="js/stage.js"></script>
+<script src="js/turn.js"></script>
 <script>
 "use strict";
 
@@ -2671,6 +2681,7 @@ const IS_TOUCH = (navigator.maxTouchPoints > 0 || 'ontouchstart' in window) &&
 const touch = { moveX: 0, moveZ: 0, lookDX: 0, lookDY: 0, active: false };
 let stickId = null, lookId = null, stickOrigin = { x: 0, y: 0 };
 
+/* In full screen the browser doesn't let the first finger's touch be cancelled, and says so on every touch: hence e.cancelable */
 function setupTouchControls() {
   if (!IS_TOUCH) return;
   const ui = document.getElementById('touchUI');
@@ -2689,7 +2700,7 @@ function setupTouchControls() {
     base.classList.add('active');
     knob.style.transform = 'translate(-50%, -50%)';
     touch.active = true;
-    e.preventDefault();
+    if (e.cancelable) e.preventDefault();
   }, { passive: false });
 
   zone.addEventListener('touchmove', e => {
@@ -2702,7 +2713,7 @@ function setupTouchControls() {
       knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
       touch.moveX = dx / RADIUS;         // right on screen = strafe right
       touch.moveZ = -dy / RADIUS;        // up on screen = forward
-      e.preventDefault();
+      if (e.cancelable) e.preventDefault();
     }
   }, { passive: false });
 
@@ -2753,8 +2764,8 @@ function setupTouchControls() {
   const pauseBtn = document.getElementById('btnPause');
 
   const press = (el, down, up) => {
-    el.addEventListener('touchstart', e => { e.preventDefault(); down(); }, { passive: false });
-    el.addEventListener('touchend', e => { e.preventDefault(); if (up) up(); }, { passive: false });
+    el.addEventListener('touchstart', e => { if (e.cancelable) e.preventDefault(); down(); }, { passive: false });
+    el.addEventListener('touchend', e => { if (e.cancelable) e.preventDefault(); if (up) up(); }, { passive: false });
     el.addEventListener('touchcancel', () => { if (up) up(); });
   };
 
@@ -3452,7 +3463,7 @@ function showClickToPlay() {
   if (IS_TOUCH) return;                 // nothing to capture on a touchscreen
   clickToPlay.classList.remove('hidden');
 }
-const askingToClick = () => !clickToPlay.classList.contains('hidden');
+const askingToClick = () => !clickToPlay.classList.contains('hidden') || TURN.asking();
 function hideClickToPlay() {
   clickToPlay.classList.add('hidden');
 }
@@ -3468,6 +3479,7 @@ renderer.domElement.addEventListener('mousedown', () => {
 });
 
 function beginPlaying() {
+  if (TURN.hold(beginPlaying)) return;             // a phone held upright: the game starts when it is turned
   state = 'playing';
   letGo(4000);                                     // whatever has been down since long before isn't a player running
   mainMenu.classList.add('hidden');
@@ -5226,6 +5238,7 @@ function tick() {
 
 function loop() {
   requestAnimationFrame(loop);
+  TURN.check();
   tick();
   renderFrame();
   if (netDebug.on) updateNetDebug();

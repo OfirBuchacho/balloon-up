@@ -247,6 +247,17 @@ input[type=range]::-moz-range-thumb { width: 28px; height: 28px; border: 0; bord
 #mapTip { font-size: 16px; line-height: 1.4; margin-top: 7px; }
 .loadTrack { margin: 12px auto 0; width: 80%; height: 18px; padding: 4px; background: #ecd6a8; clip-path: polygon(6px 0, calc(100% - 6px) 0, 100% 6px, 100% calc(100% - 6px), calc(100% - 6px) 100%, 6px 100%, 0 calc(100% - 6px), 0 6px); }
 #loadBar { height: 100%; width: 0%; background: var(--red); transition: width 0.25s linear; }
+/* a phone held upright when a game starts */
+#turnPhone { position: fixed; inset: 0; z-index: 13; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 18px; text-align: center; background: linear-gradient(160deg, #ffc98f 0 40%, #f3b57c 40.200% 70%, #e2935c 70.200%); }
+#turnPhone h2 { margin: 0; font: 400 clamp(28px, 9vw, 42px)/1 var(--big); letter-spacing: 1px; color: var(--ink); }
+#turnPhone p { margin: 0 0 14px; font-size: 19px; font-weight: 700; color: var(--ink); }
+#turnPhone .menuBtn { width: min(320px, 100%); }
+.turnPic { width: 190px; height: 190px; display: grid; place-items: center; }
+.turnPic i { position: relative; width: 92px; height: 164px; background: var(--ink); clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px); transform: rotate(-90deg); animation: turnPhone 2.6s ease-in-out infinite; }
+.turnPic i::before { content: ''; position: absolute; inset: 9px 8px 20px; background: linear-gradient(to left, #e2935c 0 30%, #ffd9ab 30.200%); }
+.turnPic i::after { content: ''; position: absolute; left: 24px; top: 52px; width: 36px; height: 36px; background: var(--red); clip-path: polygon(30% 0, 70% 0, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0 70%, 0 30%); }
+@keyframes turnPhone { 0%, 18% { transform: rotate(0deg); } 50%, 85% { transform: rotate(-90deg); } 100% { transform: rotate(0deg); } }
+@media (prefers-reduced-motion: reduce) { .turnPic i { animation: none; } }
 #netMsg { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 9; width: max-content; max-width: 90vw; padding: 16px 30px 23px; font-size: 20px; text-align: center; display: none; }
 #clickToPlay { position: fixed; inset: 0; z-index: 8; display: flex; align-items: center; justify-content: center; background: #27304f66; cursor: pointer; }
 .ctpBox { padding: 24px 40px 32px; text-align: center; max-width: 460px; }
