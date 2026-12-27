@@ -21,6 +21,16 @@ class PlayerAnim {
       if (!mats[n]) { mats[n] = o.material.clone(); this.own.push(mats[n]); }
       o.material = mats[n];
     });
+    /* The clothes: every choice is a part of its own, and one of each group is shown */
+    this.parts = {};
+    for (const group in PlayerAnim.LOOKS) {
+      this.parts[group] = {};
+      for (const name of PlayerAnim.LOOKS[group]) {
+        const o = this.model.getObjectByName(PlayerAnim.PART[group] + '_' + name);
+        if (o) this.parts[group][name] = o;
+      }
+    }
+    this.wear();
     this.shirt = mats.Shirt;
     this.hair = mats.Hair;
     this.hairHex = this.hair ? this.hair.color.clone().convertLinearToSRGB().getHex() : 0;
@@ -51,6 +61,17 @@ class PlayerAnim {
     this.turn = this.nod = 0;
     this.wasAir = false;
     this.state = 'Idle';
+  }
+
+  /* What there is to choose from. The first of each is what somebody wears who hasn't chosen anything. */
+  static fit(look) {
+    const out = {};
+    for (const g in PlayerAnim.LOOKS) out[g] = look && PlayerAnim.LOOKS[g].includes(look[g]) ? look[g] : PlayerAnim.LOOKS[g][0];
+    return out;
+  }
+  wear(look) {
+    this.look = PlayerAnim.fit(look);
+    for (const g in this.parts) for (const name in this.parts[g]) this.parts[g][name].visible = name === this.look[g];
   }
 
   /* A skinned model can't be cloned with .clone(): the copy would keep the original's bones */
@@ -200,6 +221,8 @@ class PlayerAnim {
     }
   }
 }
+PlayerAnim.PART = { hair: 'Hair', top: 'Top', legs: 'Legs', feet: 'Feet' };             // how the parts are called in player.glb
+PlayerAnim.LOOKS = { hair: ['curls', 'quiff', 'buzz', 'bald'], top: ['shirt', 'tank'], legs: ['long', 'short'], feet: ['shoes', 'sandals'] };
 PlayerAnim.YAW = [1, 0, -.36, -.36, -.28];                       // root, hips, spine, chest, head: adds up to 0 at the head
 PlayerAnim.TILT = [0, 0, .10, .14, .50];                         // looking up or down is mostly the head
 PlayerAnim.tmp = {

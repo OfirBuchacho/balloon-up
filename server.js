@@ -26,14 +26,14 @@ const PORT = process.env.PORT || 3000;
      code, settings,
      host: 1,                       the number of whoever runs the match
      playing: false, match: 3,      is a match going on, and how many there have been
-     players: { 1: { id, name, color, team, away }, 2: ... }     by number, 1 to 4
+     players: { 1: { id, name, color, look, team, away }, 2: ... }     by number, 1 to 4
    }
    Anybody up to four may be in a room. Who is in it, and in which team, decides what is played: 1 vs 1, 2 vs 1 or 2 vs 2. */
 const rooms = {};
 const MAX_PLAYERS = 4, MAX_TEAM = 2;
 const COMES_BACK = 15000;               // ms: a dropped connection keeps its place this long
 const QUICK = new Set(["st", "bl", "bd", "tp", "tq"]);      // sent many times a second (see public/js/net.js)
-const VERSION = 2;                      // the page and the server have to speak the same language
+const VERSION = 3;                      // the page and the server have to speak the same language
 
 /* ---------------- Free Play leaderboard ----------------
    Scores are grouped by map and balloon weight, because 90 seconds in the Gym
@@ -91,6 +91,15 @@ function cleanName(raw) {
   return String(raw || "").replace(/[<>&"'`]/g, "").trim().slice(0, 14);
 }
 
+/* What a player wears, as a word for each part: { hair: "curls", top: "tank", ... }. Which words exist is up to the page
+   (PlayerAnim.LOOKS); the server only passes them on. null: he hasn't chosen anything yet. */
+function cleanLook(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const look = {};
+  for (const part of ["hair", "top", "legs", "feet"]) if (/^[a-z]{1,12}$/.test(raw[part])) look[part] = raw[part];
+  return look;
+}
+
 const COLORS = 8;
 const isColor = c => Number.isInteger(c) && c >= 0 && c < COLORS;
 const numbers = room => Object.keys(room.players).map(Number);
@@ -102,7 +111,7 @@ function describe(room) {
     code: room.code, host: room.host, playing: room.playing, match: room.match, settings: room.settings, why: notReady(room),
     players: numbers(room).map(num => {
       const p = room.players[num];
-      return { num, name: p.name, color: p.color, team: p.team, away: !!p.away };
+      return { num, name: p.name, color: p.color, look: p.look, team: p.team, away: !!p.away };
     })
   };
 }
@@ -151,19 +160,19 @@ io.on("connection", (socket) => {
   const answer = cb => res => { if (typeof cb === "function") cb(res); };
   const sit = (room, num) => { socket.data.code = room.code; socket.join(room.code); return num; };
 
-  socket.on("createRoom", ({ name, color, settings } = {}, cb) => {
+  socket.on("createRoom", ({ name, color, look, settings } = {}, cb) => {
     leave();
     const code = makeCode();
     const room = rooms[code] = {
       code, host: 1, playing: false, match: 0, settings: settings || {},
-      players: { 1: { id: socket.id, name: cleanName(name) || "Player 1", color: isColor(color) ? color : 0, team: 1 } }
+      players: { 1: { id: socket.id, name: cleanName(name) || "Player 1", color: isColor(color) ? color : 0, look: cleanLook(look), team: 1 } }
     };
     sit(room, 1);
     answer(cb)({ ok: true, you: 1, room: describe(room) });
     console.log("room created:", code);
   });
 
-  socket.on("joinRoom", ({ code, name, color } = {}, cb) => {
+  socket.on("joinRoom", ({ code, name, color, look } = {}, cb) => {
     const reply = answer(cb), room = rooms[String(code || "").toUpperCase().trim()];
     if (!room) return reply({ ok: false, error: "There is no room with this code. Check it with your friend." });
     const now = mine();
@@ -176,7 +185,7 @@ io.on("connection", (socket) => {
     const used = taken.map(n => room.players[n].color);
     let c = isColor(color) ? color : num - 1;
     while (used.includes(c)) c = (c + 1) % COLORS;
-    room.players[num] = { id: socket.id, name: cleanName(name) || "Player " + num, color: c, team: smallerTeam(room) };
+    room.players[num] = { id: socket.id, name: cleanName(name) || "Player " + num, color: c, look: cleanLook(look), team: smallerTeam(room) };
     sit(room, num);
     reply({ ok: true, you: num, room: describe(room) });
     tellRoom(room);
@@ -213,6 +222,14 @@ io.on("connection", (socket) => {
     const { room, me } = mine();
     if (!room || room.playing || !isColor(color) || numbers(room).some(n => room.players[n].color === color)) return;
     me.color = color;
+    tellRoom(room);
+  });
+
+  /* New hair or clothes. In the middle of a match the others see it from the next one on. */
+  socket.on("setLook", ({ look } = {}) => {
+    const { room, me } = mine();
+    if (!room) return;
+    me.look = cleanLook(look);
     tellRoom(room);
   });
 

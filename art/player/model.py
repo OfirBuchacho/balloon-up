@@ -296,27 +296,26 @@ def shoe(G, s, n):
 
 
 # ---------- open hands with a thumb and a curling finger block ----------
-def arm(G, s, n):
-    A, E, H, K = 'arm_' + n, 'fore_' + n, 'hand_' + n, 'fing_' + n
+def arm_rings(n):
+    """radius, distance from the shoulder, weights; the fourth is where a top ends and the bare forearm begins"""
+    A, E = 'arm_' + n, 'fore_' + n
+    return [(0.055, 0.120, {A: 1}), (0.060, 0.182, {A: 0.8, E: 0.2}), (0.060, 0.228, {A: 0.2, E: 0.8}), (0.057, 0.275, {E: 1}), (0.049, UP + FO + 0.030, {E: 1})]
+
+
+def arm_tube(G, n, rings, caps=(True, True)):
+    j = SH[n]
+    M = Matrix.Translation(j) @ RREF[n].to_4x4() @ Matrix.Translation(-j)
+    tube(G, [(r, j.z - d, w) for r, d, w in rings], SKIN, 6, (j.x, 0), grp='arm', M=M, caps=caps)
+
+
+def arm(G, s, n, upper=True):
+    H, K = 'hand_' + n, 'fing_' + n
     j = SH[n]
     M = Matrix.Translation(j) @ RREF[n].to_4x4() @ Matrix.Translation(-j)
     x = j.x
     z = j.z
-    tube(
-        G,
-        [
-            (0.055, z - 0.120, {A: 1}),
-            (0.060, z - 0.182, {A: 0.8, E: 0.2}),
-            (0.060, z - 0.228, {A: 0.2, E: 0.8}),
-            (0.057, z - 0.275, {E: 1}),
-            (0.049, z - UP - FO - 0.030, {E: 1}),
-        ],
-        SKIN,
-        6,
-        (x, 0),
-        grp='arm',
-        M=M,
-    )
+    R = arm_rings(n)
+    arm_tube(G, n, R if upper else R[3:], (upper, True))
     bm = bmesh.new()
     W = {}
     R = []

@@ -17,7 +17,7 @@ export default async function (env, R) {
   R.ok('balloon weight applies', await p.evaluate(() => balloonGravity === DIFFICULTY.hard.gravity));
   await p.click('.diffBtn[data-diff="normal"]');
   await p.click('#colorRow1 .swatch:nth-child(3)');
-  R.ok('player colour can be picked', await p.evaluate(() => playerColorIdx[0] === 2));
+  R.ok('player colour can be picked', await p.evaluate(() => mine[0].color === 2));
   await p.click('#playBtn');
   await p.waitForFunction(() => T.shown('mapLoading'), null, { timeout: 15000 });
   R.ok(

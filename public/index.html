@@ -279,13 +279,14 @@
     background: rgba(255,255,255,0.07); font-size: 18px; font-weight: 700; text-align: left;
   }
   .seat.free { background: none; border: 2px dashed #445; color: #7f7f9c; font-weight: 600; font-size: 15px; justify-content: center; }
-  .seat .dot { width: 16px; height: 16px; border-radius: 50%; flex: none; }
   .seat .who { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .seat .ping { font-size: 12px; font-weight: 600; color: #9a9ab4; white-space: nowrap; }
   .seat.away { opacity: 0.5; }
   .sideBtn { font-size: 15px; padding: 6px 0; }
   #versus { align-self: center; font-size: 22px; font-weight: 900; color: #ffd166; white-space: nowrap; min-width: 74px; }
-  #roomColors { display: flex; align-items: center; gap: 9px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+  #roomLook { display: flex; align-items: center; gap: 10px 18px; margin-top: 10px; flex-wrap: wrap; justify-content: center; }
+  #roomColors { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; justify-content: center; }
+  .seat .face { width: 40px; height: 40px; }
   #roomSetup { display: flex; align-items: center; gap: 12px; margin-top: 12px; font-size: 16px; color: #b8b8d0; flex-wrap: wrap; justify-content: center; }
   #roomSetup .pill { font-size: 14px; padding: 4px 14px; }
   #hostStatus { font-size: 20px; font-weight: 700; color: #ffd166; margin: 16px 0 2px; min-height: 27px; }
@@ -424,6 +425,72 @@
     background: rgba(14,14,24,0.7); text-shadow: 0 1px 3px rgba(0,0,0,0.8);
     white-space: nowrap;
   }
+  /* ---------- MY PLAYER: he stands in the room himself, the choices are beside him ---------- */
+  #closet { position: fixed; inset: 0; z-index: 10; color: #fff; touch-action: none; cursor: grab; }
+  #closet:active { cursor: grabbing; }
+  #closetCard {
+    position: absolute; right: 3vw; top: 50%; transform: translateY(-50%); box-sizing: border-box; width: min(440px, 46vw);
+    max-height: calc(100vh - 16px); overflow-y: auto; padding: 16px 20px 20px; cursor: default; touch-action: pan-y;
+    background: rgba(20,20,32,0.9); border: 2px solid rgba(255,209,102,0.35); border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,0.45);
+  }
+  .closetTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  #closetTitle { font-size: 26px; font-weight: 900; letter-spacing: 2px; white-space: nowrap; }
+  #closetDice { font-size: 15px; padding: 6px 14px; white-space: nowrap; }
+  #closetShelves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+  .shelf.hair { grid-column: span 2; }
+  .shelf .setTitle { font-size: 13px; margin-bottom: 6px; }
+  .shelfRow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+  .tile {
+    position: relative; padding: 0; margin: 0; overflow: hidden; cursor: pointer; font-family: inherit; color: #fff;
+    background: #8fb9cc; border: 3px solid #445; border-radius: 13px; transition: border-color 0.12s, transform 0.12s;
+  }
+  .tile canvas { display: block; width: 100%; aspect-ratio: 1; }
+  .tile span {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 2px 3px; font-size: 13px; font-weight: 700;
+    background: linear-gradient(transparent, rgba(20,20,32,0.82));
+  }
+  .tile:hover { border-color: #99a; transform: translateY(-1px); }
+  .tile.selected { border-color: #ffd166; box-shadow: 0 0 14px rgba(255,209,102,0.45); }
+  .tile.selected span { color: #ffd166; }
+  .pots { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; align-items: center; gap: 12px 6px; padding-top: 10px; }
+  .pots .swatch { width: 30px; height: 30px; }
+  #closetDone { width: 100%; margin-top: 16px; }
+  #closetTurn {
+    position: absolute; left: 0; bottom: 18px; text-align: center; pointer-events: none;
+    font-size: 15px; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,0.75);
+  }
+  .face { width: 34px; height: 34px; border-radius: 50%; border: 3px solid #556; box-sizing: border-box; object-fit: cover; flex: none; }
+  .withFace { display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+  .pill.withFace { padding: 3px 16px 3px 5px; font-size: 15px; }
+  #openClosetBtn { padding: 6px 0; margin-top: 0; }
+  #openClosetBtn .face { width: 52px; height: 52px; }
+  .noCloset #openClosetBtn, .noCloset .closetBtn, .noCloset #roomClosetBtn { display: none; }
+  @media (max-aspect-ratio: 1/1) {         /* a phone held upright: the player above, the choices below */
+    #closetCard { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; padding: 10px 12px 12px; }
+    #closetShelves { gap: 8px 12px; }
+    .tile canvas { aspect-ratio: 1.25; }
+  }
+  @media (max-height: 560px), (max-aspect-ratio: 1/1) {      /* little room: DONE goes up beside the title */
+    .closetTop { justify-content: flex-start; gap: 12px; padding-right: 116px; margin-bottom: 6px; }
+    #closetTitle { font-size: 19px; letter-spacing: 1px; }
+    #closetDone { position: absolute; top: 9px; right: 12px; width: 104px; margin: 0; padding: 7px 0; font-size: 16px; border-radius: 10px; }
+    #closetTurn { display: none; }
+    .shelf .setTitle { font-size: 11px; margin-bottom: 3px; }
+    .tile span { font-size: 11.5px; padding: 10px 1px 2px; }
+    .pots { gap: 8px 4px; padding-top: 4px; }
+    .pots .swatch { width: 25px; height: 25px; }
+  }
+  @media (max-height: 560px), (max-width: 560px) { #closetDice span { display: none; } }
+  @media (max-width: 700px) and (min-aspect-ratio: 1/1) {     /* the smallest phones, held sideways */
+    .closetTop { padding-right: 88px; gap: 8px; }
+    #closetTitle { font-size: 16px; letter-spacing: 0; }
+    #closetDone { width: 82px; font-size: 14px; }
+  }
+  @media (max-height: 560px) and (min-aspect-ratio: 1/1) {
+    #closetCard { padding: 10px 12px 12px; right: 10px; }
+    #closetShelves { gap: 6px 12px; }
+    .tile canvas { aspect-ratio: 1.35; }
+  }
   /* ---- touch controls ---- */
   #touchUI { position: fixed; inset: 0; z-index: 7; pointer-events: none; }
   #stickZone {
@@ -482,6 +549,7 @@
     .sides { gap: 7px; }
     .side { padding: 9px 8px 10px; }
     .seat { font-size: 15px; padding: 5px 8px; gap: 7px; min-height: 38px; }
+    .seat .face { width: 32px; height: 32px; }
     #versus { font-size: 16px; min-width: 48px; }
     .turnPill { font-size: 14px; padding: 4px 13px; top: 76px; }
     #roundMsg { top: 24%; }
@@ -766,6 +834,7 @@
   </div>
 
   <button id="playBtn" class="hidden">▶ PLAY</button>
+  <button class="menuBtn withFace" id="openClosetBtn"><img class="face hidden" alt=""><span>👕 MY PLAYER</span></button>
   <button class="menuBtn" id="openBoardBtn" style="width:200px;font-size:17px;padding:9px 0">🏆 BEST RUNS</button>
   <button class="menuBtn" id="openSettingsBtn" style="width:200px;font-size:17px;padding:9px 0">⚙️ SETTINGS</button>
   <button class="menuBtn hidden" id="menuBackBtn" style="width:200px; font-size:17px; padding:9px 0">← BACK</button>
@@ -795,11 +864,24 @@
       <div id="versus">1 vs 1</div>
       <div class="side" id="side2"><div class="sideName">TEAM 2 🔴</div><div class="seats"></div><button class="pill sideBtn" data-team="2">PLAY HERE</button></div>
     </div>
-    <div id="roomColors"><span class="lobbyNote" style="margin:0">Your colour</span></div>
+    <div id="roomLook">
+      <div id="roomColors"><span class="lobbyNote" style="margin:0">Your colour</span></div>
+      <button class="pill withFace" id="roomClosetBtn"><img class="face hidden" alt=""><span>👕 HAIR &amp; CLOTHES</span></button>
+    </div>
     <div id="roomSetup"><span id="setupText"></span><button class="pill" id="setupBtn">CHANGE</button></div>
     <div id="hostStatus"></div>
     <button class="menuBtn primary" id="startMatchBtn">START MATCH</button>
     <button class="menuBtn" id="leaveRoomBtn">LEAVE</button>
+  </div>
+</div>
+
+<!-- MY PLAYER: hair, clothes and colour (js/closet.js) -->
+<div id="closet" class="hidden">
+  <div id="closetTurn">⟲ drag to turn him ⟳</div>
+  <div id="closetCard">
+    <div class="closetTop"><span id="closetTitle">MY PLAYER</span><button class="pill" id="closetDice" title="Surprise me">🎲<span> Surprise me</span></button></div>
+    <div id="closetShelves"></div>
+    <button class="menuBtn primary" id="closetDone">✔ DONE</button>
   </div>
 </div>
 
@@ -978,6 +1060,7 @@
 <script src="js/toys.js"></script>
 <script src="js/net.js"></script>
 <script src="js/hud.js"></script>
+<script src="js/closet.js"></script>
 <script>
 "use strict";
 
@@ -3788,6 +3871,7 @@ function showMenuStep(step) {
   [homeStep, localStep, onlineStep, settingsStep].forEach(el => el.classList.add('hidden'));
   playBtn.classList.add('hidden');
   menuBackBtn.classList.toggle('hidden', step === 'home' || step === 'roomSetup');
+  document.getElementById('openClosetBtn').classList.toggle('hidden', step !== 'home' && step !== 'online');     // the others have it in their own place
 
   const setup = step === 'hostSetup' || step === 'roomSetup', alone = step === 'local' && mode === 'free';
   document.getElementById('timeRow').classList.toggle('hidden', alone);
@@ -3895,23 +3979,40 @@ const PALETTE = [
   { name: 'Pink',   hex: 0xee6fae, css: '#ee6fae' },
   { name: 'Yellow', hex: 0xf7c02f, css: '#f7c02f' }
 ];
-const playerColorIdx = [0, 1];          // picked in the menu, for playing on one computer
-const wears = [0, 1, 2, 3];             // what each player has on now
+/* My player, and the one beside me on a split screen: colour and clothes, remembered on this computer.
+   No clothes means nothing was picked yet, and then he starts in what CLOSET.first gives him. */
+const mine = [{ color: 0, look: null }, { color: 1, look: null }];
+try {
+  mine[0].color = parseInt(localStorage.getItem('balloonup.color'), 10) || 0;             // from before there were clothes
+  (JSON.parse(localStorage.getItem('balloonup.players')) || []).forEach((p, i) => Object.assign(mine[i], p));
+} catch (e) {}
+mine.forEach((p, i) => { if (!PALETTE[p.color]) p.color = i; });
+function keepMine() { try { localStorage.setItem('balloonup.players', JSON.stringify(mine)); } catch (e) {} }
+
+const wears = [0, 1, 2, 3];             // the colour each player has on now
+const clothes = [null, null, null, null];     // and his clothes
 const SIDE_CSS = { 1: '#6bb3ff', 2: '#ff7f6b' };      // a side of two has a colour of its own: 🔵 and 🔴
 
-function applyColors() {
-  wears[0] = playerColorIdx[0]; wears[1] = playerColorIdx[1];
+/* The two of us on this computer */
+function applyMine() {
+  if (mine[1].color === mine[0].color) mine[1].color = (mine[0].color + 1) % PALETTE.length;      // I took his colour, in a room for example
+  mine.forEach((p, i) => { wears[i] = p.color; clothes[i] = p.look; });
   dress();
   [1, 2].forEach(pn => {
     document.querySelectorAll('#colorRow' + pn + ' .swatch').forEach((sw, idx) => {
-      sw.classList.toggle('selected', playerColorIdx[pn-1] === idx);
-      sw.classList.toggle('taken', playerColorIdx[pn === 1 ? 1 : 0] === idx);
+      sw.classList.toggle('selected', mine[pn - 1].color === idx);
+      sw.classList.toggle('taken', mine[2 - pn].color === idx);
     });
   });
+  showFaces();
 }
+const lookOf = num => clothes[num - 1] || CLOSET.first(num);
 /* Shirts, and everything on the screen that has the colour of a player */
 function dress() {
-  players.forEach((pl, i) => pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex));
+  players.forEach((pl, i) => {
+    pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex);
+    if (pl.rig) pl.rig.wear(lookOf(i + 1));
+  });
   [1, 2].forEach(t => {
     const own = PALETTE[wears[t - 1]].css, side = sideOf(t);
     document.getElementById('frame' + t).style.borderColor = own;
@@ -3934,14 +4035,63 @@ function dress() {
     sw.style.background = c.css;
     sw.title = c.name;
     sw.addEventListener('click', () => {
-      if (playerColorIdx[pn === 1 ? 1 : 0] === idx) return;
-      playerColorIdx[pn-1] = idx;
-      applyColors();
+      if (mine[2 - pn].color !== idx) setMyColor(pn - 1, idx);
     });
     row.appendChild(sw);
   });
+  const btn = document.createElement('button');
+  btn.className = 'pill withFace closetBtn';
+  btn.title = 'Hair and clothes';
+  btn.innerHTML = '<img class="face hidden" alt=""><span>👕</span>';
+  btn.addEventListener('click', () => openCloset(pn - 1, 'PLAYER ' + pn));
+  row.appendChild(btn);
 });
-applyColors();
+function setMyColor(who, idx) {
+  mine[who].color = idx;
+  keepMine();
+  if (room) { if (socket) socket.emit('setColor', { color: idx }); }      // in a room the server says whether I get it
+  else applyMine();
+}
+
+/* ---------- my player: a small portrait on every button that leads to his clothes ---------- */
+function showFace(img, look, color) {
+  const url = CLOSET.face(look, PALETTE[color].hex);
+  img.classList.toggle('hidden', !url);
+  if (url && img.src !== url) img.src = url;
+  img.style.borderColor = PALETTE[color].css;
+}
+const inRoom = () => room && room.players.find(p => p.num === myNum);
+const myLook = who => mine[who].look || CLOSET.first(room ? myNum : who + 1);
+function showFaces() {
+  const me = inRoom();
+  document.querySelectorAll('.closetBtn .face').forEach((img, i) => showFace(img, myLook(i), mine[i].color));
+  ['openClosetBtn', 'roomClosetBtn'].forEach(id => showFace(document.querySelector('#' + id + ' .face'), myLook(0), me ? me.color : mine[0].color));
+}
+/* Choosing his clothes, from the main menu, before a game on this computer, or in a room */
+function openCloset(who, title) {
+  const from = room ? lobbyMenu : mainMenu;
+  from.classList.add('hidden');
+  CLOSET.open({
+    title, look: myLook(who), colour: inRoom() ? inRoom().color : mine[who].color,
+    taken: idx => (inRoom() ? room.players.some(p => p.num !== myNum && p.color === idx) : menuStep === 'local' && mine[1 - who].color === idx),
+    onLook: look => wearLook(who, look),
+    onColour: idx => setMyColor(who, idx),
+    onClose: look => {
+      wearLook(who, look);
+      if (state !== 'menu') return;                    // a match has begun meanwhile
+      (room ? lobbyMenu : mainMenu).classList.remove('hidden');
+      if (room) renderRoom(); else applyMine();
+    }
+  });
+}
+function wearLook(who, look) {
+  mine[who].look = look;
+  keepMine();
+  if (room && socket) socket.emit('setLook', { look });
+}
+document.getElementById('openClosetBtn').addEventListener('click', () => openCloset(0, 'MY PLAYER'));
+document.getElementById('roomClosetBtn').addEventListener('click', () => openCloset(0, 'MY PLAYER'));
+applyMine();
 if (IS_TOUCH) {
   setupTouchControls();
   // Split-screen needs two keyboards, so it isn't offered on a phone
@@ -4196,7 +4346,7 @@ document.getElementById('playBtn').addEventListener('click', () => {
   const def = buildMap(pickMapKey(mapChoice));
   p2.body.visible = (mode === '1v1');
   matchMode = '1v1';
-  applyColors();
+  applyMine();
   // Obstacle density: full map in Free Play, leaner map in 1v1 (more will return for team modes)
   extrasEnabled = (mode === 'free');
   extraMeshes.forEach(m => m.visible = extrasEnabled);
@@ -4256,7 +4406,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 /* ================= ONLINE ================= */
-const VERSION = 2;                       // the page and the server have to speak the same language
+const VERSION = 3;                       // the page and the server have to speak the same language
 const lobbyMenu = document.getElementById('lobbyMenu');
 const lobbyRoom = document.getElementById('lobbyRoom');
 const lobbyGuest = document.getElementById('lobbyGuest');
@@ -4325,6 +4475,7 @@ function hearRoom(d) {
   if (!isHost) showSetup(d.settings);
   NET.join(socket, d, myNum);
   renderRoom();
+  if (inRoom()) CLOSET.wearColour(inRoom().color);
   if (online && state === 'ended') syncEndMenu();
   // The host ended the match, and the message about it got lost
   if (online && state !== 'ended' && was && was.playing && !d.playing) setTimeout(() => {
@@ -4345,6 +4496,7 @@ function comeBack() {
 function roomLost() {
   const playing = online && state !== 'ended';
   if (playing && others().every(pl => NET.isDirect(pl.num))) return;       // we can finish this match without it
+  CLOSET.close();
   leaveRoom();
   lobbyMenu.classList.add('hidden');
   if (playing) endGame('🔌', 'The connection to the room was lost.');
@@ -4379,7 +4531,7 @@ function leaveMatch() {
   round = 0; roundPause = 0;
   Object.keys(nameOf).forEach(k => delete nameOf[k]);
   players.forEach((pl, i) => { pl.active = i < 2; pl.team = i % 2 + 1; pl.snaps = pl.net = null; pl.charging = false; });
-  applyColors();
+  applyMine();
   setHudVisible(false);
   hideClickToPlay();
   showNetMsg('');
@@ -4418,8 +4570,9 @@ function renderRoom() {
       const p = side[k], el = document.createElement('div');
       el.className = 'seat' + (p ? p.away ? ' away' : '' : ' free');
       if (p) {
-        el.innerHTML = '<span class="dot"></span><span class="who"></span><span class="ping" data-num="' + p.num + '"></span>';
-        el.querySelector('.dot').style.background = PALETTE[p.color].css;
+        el.innerHTML = '<img class="face hidden" alt=""><span class="who"></span><span class="ping" data-num="' + p.num + '"></span>';
+        showFace(el.firstChild, p.look || CLOSET.first(p.num), p.color);
+        el.style.borderColor = PALETTE[p.color].css;
         el.querySelector('.who').textContent = p.name + (p.num === room.host ? ' 👑' : '') + (p.num === myNum ? ' (you)' : '');
       } else el.textContent = k ? 'room for one more' : 'waiting for a player';
       seats.appendChild(el);
@@ -4443,6 +4596,7 @@ function renderRoom() {
     : isHost ? '✅ Ready: ' + sides[0].length + ' vs ' + sides[1].length : 'Waiting for ' + hostName() + ' to start…';
   startMatchBtn.classList.toggle('hidden', !isHost);
   startMatchBtn.classList.toggle('off', !linked || room.playing || !!room.why);
+  showFaces();
   showPings();
 }
 function showPings() {
@@ -4455,18 +4609,13 @@ function showPings() {
 setInterval(() => { if (room && !lobbyMenu.classList.contains('hidden')) showPings(); }, 700);
 
 document.querySelectorAll('.sideBtn').forEach(b => b.addEventListener('click', () => { if (socket) socket.emit('setTeam', { team: +b.dataset.team }); }));
-let myColor = 0;                         // the colour I like, for every room I come into
-try { myColor = Math.max(0, Math.min(PALETTE.length - 1, parseInt(localStorage.getItem('balloonup.color'), 10) || 0)); } catch (e) {}
 PALETTE.forEach((c, idx) => {
   const sw = document.createElement('div');
   sw.className = 'swatch';
   sw.style.background = c.css;
   sw.title = c.name;
   sw.addEventListener('click', () => {
-    if (!socket || sw.classList.contains('taken')) return;
-    myColor = idx;
-    try { localStorage.setItem('balloonup.color', idx); } catch (e) {}
-    socket.emit('setColor', { color: idx });
+    if (!sw.classList.contains('taken')) setMyColor(0, idx);
   });
   document.getElementById('roomColors').appendChild(sw);
 });
@@ -4506,7 +4655,7 @@ function useSettings(st) {
 }
 function doCreateRoom() {
   if (!readyForRoom()) return;
-  socket.emit('createRoom', { name: myDisplayName(), color: myColor, settings: currentSettings() }, res => {
+  socket.emit('createRoom', { name: myDisplayName(), color: mine[0].color, look: mine[0].look, settings: currentSettings() }, res => {
     if (res && res.ok) takeSeat(res); else connStatus.textContent = (res && res.error) || '⚠️ The server did not answer';
   });
 }
@@ -4525,7 +4674,7 @@ function doJoin() {
   if (code.length !== 4) { joinError.textContent = 'Enter the 4-letter code'; return; }
   if (!socket || !socket.connected) { joinError.textContent = 'No connection to the server. Try again in a moment.'; return; }
   joinError.textContent = '';
-  socket.emit('joinRoom', { code, name: myDisplayName(), color: myColor }, res => {
+  socket.emit('joinRoom', { code, name: myDisplayName(), color: mine[0].color, look: mine[0].look }, res => {
     invited = '';                        // used up: next time he types another one
     if (res && res.ok) takeSeat(res); else joinError.textContent = (res && res.error) || 'The server did not answer. Try again.';
   });
@@ -4562,6 +4711,7 @@ function applyRoster(list) {
     pl.team = p.team;
     nameOf[p.num] = cleanName(p.name);
     wears[p.num - 1] = p.color;
+    clothes[p.num - 1] = p.look;
   });
 }
 const versus = () => sideOf(1).length + ' vs ' + sideOf(2).length;
@@ -4572,6 +4722,7 @@ function startOnlineMatch() {
     online = true;
     mode = 'online';
     state = 'starting';
+    CLOSET.close();
     [lobbyMenu, mainMenu, endMenu, pauseMenu, settingsMenu, document.getElementById('boardMenu')].forEach(m => m.classList.add('hidden'));
     setHudVisible(false);
     hideClickToPlay();
@@ -5664,6 +5815,7 @@ function renderFrame() { netDebug.frames++; asSeen(draw); }
 function draw() {
   if (state === 'playing' || (online && state === 'paused')) updateNameTags();
   else Object.values(nameTags).forEach(el => el.classList.add('hidden'));
+  if (CLOSET.draw()) return;
   const w = innerWidth, h = innerHeight;
 
   if (online) {
@@ -5760,6 +5912,10 @@ if (location.search.indexOf('debug=1') !== -1) setDebug(true);
 buildMap('living');
 ART.start();
 TOYS.start().then(() => ART.ready).then(ART.redress);
+ART.ready.then(() => {
+  document.body.classList.toggle('noCloset', !ART.hasPlayer());      // without the model there is nothing to dress
+  dress(); showFaces(); renderRoom();
+});
 
 /* ---- Fixed-step driver: fed by rAF when visible, by a Worker timer when not ---- */
 let lastStep = performance.now();
