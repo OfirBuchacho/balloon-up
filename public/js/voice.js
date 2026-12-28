@@ -8,16 +8,16 @@ const VOICE = (() => {
   /* rank: a line cuts off one of a lower rank, or of its own from rank 2 on. rest: seconds of silence that a line of
      praise needs before it, so that he doesn't talk through a whole rally. after: seconds, to let the sound effect go first. */
   const LINES = {
-    save:     { rank: 1, rest: 2.5, after: 0.1 },         // Saybu! / Naisu saybu, baddii!
-    close:    { rank: 1, rest: 2.5, after: 0.1 },         // Epiku saybu! / Whoaa, that was closu!
-    dive:     { rank: 1, rest: 2.5, after: 0.1 },         // Whatta daibu!
-    perfect:  { rank: 1, rest: 7, after: 0.15 },          // Paafekto!
-    slap:     { rank: 1, rest: 7, after: 0.15 },          // Whatta slapu!
+    save:     { rank: 1, rest: 2.5, after: 0.1 },         // Save! / Nice save, buddy!
+    close:    { rank: 1, rest: 2.5, after: 0.1 },         // Epiku saybu! / Whoa, that was close!
+    dive:     { rank: 1, rest: 2.5, after: 0.1 },         // What a dive!
+    perfect:  { rank: 1, rest: 7, after: 0.15 },          // Perfect!
+    slap:     { rank: 1, rest: 7, after: 0.15 },          // What a slap!
     super:    { rank: 2, after: 0.15 },                   // Supaa slap!
-    point:    { rank: 3, after: 0.3 },                    // Pointo!
-    drop:     { rank: 3, after: 0.3 },                    // Oh nooo, it droppu!
-    ready:    { rank: 4, after: 0.1 },                    // Readyyy? Gooo!
-    overtime: { rank: 4, after: 0.2 },                    // Ohvaa taimu!
+    point:    { rank: 3, after: 0.3 },                    // Point!
+    drop:     { rank: 3, after: 0.3 },                    // Oh no, it dropped!
+    ready:    { rank: 4, after: 0.1 },                    // Ready? Go!
+    overtime: { rank: 4, after: 0.2 },                    // Overtime!
     winner:   { rank: 4, after: 0.5 }                     // We hab a winnaa!
   };
   const voice = { LINES, said: null };
