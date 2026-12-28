@@ -3131,7 +3131,7 @@ document.getElementById('voiceSlider').addEventListener('input', e => {
   settings.voice = parseInt(e.target.value, 10);
   document.getElementById('voiceVal').textContent = settings.voice;
   applySettings();
-  schedulePreview(() => VOICE.say('save'));
+  schedulePreview(() => VOICE.say('save', true));
 });
 document.getElementById('masterSlider').addEventListener('input', e => {
   settings.master = parseInt(e.target.value, 10);
@@ -4670,7 +4670,7 @@ function showPoint(d) {
     addShake(0.16);
     if (online ? good : d.side === 1) award('point');
   }
-  VOICE.say(d.side && d.why === 'missed' ? 'point' : 'drop');
+  if (!d.last) VOICE.say(d.side && d.why === 'missed' ? 'point' : 'drop');      // after the last one comes the winner
   stats.streak = 0;
   comboCount = 0;
   awardFeed.splice(0).forEach(el => el.remove());                // this is about the point now, not about the last hits

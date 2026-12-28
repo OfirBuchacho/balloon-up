@@ -5,6 +5,9 @@ const watch = p =>
   p.evaluate(async () => {
     await VOICE.load();
     window.__said = [];
+    window.__ahead = 0;                                  // seconds that his clock is ahead, so that nobody has to wait
+    VOICE.clock = () => performance.now() / 1000 + __ahead;
+    VOICE.dice = () => 0;                                // he takes every opportunity
     const say = VOICE.say;
     VOICE.say = kind => {
       const ok = say(kind);
@@ -48,28 +51,62 @@ export default async function (env, R) {
       p1.over = how.over || 0;
       releaseSlap(p1, camera1);
     }, [y, how]);
-  const rest = s => p.waitForTimeout(s * 1000);
-  await rest(4);
+  const rest = s => V(s => { __ahead += s; }, s);
+  await rest(30);
   await hit(0.9);
   R.ok('a save', (await said(p)) === 'save');
   await hit(0.9);
   R.ok('a second one right after it: he lets it pass', (await said(p)) === 'save?');
+  await rest(30);
+  await V(() => { VOICE.dice = () => 0.9; });
+  await hit(0.9);
+  R.ok('an ordinary save often gets no word at all', (await said(p)) === 'save?');
+  await V(() => { VOICE.dice = () => 0; });
   await hit(1.7, { charge: 1, over: 9 });
   R.ok('a super slap comes before praise', (await said(p)) === 'super');
   await V(() => pointFor(1, 'missed', 1));
   R.ok('and the point before that', (await said(p)) === 'point');
-  await rest(5.2);
+  await rest(30);
   await hit(0.25);
   R.ok('a very low one was close', (await said(p)) === 'close');
-  await rest(5.2);
+  await rest(30);
   await hit(0.5, { dive: true });
   R.ok('a dive', (await said(p)) === 'dive');
   await V(() => pointFor(2, 'dropped', 1));
   R.ok('his own hit let it drop', (await said(p)) === 'drop');
   await V(() => overtime());
   R.ok('overtime', (await said(p)) === 'overtime');
+  await rest(30);
+  await V(() => pointFor(1, 'missed', 1));
+  R.ok('the last point is left to the winner', (await said(p)) === '');
   await V(() => finishMatch());
   R.ok('the winner', (await said(p)) === 'winner');
+  /* Twenty minutes of a lively match: a hit every two seconds, nearly half of them saves, a point every 14 seconds */
+  const talk = await V(() => {
+    let t = 1e4, n = 0, last = '', twice = 0;
+    const speak = Sound.speak;
+    Sound.speak = () => () => {};
+    VOICE.clock = () => t;
+    VOICE.dice = Math.random;
+    const what = k => {
+      if (!VOICE.say(k)) return;
+      n++;
+      if (k === last && VOICE.LINES[k].rank === 1) twice++;
+      last = k;
+    };
+    for (let i = 1; i <= 600; i++, t += 2) {
+      const r = Math.random();
+      if (i % 7 === 0) what(r < 0.7 ? 'point' : 'drop');
+      else if (r < 0.32) what('save');
+      else if (r < 0.42) what('close');
+      else if (r < 0.45) what('dive');
+      else if (r < 0.57) what('perfect');
+      else if (r < 0.62) what('super');
+    }
+    Sound.speak = speak;
+    return { perMinute: n / 20, twice };
+  });
+  R.ok('he speaks now and then, not all the time', talk.perMinute > 2 && talk.perMinute < 7, talk);
   R.ok('no page or console errors', !p.errs.length, p.errs.slice(0, 3));
   await closePage(p);
 
@@ -93,8 +130,8 @@ export default async function (env, R) {
   await startOnline(pages);
   const start = await Promise.all(pages.map(said));
   R.ok('online both hear: ready, go', start.every(s => /^ready/.test(s)), start);
-  await pages[0].evaluate(() => T.pin(0, 5, 0.5));         // the serve doesn't land while we wait until he may speak again
-  await pages[0].waitForTimeout(4200);
+  await pages[0].evaluate(() => T.pin(0, 5, 0.5));         // the serve doesn't land meanwhile
+  for (const g of pages) await g.evaluate(() => { __ahead += 30; });
   await pages[0].evaluate(() => {
     const me = myPlayer(), pos = me.pos;
     T.put(me, pos.x, 0, pos.z, 0);
