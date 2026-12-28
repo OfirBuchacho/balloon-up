@@ -1,4 +1,5 @@
-"""Curly hair: every curl is a small rolled ring with a dimple, set on the scalp. Three cuts share one skeleton."""
+"""Curly hair: every curl is a small rolled ring with a dimple, set on the scalp. full() is the one the game uses; the other
+two cuts are here for later characters. The straight and the cropped hair are in looks.py."""
 
 import math, random, bpy, bmesh
 from mathutils import Vector, Matrix
@@ -191,7 +192,7 @@ def full():
     r = random.Random(5)
     line = table([(0, 25), (45, 24), (75, 4), (100, -2), (130, -18), (180, -24)])
     th = lambda el: 0.014 + 0.026 * smooth(el, 0, 60)
-    H.cap(table([(0, 30), (45, 29), (75, 8), (100, 0), (130, -18), (180, -26)]), lambda el: th(el) + 0.008)
+    H.cap(table([(0, 22), (45, 22), (75, 5), (100, 0), (130, -18), (180, -26)]), lambda el: th(el) + 0.008)      # as far as the front curls, or skin shows between them
     size = lambda az, el: 0.066 + 0.012 * smooth(el, 0, 50)
     gap = lambda a, e: math.degrees(size(a, e) / 0.28) * 1.27
     for az, el, d, g in spread(r, lambda a: line(a) + 8, gap, start=rim(r, line, size, 1.22, lambda a: abs(a) < 52)):

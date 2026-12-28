@@ -60,4 +60,5 @@ node tests/run.mjs
 - `public/js/art.js` טוען את המודלים ומלביש אותם על המשחק. אם מודל חסר, המשחק חוזר למראה המקורי.
 - `public/js/toys.js` החפצים שמתעוררים. כל אחד מהם נמצא ב־`public/js/toys` וב־`public/models/toys`.
 - `public/js/player-anim.js` תנועות הדמות, `public/js/hand-view.js` הידיים בגוף ראשון, `public/js/room.js` האור של חדר.
+- `public/js/closet.js` מסך MY PLAYER: תספורת, בגדים, נעליים וצבע, והתמונות הקטנות של השחקנים בתפריט ובחדר. איך מוסיפים תספורת או בגד: בסוף `art/MAPS.md`. בדיקה: `node tests/run.mjs looks`.
 - `server.js` חדרים אונליין וטבלת שיאים.

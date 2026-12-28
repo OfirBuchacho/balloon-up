@@ -193,10 +193,9 @@ const ART = (() => {
     pl.rig.setColor(was);
     pl.move = { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z, vx: 0, vz: 0, vy: 0, seen: 0 };
   }
-
-  /* Another copy of the player, for the picture behind the menus */
+  /* Another copy of the player, for the picture behind the menus, the closet and the portraits */
   art.hasPlayer = () => !!model.player;
-  art.newPlayer = () => new PlayerAnim(model.player);
+  art.newPlayer = () => (model.player ? new PlayerAnim(model.player) : null);
 
   /* What the animation needs to know about a player, worked out from how he really moved.
      Reading it from the position works the same for me and for players on the network. */
@@ -279,6 +278,7 @@ const ART = (() => {
       dressHand(h);
     }
     if (pl.rig && h.shirt !== pl.rig.shirtHex) { h.shirt = pl.rig.shirtHex; h.view.setColor(h.shirt); }
+    if (pl.rig && h.look !== pl.rig.look) { h.look = pl.rig.look; h.view.wear(h.look); }
     return h.view;
   };
 

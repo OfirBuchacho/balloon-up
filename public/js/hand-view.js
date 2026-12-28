@@ -85,6 +85,8 @@ class HandView {
     m.color.set(hex);
     if (this.srgb) m.color.convertSRGBToLinear();
   }
+  /* A T-shirt has sleeves, a tank top leaves the whole arm bare */
+  wear(look) { for (const m of this.parts) if (m.material.name === 'Shirt') m.visible = look.top !== 'tank'; }
   /* srgb: true when the renderer outputs sRGB. Light colours are used as given, like the lights of the main scene.
      sunDir: Vector3 or [x, y, z], pointing from the room towards the light. */
   setLook(k) {

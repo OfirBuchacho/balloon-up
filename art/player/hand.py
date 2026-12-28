@@ -101,8 +101,9 @@ def side(n):
         (hem - 0.034, 0.066, 0.5),
     ]  # runs on past the shoulder, so its end is never on screen
     add_faces([oval(Vector((0, y, 0)), I, r, r * 0.94, 8, ph) for y, r, _ in prof], [p[2] for p in prof[1:]], [{A: 1}] * len(prof), 0, 'sl' + n)
-    # ---- upper arm: rounded end, the forearm turns freely around it ----
-    ua = [(hem - 0.05, 0.058), (-L2 - 0.055, 0.057), (-L2 - 0.012, 0.053), (-L2 + 0.022, 0.041), (-L2 + 0.040, 0.018)]
+    # ---- upper arm: rounded end, the forearm turns freely around it. Bare all the way up, for whoever wears a tank top ----
+    ua = [(y0 - 0.42, 0.118), (y0 - 0.14, 0.104), (y0 + 0.02, 0.086), (-L2 - 0.115, 0.072)]
+    ua += [(-L2 - 0.055, 0.0585), (-L2 - 0.012, 0.053), (-L2 + 0.022, 0.041), (-L2 + 0.040, 0.018)]
     add_faces([oval(Vector((0, y, 0)), I, r, r * 0.96, 8, ph) for y, r in ua], [SKIN] * (len(ua) - 1), [{A: 1}] * len(ua), 1, g)
     # ---- forearm and palm in one piece; the wrist bends softly ----
     fa = [
