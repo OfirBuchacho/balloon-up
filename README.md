@@ -65,6 +65,7 @@ arrives after the balloon has landed.
 The models are made with Blender and exported as `.glb`:
 
 - `public/models` — what the game loads: player, first-person hands, balloon, the toys, and for every finished map its room and its baked light
+- `public/js/closet.js` — the MY PLAYER screen: hair, clothes, shoes and colour, remembered on the computer and seen by everybody online
 - `public/js/art.js` — loads the models and dresses the game with them. If a model is missing, the game falls back to its original look
 - `public/js/toys.js` — things in the room that wake up when the balloon comes close, such as the cuckoo clock
 - `art` — the sources: `.blend` files to open in Blender 5.3 or newer, and the Python code that builds the models

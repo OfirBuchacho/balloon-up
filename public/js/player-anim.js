@@ -21,6 +21,27 @@ class PlayerAnim {
       if (!mats[n]) { mats[n] = o.material.clone(); this.own.push(mats[n]); }
       o.material = mats[n];
     });
+    /* The clothes: in the file every choice is a part of its own. What he wears is sewn together into one mesh for each
+       material, because a mesh for every part would be twice as much work for the graphics card. */
+    this.pieces = [];                                // { part, geometry, material }, part is null for what everybody has
+    const names = Object.keys(PlayerAnim.LOOKS).flatMap(g => PlayerAnim.LOOKS[g].map(n => PlayerAnim.PART[g] + '_' + n)), loose = [];
+    this.model.traverse(o => {
+      if (!o.isMesh) return;
+      let part = null;
+      for (let q = o; q && q !== this.model; q = q.parent) if (names.includes(q.name)) part = q.name;
+      this.pieces.push({ part, geometry: o.geometry, material: o.material });
+      loose.push(o);
+    });
+    this.worn = this.own.map(material => {
+      const like = loose.find(o => o.material === material), mesh = new THREE.SkinnedMesh(like.geometry, material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.bind(like.skeleton, like.bindMatrix);
+      return mesh;
+    });
+    loose.forEach(o => o.parent.remove(o));
+    this.model.add(...this.worn);
+    this.wear();
     this.shirt = mats.Shirt;
     this.hair = mats.Hair;
     this.hairHex = this.hair ? this.hair.color.clone().convertLinearToSRGB().getHex() : 0;
@@ -51,6 +72,40 @@ class PlayerAnim {
     this.turn = this.nod = 0;
     this.wasAir = false;
     this.state = 'Idle';
+  }
+
+  /* What there is to choose from. The first of each is what somebody wears who hasn't chosen anything. */
+  static fit(look) {
+    const out = {};
+    for (const g in PlayerAnim.LOOKS) out[g] = look && PlayerAnim.LOOKS[g].includes(look[g]) ? look[g] : PlayerAnim.LOOKS[g][0];
+    return out;
+  }
+  wear(look) {
+    this.look = PlayerAnim.fit(look);
+    const on = Object.keys(this.look).map(g => PlayerAnim.PART[g] + '_' + this.look[g]);
+    for (const mesh of this.worn) {
+      const list = this.pieces.filter(p => p.material === mesh.material && (!p.part || on.includes(p.part)));
+      mesh.visible = list.length > 0;                // a bald man has no hair to draw
+      if (list.length) mesh.geometry = PlayerAnim.sew(list);
+    }
+  }
+  /* Several parts as one geometry. All the parts hang on the same bones, and all the players share the result. */
+  static sew(list) {
+    const key = list.map(p => p.geometry.uuid).join(' '), done = PlayerAnim.sewn.get(key);
+    if (done) return done;
+    const out = new THREE.BufferGeometry(), all = list.map(p => p.geometry), index = [];
+    for (const name in all[0].attributes) {
+      const first = all[0].attributes[name], array = new first.array.constructor(all.reduce((n, g) => n + g.attributes[name].array.length, 0));
+      let at = 0;
+      for (const g of all) { array.set(g.attributes[name].array, at); at += g.attributes[name].array.length; }
+      out.setAttribute(name, new THREE.BufferAttribute(array, first.itemSize, first.normalized));
+    }
+    let from = 0;
+    for (const g of all) { for (const i of g.index.array) index.push(i + from); from += g.attributes.position.count; }
+    out.setIndex(index);
+    out.userData.parts = list.map(p => p.part).filter(Boolean);
+    PlayerAnim.sewn.set(key, out);
+    return out;
   }
 
   /* A skinned model can't be cloned with .clone(): the copy would keep the original's bones */
@@ -200,6 +255,9 @@ class PlayerAnim {
     }
   }
 }
+PlayerAnim.sewn = new Map();
+PlayerAnim.PART = { hair: 'Hair', top: 'Top', legs: 'Legs', feet: 'Feet' };             // how the parts are called in player.glb
+PlayerAnim.LOOKS = { hair: ['curls', 'quiff', 'buzz', 'bald'], top: ['shirt', 'tank'], legs: ['long', 'short'], feet: ['shoes', 'sandals'] };
 PlayerAnim.YAW = [1, 0, -.36, -.36, -.28];                       // root, hips, spine, chest, head: adds up to 0 at the head
 PlayerAnim.TILT = [0, 0, .10, .14, .50];                         // looking up or down is mostly the head
 PlayerAnim.tmp = {

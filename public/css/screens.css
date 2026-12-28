@@ -437,6 +437,53 @@ body.four #awardFeed { display: none; }                                  /* styl
 
 @media (max-aspect-ratio: 1/1) { .menu:not([data-step="home"]) .logo { display: none; } }          /* the players need the room */
 
+/* ---------- MY PLAYER: he stands in the living room himself, the choices are beside him (js/closet.js) ---------- */
+.face { width: 34px; height: 34px; flex: none; object-fit: cover; clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%); }
+.menuFoot { flex-wrap: wrap; }
+.menuFoot #openClosetBtn { flex: 1 0 100%; }
+#openClosetBtn .face { width: 42px; height: 42px; }
+.withFace { display: flex; align-items: center; gap: 6px; padding: 3px 10px 8px 6px; min-height: 0; }
+[data-split="4"] .settingRow .swatch { width: 29px; height: 29px; }          /* two portraits beside the colours */
+[data-split="4"] .withFace { padding: 3px 5px 8px; }
+[data-split="4"] .withFace .ic { display: none; }
+.noCloset #openClosetBtn, .noCloset .closetBtn, .noCloset #roomClosetBtn { display: none; }
+#closet { position: fixed; inset: 0; z-index: 10; touch-action: none; cursor: grab; }
+#closet:active { cursor: grabbing; }
+#closetCard { position: absolute; right: 3vw; top: 50%; transform: translateY(-50%); width: min(450px, 46vw); max-height: calc(100vh - 16px); overflow: hidden auto; padding: 18px 20px 27px; cursor: default; touch-action: pan-y; --k: 16px; --h: 10px; }
+.closetTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+#closetTitle { font: 400 31px/1 var(--big); letter-spacing: 1px; white-space: nowrap; color: var(--redD); }
+#closetDice { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+#closetShelves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.shelf.hair { grid-column: span 2; }
+.shelf .setTitle { font-size: 17px; margin-bottom: 6px; }
+.shelfRow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.tile { position: relative; padding: 4px 4px 7px; margin: 0; border: 0; background: var(--creamD); color: var(--ink); clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); transition: transform 0.1s; }
+.tile canvas { display: block; width: 100%; aspect-ratio: 1; clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%, 0 7px); }
+.tile span { position: absolute; left: 4px; right: 4px; bottom: 7px; padding: 2px 1px 3px; font-size: 14px; font-weight: 700; line-height: 1.1; background: var(--cream); }
+@media (hover: hover) { .tile:hover { transform: translateY(-2px); } }
+.tile.selected { background: linear-gradient(var(--blue) calc(100% - 4px), var(--blueD) 0); }
+.tile.selected span { background: var(--blue); color: #fff; }
+.pots { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; align-items: center; gap: 12px 6px; padding-top: 6px; }
+#closetDone { margin-top: 14px; }
+#closetTurn { position: absolute; left: 0; bottom: 22px; text-align: center; pointer-events: none; font: 400 21px/1 var(--big); letter-spacing: 0.5px; color: #fff; -webkit-text-stroke: 0.22em var(--ink); paint-order: stroke fill; stroke-linejoin: round; }
+@media (max-aspect-ratio: 1/1) {         /* a phone held upright: the player above, the choices below */
+  #closetCard { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; padding: 12px 14px 22px; }
+  #closetShelves { gap: 8px 12px; }
+  .tile canvas { aspect-ratio: 1.25; }
+}
+@media (max-height: 560px), (max-aspect-ratio: 1/1) {      /* little room: DONE goes up beside the title */
+  .closetTop { justify-content: flex-start; gap: 12px; padding-right: 118px; margin-bottom: 6px; min-height: 40px; }
+  #closetTitle { font-size: 24px; letter-spacing: 0; }
+  #closet #closetDone { position: absolute; top: 9px; right: 14px; width: 106px; min-height: 44px; margin: 0; padding: 4px 8px 11px; font-size: 20px; --h: 6px; --k: 9px; }
+  #closetTurn { display: none; }
+  .shelf .setTitle { font-size: 14px; margin-bottom: 3px; }
+  .tile { padding: 3px 3px 5px; }
+  .tile span { font-size: 12px; left: 3px; right: 3px; bottom: 5px; padding: 1px 0 2px; }
+  .pots { gap: 8px 4px; padding-top: 4px; }
+  .pots .swatch { width: 27px; height: 27px; }
+}
+@media (max-height: 560px), (max-width: 560px) { #closetDice span { display: none; } #closetDice { padding-left: 11px; padding-right: 11px; min-height: 40px; } }
+
 /* ================= wide screens: a column on the left, the players on the right ================= */
 @media (min-aspect-ratio: 1/1) {
   .col { width: min(570px, 52vw); margin: 0 0 0 clamp(16px, 5.4vw, 110px); padding: 26px 0; gap: 14px; justify-content: safe center; }
@@ -615,3 +662,20 @@ body.four #awardFeed { display: none; }                                  /* styl
   #awardFeed, body.duel #awardFeed { top: 172px; }
 }
 .hidden { display: none !important; }
+/* MY PLAYER on short screens */
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) {          /* three buttons in one line under LOCAL and ONLINE */
+  .menuFoot { flex-wrap: nowrap; gap: 10px; }
+  .menuFoot #openClosetBtn { flex: 1.2 1 0; }
+  [data-step="home"] .menuFoot .menuBtn { font-size: clamp(14px, 1.9vw, 21px); padding-left: 6px; padding-right: 6px; gap: 6px; }
+  #openClosetBtn .face { width: 32px; height: 32px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  #closetCard { padding: 9px 14px 17px; right: 10px; }
+  #closetShelves { gap: 5px 12px; }
+  .tile canvas { aspect-ratio: 1.35; }
+}
+@media (max-width: 700px) and (min-aspect-ratio: 1/1) {     /* the smallest phones, held sideways */
+  .closetTop { padding-right: 90px; gap: 8px; }
+  #closetTitle { font-size: 18px; }
+  #closet #closetDone { width: 82px; font-size: 17px; }
+}

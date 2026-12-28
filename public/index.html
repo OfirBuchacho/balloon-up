@@ -28,6 +28,8 @@
   <symbol id="i-room" viewBox="0 0 24 24"><path d="M5 4h14v6H5z"/><path d="M1 9h4v5h14V9h4v10H1z"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M3 2h11v4h-3V5H6v14h5v-1h3v4H3zM14 7l7 5-7 5v-3.500H9v-3h5z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M11 3v6h11v6H11v6L1 12z"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 2L2 5 .5 11 5 12.500V22h14v-9.500l4.500-1.500L22 5l-6-3-2 2.500h-4z"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 1h16l3 3v16l-3 3H4l-3-3V4zM6 5v3h3V5zm9 0v3h3V5zm-4.500 5.500v3h3v-3zM6 16v3h3v-3zm9 0v3h3v-3z"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 1L4 13h6l-2 10 12-14h-7z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 12l5-5.500h12L23 12l-5 5.500H6zM12 8l-4 4 4 4 4-4z"/></symbol>
@@ -202,6 +204,7 @@
   </div>
 
   <div class="menuFoot">
+    <button class="menuBtn red" id="openClosetBtn"><img class="face hidden" alt=""><span>MY PLAYER</span></button>
     <button class="menuBtn yel" id="openBoardBtn"><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg>BEST RUNS</button>
     <button class="menuBtn pur" id="openSettingsBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>SETTINGS</button>
     <button class="menuBtn hidden" id="menuBackBtn"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>BACK</button>
@@ -241,11 +244,21 @@
     <div class="dock">
       <button class="menuBtn" id="leaveRoomBtn"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg><span>LEAVE</span></button>
       <div class="sheet dockMid">
-        <div id="roomColors"><span class="lobbyNote" id="colorWhose">Your colour</span></div>
+        <div id="roomColors"><span class="lobbyNote" id="colorWhose">Your colour</span><button class="pill withFace" id="roomClosetBtn" title="My player: hair and clothes" aria-label="My player: hair and clothes"><img class="face hidden" alt=""><svg class="ic" aria-hidden="true"><use href="#i-shirt"/></svg></button></div>
         <div id="roomSetup"><svg class="ic" aria-hidden="true"><use href="#i-room"/></svg><span id="setupText"></span><button class="pill" id="setupBtn">CHANGE</button></div>
       </div>
       <button class="menuBtn primary" id="startMatchBtn">START MATCH</button>
     </div>
+  </div>
+</div>
+
+<!-- MY PLAYER: hair, clothes and colour (js/closet.js) -->
+<div id="closet" class="hidden">
+  <div id="closetTurn">Drag to turn him</div>
+  <div id="closetCard" class="sheet">
+    <div class="closetTop"><span id="closetTitle">MY PLAYER</span><button class="pill yel" id="closetDice" title="Surprise me"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg><span>Surprise me</span></button></div>
+    <div id="closetShelves"></div>
+    <button class="menuBtn primary" id="closetDone">DONE</button>
   </div>
 </div>
 
@@ -441,6 +454,7 @@
 <script src="js/net.js"></script>
 <script src="js/air.js"></script>
 <script src="js/hud.js"></script>
+<script src="js/closet.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/turn.js"></script>
 <script>
@@ -3336,6 +3350,7 @@ function showColorRows(n) {
   [1, 2].forEach(i => {                                    // partners wear the same
     const row = document.getElementById('colorRow' + i);
     row.classList.toggle('hidden', i > n);
+    row.querySelectorAll('.closetBtn').forEach(b => b.classList.toggle('hidden', +b.dataset.who >= n));
     row.querySelector('.settingLabel').textContent = n > 2 ? 'Players ' + i + ' & ' + (i + 2) + ' colour' : 'Player ' + i + ' colour';
   });
 }
@@ -3345,6 +3360,7 @@ function showMenuStep(step) {
   [homeStep, localStep, onlineStep, settingsStep].forEach(el => el.classList.add('hidden'));
   playBtn.classList.add('hidden');
   menuBackBtn.classList.toggle('hidden', step === 'home' || step === 'roomSetup');
+  document.getElementById('openClosetBtn').classList.toggle('hidden', step !== 'home');      // the others have it beside the colours
 
   const setup = step === 'hostSetup' || step === 'roomSetup';
   document.getElementById('timeRow').classList.toggle('hidden', step === 'local' && mode === 'free');
@@ -3398,7 +3414,7 @@ document.querySelectorAll('[data-mode]').forEach(card => {
     mode = card.dataset.mode;
     document.getElementById('timeRow').classList.toggle('hidden', mode === 'free');
     showColorRows(localCount());
-    applyColors();
+    applyMine();
     updateAspect();
   });
 });
@@ -3453,8 +3469,19 @@ const PALETTE = [
   { name: 'Pink',   hex: 0xee6fae, css: '#ee6fae' },
   { name: 'Yellow', hex: 0xf7c02f, css: '#f7c02f' }
 ];
-const playerColorIdx = [0, 1, 0, 1];          // picked in the menu, for playing on one computer. Partners share one
-const wears = [0, 1, 0, 1];             // what each player has on now
+/* My player, and the others who play on this computer: colour and clothes, remembered here. Partners share a colour.
+   No clothes means nothing was picked yet, and then he starts in what CLOSET.first gives him. */
+const mine = [0, 1, 0, 1].map(color => ({ color, look: null }));
+try {
+  mine[0].color = parseInt(localStorage.getItem('balloonup.color'), 10) || 0;             // from before there were clothes
+  (JSON.parse(localStorage.getItem('balloonup.players')) || []).forEach((p, i) => { if (mine[i]) Object.assign(mine[i], p); });
+} catch (e) {}
+mine.forEach((p, i) => { if (!PALETTE[p.color]) p.color = i % 2; });
+function keepMine() { try { localStorage.setItem('balloonup.players', JSON.stringify(mine)); } catch (e) {} }
+
+const wears = [0, 1, 0, 1];             // the colour each player has on now
+const clothes = [null, null, null, null];     // and his clothes
+const lookOf = num => clothes[num - 1] || CLOSET.first(num);
 
 /* A block of the screen in the colour of a player: the face, its darker edge, and writing that can be read on it */
 function paint(el, css) {
@@ -3466,20 +3493,26 @@ function paint(el, css) {
   el.style.setProperty('--t', rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11 > 128 ? 'var(--ink)' : '#fff');
 }
 
-function applyColors() {
-  playerColorIdx[2] = playerColorIdx[0]; playerColorIdx[3] = playerColorIdx[1];
-  playerColorIdx.forEach((c, i) => { wears[i] = c; });
+/* Everybody on this computer */
+function applyMine() {
+  if (mine[1].color === mine[0].color) mine[1].color = (mine[0].color + 1) % PALETTE.length;      // I took his colour, in a room for example
+  mine[2].color = mine[0].color; mine[3].color = mine[1].color;
+  mine.forEach((p, i) => { wears[i] = p.color; clothes[i] = p.look; });
   dress();
   [1, 2].forEach(pn => {
     document.querySelectorAll('#colorRow' + pn + ' .swatch').forEach((sw, idx) => {
-      sw.classList.toggle('selected', playerColorIdx[pn-1] === idx);
-      sw.classList.toggle('taken', playerColorIdx[2 - pn] === idx);
+      sw.classList.toggle('selected', mine[pn - 1].color === idx);
+      sw.classList.toggle('taken', mine[2 - pn].color === idx);
     });
   });
+  showFaces();
 }
 /* Shirts, and everything on the screen that has the colour of a player */
 function dress() {
-  players.forEach((pl, i) => pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex));
+  players.forEach((pl, i) => {
+    pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex);
+    if (pl.rig) pl.rig.wear(lookOf(i + 1));
+  });
   [1, 2, 3, 4].forEach(n => {
     const own = PALETTE[wears[n - 1]].css;
     document.getElementById('frame' + n).style.borderColor = own;
@@ -3503,14 +3536,65 @@ function dress() {
     sw.style.background = c.css;
     sw.title = c.name;
     sw.addEventListener('click', () => {
-      if (sw.classList.contains('taken')) return;
-      playerColorIdx[pn-1] = idx;
-      applyColors();
+      if (!sw.classList.contains('taken')) setMyColor(pn - 1, idx);
     });
     row.appendChild(sw);
   });
+  [pn - 1, pn + 1].forEach(who => {                          // one for him, one for his partner
+    const btn = document.createElement('button');
+    btn.className = 'pill withFace closetBtn';
+    btn.dataset.who = who;
+    btn.title = 'Player ' + (who + 1) + ': hair and clothes';
+    btn.setAttribute('aria-label', btn.title);
+    btn.innerHTML = '<img class="face hidden" alt=""><svg class="ic" aria-hidden="true"><use href="#i-shirt"/></svg>';
+    btn.addEventListener('click', () => openCloset(who, 'PLAYER ' + (who + 1)));
+    row.appendChild(btn);
+  });
 });
-applyColors();
+function setMyColor(who, idx) {
+  mine[who % 2].color = idx;
+  if (room) { if (socket) socket.emit('setColor', { color: idx }); }      // in a room the server says whether I get it
+  else applyMine();
+  keepMine();
+}
+
+/* ---------- my player: a small portrait on every button that leads to his clothes ---------- */
+function showFace(img, look, color) {
+  const url = CLOSET.face(look, PALETTE[color].hex);
+  img.classList.toggle('hidden', !url);
+  if (url && img.src !== url) img.src = url;
+}
+const inRoom = () => room && room.players.find(p => p.num === myNum);
+const myLook = who => mine[who].look || CLOSET.first(room ? myNum : who + 1);
+function showFaces() {
+  const me = inRoom();
+  document.querySelectorAll('.closetBtn').forEach(b => showFace(b.querySelector('.face'), myLook(+b.dataset.who), mine[b.dataset.who].color));
+  ['openClosetBtn', 'roomClosetBtn'].forEach(id => showFace(document.querySelector('#' + id + ' .face'), myLook(0), me ? me.color : mine[0].color));
+}
+/* Choosing his clothes, from the main menu, before a game on this computer, or in a room */
+function openCloset(who, title) {
+  (room ? lobbyMenu : mainMenu).classList.add('hidden');
+  CLOSET.open({
+    title, look: myLook(who), colour: inRoom() ? inRoom().color : mine[who].color,
+    taken: idx => (inRoom() ? room.players.some(p => p.team !== inRoom().team && p.color === idx) : menuStep === 'local' && mode !== 'free' && mine[(who + 1) % 2].color === idx),
+    onLook: look => wearLook(who, look),
+    onColour: idx => setMyColor(who, idx),
+    onClose: look => {
+      wearLook(who, look);
+      if (state !== 'menu') return;                    // a match has begun meanwhile
+      (room ? lobbyMenu : mainMenu).classList.remove('hidden');
+      if (room) renderRoom(); else applyMine();
+    }
+  });
+}
+function wearLook(who, look) {
+  mine[who].look = look;
+  keepMine();
+  if (room && socket) socket.emit('setLook', { look });
+}
+document.getElementById('openClosetBtn').addEventListener('click', () => openCloset(0, 'MY PLAYER'));
+document.getElementById('roomClosetBtn').addEventListener('click', () => openCloset(0, 'MY PLAYER'));
+applyMine();
 if (IS_TOUCH) {
   setupTouchControls();
   document.getElementById('localText').textContent = 'Solo practice';
@@ -3766,7 +3850,7 @@ document.getElementById('playBtn').addEventListener('click', () => {
   matchMode = mode === '2v2' ? '2v2' : '1v1';
   numWarned = false;
   HUD.newMatch();
-  applyColors();
+  applyMine();
   // Obstacle density: full map in Free Play and for four players, leaner map in 1v1
   extrasEnabled = mode !== '1v1';
   extraMeshes.forEach(m => m.visible = extrasEnabled);
@@ -3826,7 +3910,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 /* ================= ONLINE ================= */
-const VERSION = 3;                       // the page and the server have to speak the same language
+const VERSION = 4;                       // the page and the server have to speak the same language
 const lobbyMenu = document.getElementById('lobbyMenu');
 const lobbyRoom = document.getElementById('lobbyRoom');
 const lobbyGuest = document.getElementById('lobbyGuest');
@@ -3895,6 +3979,7 @@ function hearRoom(d) {
   if (!isHost) showSetup(d.settings);
   NET.join(socket, d, myNum);
   renderRoom();
+  if (inRoom()) CLOSET.wearColour(inRoom().color);
   if (online && state === 'ended') syncEndMenu();
   // The host ended the match, and the message about it got lost
   if (online && state !== 'ended' && was && was.playing && !d.playing) setTimeout(() => {
@@ -3915,6 +4000,7 @@ function comeBack() {
 function roomLost() {
   const playing = online && state !== 'ended';
   if (playing && others().every(pl => NET.isDirect(pl.num))) return;       // we can finish this match without it
+  CLOSET.close();
   leaveRoom();
   lobbyMenu.classList.add('hidden');
   if (playing) endGame('CONNECTION LOST', 'The connection to the room was lost.');
@@ -3949,7 +4035,7 @@ function leaveMatch() {
   round = 0; roundPause = 0;
   Object.keys(nameOf).forEach(k => delete nameOf[k]);
   players.forEach((pl, i) => { pl.active = i < 2; pl.team = i % 2 + 1; pl.snaps = pl.net = null; pl.charging = false; });
-  applyColors();
+  applyMine();
   setHudVisible(false);
   hideClickToPlay();
   showNetMsg('');
@@ -4016,6 +4102,7 @@ function renderRoom() {
     : isHost ? 'Ready: ' + sides[0].length + ' vs ' + sides[1].length : 'Waiting for ' + hostName() + ' to start…';
   startMatchBtn.classList.toggle('hidden', !isHost);
   startMatchBtn.classList.toggle('off', !linked || room.playing || !!room.why);
+  showFaces();
   showPings();
 }
 function showPings() {
@@ -4028,20 +4115,15 @@ function showPings() {
 setInterval(() => { if (room && !lobbyMenu.classList.contains('hidden')) showPings(); }, 700);
 
 document.querySelectorAll('.sideBtn').forEach(b => b.addEventListener('click', () => { if (socket) socket.emit('setTeam', { team: +b.dataset.team }); }));
-let myColor = 0;                         // the colour I like, for every room I come into
-try { myColor = Math.max(0, Math.min(PALETTE.length - 1, parseInt(localStorage.getItem('balloonup.color'), 10) || 0)); } catch (e) {}
 PALETTE.forEach((c, idx) => {
   const sw = document.createElement('div');
   sw.className = 'swatch';
   sw.style.background = c.css;
   sw.title = c.name;
   sw.addEventListener('click', () => {
-    if (!socket || sw.classList.contains('taken')) return;
-    myColor = idx;
-    try { localStorage.setItem('balloonup.color', idx); } catch (e) {}
-    socket.emit('setColor', { color: idx });
+    if (!sw.classList.contains('taken')) setMyColor(0, idx);
   });
-  document.getElementById('roomColors').appendChild(sw);
+  document.getElementById('roomColors').insertBefore(sw, document.getElementById('roomClosetBtn'));
 });
 document.getElementById('copyCodeBtn').onclick = e => {
   const label = e.currentTarget.querySelector('span'), link = location.origin + location.pathname + '?room=' + room.code;
@@ -4079,7 +4161,7 @@ function useSettings(st) {
 }
 function doCreateRoom() {
   if (!readyForRoom()) return;
-  socket.emit('createRoom', { name: myDisplayName(), color: myColor, settings: currentSettings() }, res => {
+  socket.emit('createRoom', { name: myDisplayName(), color: mine[0].color, look: mine[0].look, settings: currentSettings() }, res => {
     if (res && res.ok) takeSeat(res); else connStatus.textContent = (res && res.error) || 'The server did not answer';
   });
 }
@@ -4098,7 +4180,7 @@ function doJoin() {
   if (code.length !== 4) { joinError.textContent = 'Enter the 4-letter code'; return; }
   if (!socket || !socket.connected) { joinError.textContent = 'No connection to the server. Try again in a moment.'; return; }
   joinError.textContent = '';
-  socket.emit('joinRoom', { code, name: myDisplayName(), color: myColor }, res => {
+  socket.emit('joinRoom', { code, name: myDisplayName(), color: mine[0].color, look: mine[0].look }, res => {
     invited = '';                        // used up: next time he types another one
     if (res && res.ok) takeSeat(res); else joinError.textContent = (res && res.error) || 'The server did not answer. Try again.';
   });
@@ -4135,6 +4217,7 @@ function applyRoster(list) {
     pl.team = p.team;
     nameOf[p.num] = cleanName(p.name);
     wears[p.num - 1] = p.color;
+    clothes[p.num - 1] = p.look;
   });
 }
 const versus = () => sideOf(1).length + ' vs ' + sideOf(2).length;
@@ -4145,6 +4228,7 @@ function startOnlineMatch() {
     online = true;
     mode = 'online';
     state = 'starting';
+    CLOSET.close();
     [lobbyMenu, mainMenu, endMenu, pauseMenu, settingsMenu, document.getElementById('boardMenu')].forEach(m => m.classList.add('hidden'));
     setHudVisible(false);
     hideClickToPlay();
@@ -5271,6 +5355,7 @@ function draw() {
   else Object.values(nameTags).forEach(el => el.classList.add('hidden'));
   const w = innerWidth, h = innerHeight;
   AIR.show(state !== 'menu');
+  if (CLOSET.draw()) return;
   if (state === 'menu' && STAGE.draw(w, h)) return;
 
   if (online) {
@@ -5365,6 +5450,10 @@ if (location.search.indexOf('debug=1') !== -1) setDebug(true);
 buildMap('living');
 ART.start();
 TOYS.start().then(() => ART.ready).then(ART.redress);
+ART.ready.then(() => {
+  document.body.classList.toggle('noCloset', !ART.hasPlayer());      // without the model there is nothing to dress
+  dress(); showFaces(); renderRoom();
+});
 
 /* ---- Fixed-step driver: fed by rAF when visible, by a Worker timer when not ---- */
 let lastStep = performance.now();
