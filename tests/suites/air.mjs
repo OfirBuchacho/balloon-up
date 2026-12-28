@@ -139,7 +139,7 @@ export default async function (env, R) {
     T.step(20);
     tryDash(p1);
     out.rest = !(p1.dashTimer > 0);
-    T.step(16);
+    T.step(20);
     tryDash(p1);
     out.again = p1.dashTimer > 0;
     take('gold');

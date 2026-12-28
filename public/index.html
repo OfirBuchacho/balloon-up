@@ -496,10 +496,11 @@ const WIN_SCORE = 5;
 const CHARGE_TIME = 1.1;
 const POWER_MIN = 0.55;
 const POWER_MAX = 2.1;
-/* Moving fast costs air, see js/air.js. A dash is short and far, the way you walk or, standing still, the way you look. */
-const DASH_TIME  = 0.3;     // seconds
-const DASH_SPEED = 18;      // m/s on average: about five and a half metres
-const DASH_REST  = 0.55;    // from the start of one dash to the next, also when they cost nothing
+/* Moving fast costs air, see js/air.js. A dash is a push on top of walking, the way you walk or,
+   standing still, the way you look. It swells and fades, so the view never jerks, and it turns with the view. */
+const DASH_TIME  = 0.4;     // seconds
+const DASH_PUSH  = 2.2;     // metres more than walking: about four and a half in all, at most 14 m/s
+const DASH_REST  = 0.65;    // from the start of one dash to the next, also when they cost nothing
 const JUMP_AGAIN = 5.9;     // the second jump, in the air
 const SUPER_HOLD = 0.6;     // seconds to keep holding after the slap is fully charged
 const SUPER_COST = 2;       // puffs, paid when it hits
@@ -5016,6 +5017,7 @@ function resolvePlayerBoxCollision(pl, box) {
   }
 }
 
+const UP = new THREE.Vector3(0, 1, 0);
 function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   AIR.breathe(pl, dt);
   if (pl.dashRest > 0) pl.dashRest -= dt;
@@ -5062,23 +5064,29 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   }
 
   if (committed) move.set(0, 0, 0);              // no steering mid-dive or while getting up
+  if (committed) pl.dashTimer = 0;
+  const dashing = pl.dashTimer > 0;
+  if (dashing) {
+    if (!pl.dashDir) { pl.dashDir = move.lengthSq() > 0 ? move.clone().normalize() : forward.clone(); pl.dashYaw = pl.yaw; }
+    const steers = online || pl === p1;            // the others are turned to the balloon, that must not turn their dash
+    if (steers) pl.dashDir.applyAxisAngle(UP, pl.yaw - pl.dashYaw);      // he goes where he looks, also halfway
+    pl.dashYaw = pl.yaw;
+    if (!steers || !move.lengthSq()) move.copy(pl.dashDir);
+    analog = 1;
+  }
   pl.moving = pl.moving || move.lengthSq() > 0;
   if (pl.moving && mode === '2v2') HUD.moved(pl, dt);
   if (move.lengthSq() > 0) {
     move.normalize();
-    if (!(pl.dashTimer > 0)) pl.pos.addScaledVector(move, PLAYER.speed * analog * dt);
+    pl.pos.addScaledVector(move, PLAYER.speed * analog * dt);
   }
-  // A dash: fastest at the start, straight on, also through the air
-  if (pl.dashTimer > 0) {
-    if (committed) pl.dashTimer = 0;
-    else {
-      if (!pl.dashDir) pl.dashDir = move.lengthSq() > 0 ? move.clone() : forward.clone();
-      const step = Math.min(dt, pl.dashTimer);
-      pl.pos.addScaledVector(pl.dashDir, DASH_SPEED * (0.6 + 0.8 * (pl.dashTimer - step / 2) / DASH_TIME) * step);
-      pl.dashTimer -= step;
-      pl.vy = Math.max(pl.vy, 0);                  // he doesn't fall meanwhile
-      pl.moving = true;
-    }
+  // A dash: the push grows and fades like a wave, also through the air
+  if (dashing) {
+    const gone = left => (1 + Math.cos(Math.PI * left / DASH_TIME)) / 2;      // how much of it is behind him
+    const left = Math.max(0, pl.dashTimer - dt);
+    pl.pos.addScaledVector(pl.dashDir, DASH_PUSH * (gone(left) - gone(pl.dashTimer)));
+    pl.dashTimer = left;
+    pl.vy = Math.max(pl.vy, 0);                    // he doesn't fall meanwhile
   }
   pl.boosting = pl.dashTimer > 0;
 

@@ -92,8 +92,30 @@ export default async function (env, R) {
     return { top, n, y: p1.pos.y };
   });
   R.ok('Space jumps about one metre and lands', j.top > 0.9 && j.top < 1.15 && j.y === 0 && j.n < 60, r2(j.top) + ' m, ' + r2(j.n / 60) + ' s');
-  g = await go(['ShiftLeft', 'KeyW'], 12);
-  R.ok('Shift dashes: 4 m in the first 0.2 s, for one puff', near(g.f, 4.1, 0.3) && near(g.q.p[0].boost, 0.75, 0.01), g.f + ' m, tank ' + r2(g.q.p[0].boost));
+  g = await go(['ShiftLeft', 'KeyW'], 24);
+  R.ok('Shift dashes: about 4.4 m in 0.4 s, for one puff', near(g.f, 4.36, 0.3) && near(g.q.p[0].boost, 0.75, 0.01), g.f + ' m, tank ' + r2(g.q.p[0].boost));
+  const calm = await p.evaluate(() => {
+    const run = turn => {
+      T.put(p1, 0, 0, 6.5, 0);
+      p1.boost = 1;
+      p1.dashRest = 0;
+      tryDash(p1);
+      let was = 0, top = 0, jerk = 0;
+      for (let i = 0; i < 24; i++) {
+        const x = p1.pos.x, z = p1.pos.z;
+        p1.yaw += turn / 24;
+        T.step(1);
+        const v = Math.hypot(p1.pos.x - x, p1.pos.z - z) * 60;
+        top = Math.max(top, v);
+        if (i) jerk = Math.max(jerk, Math.abs(v - was));
+        was = v;
+      }
+      return { top, jerk, x: p1.pos.x, far: 6.5 - p1.pos.z };
+    };
+    return { straight: run(0), left: run(Math.PI / 2) };
+  });
+  R.ok('a dash swells and fades: 14 m/s at most, no jump in speed', calm.straight.top < 14.5 && calm.straight.jerk < 1.5, calm.straight);
+  R.ok('a dash turns with the view', Math.abs(calm.straight.x) < 0.01 && calm.left.x < -2, calm.left);
   const spent = await p.evaluate(() => {
     T.put(p1, 0, 0, 6.5, 0);
     p1.boost = 0;
