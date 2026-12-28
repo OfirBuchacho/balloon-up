@@ -8,10 +8,10 @@ const VOICE = (() => {
   /* rank: a line cuts off one of a lower rank, or of its own from rank 2 on. rest: seconds of silence that a line of
      praise needs before it, so that he doesn't talk through a whole rally. after: seconds, to let the sound effect go first. */
   const LINES = {
-    save:     { rank: 1, rest: 2.5, after: 0.1 },         // Save! / Nice save, buddy!
+    save:     { rank: 1, rest: 2.5, after: 0.1 },         // What a savaa! / Nice save, buddy!
     close:    { rank: 1, rest: 2.5, after: 0.1 },         // Epiku saybu! / Whoa, that was close!
     dive:     { rank: 1, rest: 2.5, after: 0.1 },         // What a dive!
-    perfect:  { rank: 1, rest: 7, after: 0.15 },          // Perfect!
+    perfect:  { rank: 1, rest: 7, after: 0.15 },          // Paafekto!
     slap:     { rank: 1, rest: 7, after: 0.15 },          // What a slap!
     super:    { rank: 2, after: 0.15 },                   // Supaa slap!
     point:    { rank: 3, after: 0.3 },                    // Point!

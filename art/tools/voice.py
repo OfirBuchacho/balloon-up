@@ -1,6 +1,7 @@
 """The narrator's recordings: from one long recording to public/voice.
 
   python voice.py cut <recording> <folder>       every sentence becomes a clean file: 01.wav, 02.wav ...
+  python voice.py cut <recording> <folder> 0.14-1.59 1.84-2.94       the same, when you know where they are (in seconds)
   python voice.py use <folder> save=1,2 close=4  those become the lines of the game, the other lines stay as they are
 
 cut: the hum and the hiss are taken out, silence is where one sentence ends, and all of them are made equally loud.
@@ -69,10 +70,12 @@ def finish(x):
     return x
 
 
-def cut(src, folder):
+def cut(src, folder, *times):
     os.makedirs(folder, exist_ok=True)
     x = quiet(read(src))
-    for i, (a, b) in enumerate(sentences(x), 1):
+    known = [[float(t) for t in time.split('-')] for time in times]
+    pieces = [(max(0, int((a - 0.03) * SR)), int((b + 0.09) * SR)) for a, b in known] or sentences(x)
+    for i, (a, b) in enumerate(pieces, 1):
         write(f'{folder}/{i:02d}.wav', finish(x[a:b].copy()))
         print(f'{i:02d}  {a / SR:6.2f} s, {(b - a) / SR:.2f} s long')
 
@@ -94,7 +97,7 @@ def use(folder, picks):
 
 
 if __name__ == '__main__':
-    if len(sys.argv) == 4 and sys.argv[1] == 'cut':
+    if len(sys.argv) > 3 and sys.argv[1] == 'cut':
         cut(*sys.argv[2:])
     elif len(sys.argv) > 3 and sys.argv[1] == 'use':
         use(sys.argv[2], sys.argv[3:])
