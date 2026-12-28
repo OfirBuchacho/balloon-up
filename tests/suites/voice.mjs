@@ -58,10 +58,10 @@ export default async function (env, R) {
   R.ok('a super slap comes before praise', (await said(p)) === 'super');
   await V(() => pointFor(1, 'missed', 1));
   R.ok('and the point before that', (await said(p)) === 'point');
-  await rest(4.2);
+  await rest(5.2);
   await hit(0.25);
   R.ok('a very low one was close', (await said(p)) === 'close');
-  await rest(4.2);
+  await rest(5.2);
   await hit(0.5, { dive: true });
   R.ok('a dive', (await said(p)) === 'dive');
   await V(() => pointFor(2, 'dropped', 1));
