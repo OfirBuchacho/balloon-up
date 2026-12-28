@@ -136,10 +136,10 @@ export default async function (env, R) {
     p1.boost = 0;
     tryDash(p1);
     out.dashed = p1.dashTimer > 0;
-    T.step(20);
+    T.step(28);
     tryDash(p1);
     out.rest = !(p1.dashTimer > 0);
-    T.step(20);
+    T.step(14);
     tryDash(p1);
     out.again = p1.dashTimer > 0;
     take('gold');
