@@ -1,6 +1,6 @@
 /* Plays the real game in a headless browser, through its own server.
    node tests/run.mjs [suite...]
-   suites: free input split four air physics maps toys settings touch online team lines voice looks views offline long load     default: all (about 8 minutes)
+   suites: free input split four air party physics maps toys settings touch online team lines voice looks views offline long load     default: all (about 8 minutes)
            lines plays with long and broken connections, and whole matches of 2, 3 and 4 players
    --dir <folder>   test another copy of the game
    --save   write the results as the new baseline: only after a change to the rules or the colliders that was asked for
@@ -13,7 +13,7 @@ const argv = process.argv.slice(2),
   dir = path.resolve(at < 0 ? path.join(HERE, '..') : argv.splice(at, 2)[1]),
   flags = argv.filter(a => a.startsWith('--')),
   args = argv.filter(a => !a.startsWith('--'));
-const ALL = ['free', 'input', 'split', 'four', 'air', 'physics', 'maps', 'toys', 'settings', 'touch', 'online', 'team', 'lines', 'voice', 'looks', 'views', 'offline', 'long', 'load'],
+const ALL = ['free', 'input', 'split', 'four', 'air', 'party', 'physics', 'maps', 'toys', 'settings', 'touch', 'online', 'team', 'lines', 'voice', 'looks', 'views', 'offline', 'long', 'load'],
   want = args.length ? args : ALL;
 const bad = want.filter(s => !ALL.includes(s));
 if (bad.length) {

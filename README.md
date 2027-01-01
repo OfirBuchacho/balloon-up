@@ -18,7 +18,14 @@ How it got here, step by step: [HISTORY.md](HISTORY.md) (Hebrew).
 - Balloon lands and the other side failed to save it → you score.
 - Hitting it out of turn does nothing, and costs nothing.
 - Nobody touches a serve → 10 seconds come off the match clock.
-- First to 5 points, or whoever leads when time runs out. A tie goes to overtime.
+- Classic match: first to 5 points, or whoever leads when time runs out. A tie goes to overtime.
+
+## The party
+
+- Every match with a rival can be a party (the default) or a classic match. A party has no clock.
+- Every round draws another mode, and a big sign shows which one. 2 points win the round and a star, 3 stars win the party.
+- **Normal balloon:** the rules above.
+- **Bursting balloon:** every slap blows it up, a super slap twice as much. It turns red and trembles, and nobody knows when it bursts. Whoever pops it loses the point.
 
 ## Energy and items
 

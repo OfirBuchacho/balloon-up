@@ -34,7 +34,7 @@ const rooms = {};
 const MAX_PLAYERS = 4, MAX_TEAM = 2;
 const COMES_BACK = 15000;               // ms: a dropped connection keeps its place this long
 const QUICK = new Set(["st", "bl", "bd", "tp", "tq"]);      // sent many times a second (see public/js/net.js)
-const VERSION = 4;                      // the page and the server have to speak the same language
+const VERSION = 5;                      // the page and the server have to speak the same language
 
 /* ---------------- Free Play leaderboard ----------------
    Scores are grouped by map and balloon weight, because 90 seconds in the Gym

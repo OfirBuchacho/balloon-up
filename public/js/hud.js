@@ -120,8 +120,8 @@ const HUD = (() => {
     const mid = seen(0), now = mode === 'free' ? 'you' : turnOf(pl.num), tone = now === 'them' || now === 'may' ? 'pale' : 'gold';
     if (m.tone !== tone) { m.tone = tone; [m.tip, m.way].forEach(e => { e.classList.toggle('gold', tone === 'gold'); }); }
     if (mid && Math.abs(mid[0]) < 0.97 && Math.abs(mid[1]) < 0.95) {
-      let spot = seen(0.78), up = false;
-      if (!spot || spot[1] > 0.86) { spot = seen(-0.95) || mid; up = true; }     // no room above it: put it underneath
+      let spot = seen(0.28 + BALLOON_R), up = false;
+      if (!spot || spot[1] > 0.86) { spot = seen(-0.45 - BALLOON_R) || mid; up = true; }     // no room above it: put it underneath
       swap(m, m.tip);
       const fade = Math.max(0, Math.min(1, (mid[2] - 2.4) / 1.4));               // close by you don't need it
       m.tip.style.opacity = fade;

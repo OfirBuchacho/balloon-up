@@ -679,3 +679,39 @@ body.four #awardFeed { display: none; }                                  /* styl
   #closetTitle { font-size: 18px; }
   #closet #closetDone { width: 82px; font-size: 17px; }
 }
+
+/* ================= the party (js/party.js) ================= */
+.stars { display: none; }
+body.party .plate { position: relative; }
+body.party .plate > [id^="name"] { padding-bottom: 20px; min-width: 62px; }
+#plate2 > [id^="name"] { text-align: right; }
+body.party .stars { display: flex; gap: 2px; position: absolute; left: 18px; bottom: 13px; }
+body.party #plate2 .stars { left: auto; right: 18px; flex-direction: row-reverse; }
+.stars svg { width: 19px; height: 19px; fill: #0003; }
+.stars svg.won { fill: #ffd23e; stroke: #7a4a00; stroke-width: 1.5px; }
+.stars svg.new { animation: starIn 0.9s ease-out; }
+@keyframes starIn { 0% { transform: scale(5) rotate(-140deg); opacity: 0; } 60% { transform: scale(1.5) rotate(10deg); opacity: 1; } 100% { transform: none; } }
+body.party #timer { font-size: 19px; white-space: nowrap; }
+#modeSign { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 7; width: min(560px, 92vw); text-align: center; pointer-events: none; font-family: var(--big); }
+#modeSign .nr { position: relative; z-index: 1; display: inline-block; padding: 9px 26px 11px; margin-bottom: -10px; background: var(--pur); color: #fff; font-size: 24px; line-height: 1; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+#modeSign .card { padding: 26px 20px 24px; background: var(--cream); color: var(--redD); border-bottom: 12px solid var(--creamD); clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); }
+#modeSign[data-mode="burst"] .card { background: var(--yel); border-color: var(--yelD); color: var(--ink); }
+#modeSign svg { display: block; width: 132px; height: 132px; margin: 0 auto 10px; }
+#modeSign .name { font-size: clamp(28px, 5.4vw, 46px); line-height: 1; letter-spacing: 1px; }
+#modeSign .rule { min-height: 30px; margin-top: 10px; font-size: clamp(17px, 2.2vw, 23px); line-height: 1.2; color: #fff; -webkit-text-stroke: 0.2em var(--ink); paint-order: stroke fill; }
+#modeSign:not(.rolling) .card { animation: roundPop 0.4s ease-out; }
+#modeSign.rolling svg, #modeSign.rolling .name { opacity: 0.55; }
+@media (max-width: 900px), (pointer: coarse) {
+  body.party .plate > [id^="name"] { padding-bottom: 15px; min-width: 46px; }
+  body.party .stars { left: 12px; bottom: 9px; }
+  body.party #plate2 .stars { right: 12px; }
+  .stars svg { width: 14px; height: 14px; }
+  body.party #timer { font-size: 14px; }
+}
+@media (max-height: 520px) {
+  #modeSign { width: min(440px, 80vw); top: 54%; }
+  #modeSign svg { width: 74px; height: 74px; margin-bottom: 6px; }
+  #modeSign .card { padding: 18px 16px 12px; border-bottom-width: 8px; }
+  #modeSign .name { font-size: 28px; }
+  #modeSign .nr { font-size: 18px; padding: 7px 20px 9px; }
+}
