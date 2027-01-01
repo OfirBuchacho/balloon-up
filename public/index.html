@@ -28,6 +28,8 @@
   <symbol id="i-room" viewBox="0 0 24 24"><path d="M5 4h14v6H5z"/><path d="M1 9h4v5h14V9h4v10H1z"/></symbol>
   <symbol id="i-out" viewBox="0 0 24 24"><path d="M3 2h11v4h-3V5H6v14h5v-1h3v4H3zM14 7l7 5-7 5v-3.500H9v-3h5z"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M11 3v6h11v6H11v6L1 12z"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8 2L2 5 .5 11 5 12.500V22h14v-9.500l4.500-1.500L22 5l-6-3-2 2.500h-4z"/></symbol>
+  <symbol id="i-dice" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M4 1h16l3 3v16l-3 3H4l-3-3V4zM6 5v3h3V5zm9 0v3h3V5zm-4.500 5.500v3h3v-3zM6 16v3h3v-3zm9 0v3h3v-3z"/></symbol>
   <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M14 1L4 13h6l-2 10 12-14h-7z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M1 12l5-5.500h12L23 12l-5 5.500H6zM12 8l-4 4 4 4 4-4z"/></symbol>
@@ -69,38 +71,38 @@
 <div id="dash1" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
-    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+    <polygon class="dashFill" pathLength="200" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">BOOST</span>
+  <span class="dashWord">ENERGY</span>
 </div>
 <div id="dash2" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
-    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+    <polygon class="dashFill" pathLength="200" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">BOOST</span>
+  <span class="dashWord">ENERGY</span>
 </div>
 <div id="dash3" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
-    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+    <polygon class="dashFill" pathLength="200" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">BOOST</span>
+  <span class="dashWord">ENERGY</span>
 </div>
 <div id="dash4" class="dashInd hidden">
   <svg viewBox="0 0 82 82">
     <polygon class="dashTrack" points="27,6 55,6 76,27 76,55 55,76 27,76 6,55 6,27"/>
-    <polygon class="dashFill" pathLength="201" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
+    <polygon class="dashFill" pathLength="200" points="41,9 54,9 73,28 73,54 54,73 28,73 9,54 9,28 28,9"/>
   </svg>
   <span class="dashIcon"><svg class="ic" aria-hidden="true"><use href="#i-bolt"/></svg></span>
   <span class="dashSecs"></span>
-  <span class="dashWord">BOOST</span>
+  <span class="dashWord">ENERGY</span>
 </div>
 
 <!-- MAIN MENU: the column on the left (on a phone: the whole width). The players stand in the free "spot", see js/stage.js -->
@@ -181,6 +183,14 @@
         </div>
       </div>
 
+      <div class="settingRow" id="partyRow">
+        <span class="settingLabel">Game</span>
+        <div class="optWrap">
+          <button class="pill partyBtn selected" data-party="1">Party: a surprise every round</button>
+          <button class="pill partyBtn" data-party="0">Classic match</button>
+        </div>
+      </div>
+
       <div class="settingRow" id="timeRow">
         <span class="settingLabel">Match time</span>
         <div class="optWrap">
@@ -198,16 +208,11 @@
       <div class="settingRow" id="colorRow2">
         <span class="settingLabel">Player 2 colour</span>
       </div>
-      <div class="settingRow" id="colorRow3">
-        <span class="settingLabel">Player 3 colour</span>
-      </div>
-      <div class="settingRow" id="colorRow4">
-        <span class="settingLabel">Player 4 colour</span>
-      </div>
     </div>
   </div>
 
   <div class="menuFoot">
+    <button class="menuBtn red" id="openClosetBtn"><img class="face hidden" alt=""><span>MY PLAYER</span></button>
     <button class="menuBtn yel" id="openBoardBtn"><svg class="ic" aria-hidden="true"><use href="#i-cup"/></svg>BEST RUNS</button>
     <button class="menuBtn pur" id="openSettingsBtn"><svg class="ic" aria-hidden="true"><use href="#i-gear"/></svg>SETTINGS</button>
     <button class="menuBtn hidden" id="menuBackBtn"><svg class="ic" aria-hidden="true"><use href="#i-back"/></svg>BACK</button>
@@ -247,11 +252,21 @@
     <div class="dock">
       <button class="menuBtn" id="leaveRoomBtn"><svg class="ic" aria-hidden="true"><use href="#i-out"/></svg><span>LEAVE</span></button>
       <div class="sheet dockMid">
-        <div id="roomColors"><span class="lobbyNote">Your colour</span></div>
+        <div id="roomColors"><span class="lobbyNote" id="colorWhose">Your colour</span><button class="pill withFace" id="roomClosetBtn" title="My player: hair and clothes" aria-label="My player: hair and clothes"><img class="face hidden" alt=""><svg class="ic" aria-hidden="true"><use href="#i-shirt"/></svg></button></div>
         <div id="roomSetup"><svg class="ic" aria-hidden="true"><use href="#i-room"/></svg><span id="setupText"></span><button class="pill" id="setupBtn">CHANGE</button></div>
       </div>
       <button class="menuBtn primary" id="startMatchBtn">START MATCH</button>
     </div>
+  </div>
+</div>
+
+<!-- MY PLAYER: hair, clothes and colour (js/closet.js) -->
+<div id="closet" class="hidden">
+  <div id="closetTurn">Drag to turn him</div>
+  <div id="closetCard" class="sheet">
+    <div class="closetTop"><span id="closetTitle">MY PLAYER</span><button class="pill yel" id="closetDice" title="Surprise me"><svg class="ic" aria-hidden="true"><use href="#i-dice"/></svg><span>Surprise me</span></button></div>
+    <div id="closetShelves"></div>
+    <button class="menuBtn primary" id="closetDone">DONE</button>
   </div>
 </div>
 
@@ -335,6 +350,11 @@
       <input id="sfxSlider" type="range" min="0" max="100" value="70">
       <span id="sfxVal" class="setVal">70</span>
     </div>
+    <div class="setRow">
+      <span class="setLabel">Narrator</span>
+      <input id="voiceSlider" type="range" min="0" max="100" value="85">
+      <span id="voiceVal" class="setVal">85</span>
+    </div>
   </div>
 
   <div class="setGroup">
@@ -417,7 +437,7 @@
   </div>
   <div id="touchBtns">
     <button id="btnJump" class="touchBtn">JUMP</button>
-    <button id="btnDash" class="touchBtn small">DASH</button>
+    <button id="btnDash" class="touchBtn small"><span>DASH</span><span id="dashAir"></span></button>
     <button id="btnSlap" class="touchBtn big">SLAP</button>
   </div>
   <button id="btnPause" class="touchBtn tiny" aria-label="Pause"><svg class="ic" aria-hidden="true"><use href="#i-pause"/></svg></button>
@@ -445,7 +465,11 @@
 <script src="js/art.js"></script>
 <script src="js/toys.js"></script>
 <script src="js/net.js"></script>
+<script src="js/air.js"></script>
 <script src="js/hud.js"></script>
+<script src="js/party.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/closet.js"></script>
 <script src="js/stage.js"></script>
 <script src="js/turn.js"></script>
 <script>
@@ -470,7 +494,7 @@ const netDebug = { on: false, worker: false, lines: '', rx: 0, tx: 0, rxRate: 0,
 
 /* ================= SETTINGS ================= */
 const ROOM = { w: 26, d: 20, h: 10 };
-const BALLOON_R = 0.5;
+let BALLOON_R = 0.5;              // it grows in the party (js/party.js)
 const PLAYER = { height: 1.6, radius: 0.35, speed: 5.4, jump: 5.4 };
 const GRAVITY_PLAYER = -14;
 const SLAP_RANGE = 2.7;
@@ -481,15 +505,15 @@ const WIN_SCORE = 5;
 const CHARGE_TIME = 1.1;
 const POWER_MIN = 0.55;
 const POWER_MAX = 2.1;
-/* Boost works like Rocket League: a meter that burns while you hold the key and
-   refills over time. Tap it early and you get a short burst; wait and you get a
-   full one. Diving spends from the same tank. */
-const DASH_MULT   = 1.9;    // speed multiplier while boosting
-const BOOST_FULL  = 1.0;    // a full tank
-const BOOST_BURN  = 1.6;    // tank per second while held  (~0.6s of boost)
-const BOOST_FILL  = 0.10;   // tank per second while recharging (~10s to full)
-const BOOST_MIN   = 0.12;   // you need at least this much to start
-const DIVE_COST   = 0.45;   // a dive spends nearly half a tank
+/* Moving fast costs air, see js/air.js. A dash is a push on top of walking, the way you walk or,
+   standing still, the way you look. It swells and fades, so the view never jerks, and it turns with the view. */
+const DASH_TIME  = 0.4;     // seconds
+const DASH_PUSH  = 2.2;     // metres more than walking: about four and a half in all, at most 14 m/s
+const DASH_REST  = 0.65;    // from the start of one dash to the next, also when they cost nothing
+const JUMP_AGAIN = 5.9;     // the second jump, in the air
+const SUPER_HOLD = 0.6;     // seconds to keep holding after the slap is fully charged
+const SUPER_COST = 2;       // puffs, paid when it hits
+const SUPER_MULT = 1.5;     // how much harder than a full slap
 
 const DIFFICULTY = {
   easy:   { gravity: -1.7, drag: 0.50 },
@@ -1506,9 +1530,9 @@ function fireConfetti() {
 }
 
 /* ================= SOUND ================= */
-/* Everything is synthesised in the browser — no audio files to load or host. */
+/* Everything is synthesised in the browser. Only the narrator is recorded (js/voice.js). */
 const Sound = (() => {
-  let ctx = null, master = null;
+  let ctx = null, master = null, voiceBus = null, duck = null;
 
   let musicBus = null, musicTimer = null, musicStep = 0;
 
@@ -1525,7 +1549,10 @@ const Sound = (() => {
     master.connect(ctx.destination);
     musicBus = ctx.createGain();
     musicBus.gain.value = 0.35;
-    musicBus.connect(ctx.destination);
+    duck = ctx.createGain();
+    musicBus.connect(duck); duck.connect(ctx.destination);
+    voiceBus = ctx.createGain();
+    voiceBus.connect(ctx.destination);
     return true;
   }
 
@@ -1655,8 +1682,23 @@ const Sound = (() => {
     musicBus.gain.value = Math.max(0, Math.min(1, v)) * 0.5;
   }
 
+  /* The narrator. The music makes room for him while he speaks. */
+  function setVoiceVolume(v) { if (ensure()) voiceBus.gain.value = Math.max(0, Math.min(1, v)); }
+  function decode(data) { return ensure() ? new Promise((ok, no) => ctx.decodeAudioData(data, ok, no)) : null; }
+  function speak(buf, after = 0) {
+    if (!ensure() || ctx.state !== 'running' || voiceBus.gain.value <= 0) return null;
+    const src = ctx.createBufferSource(), g = ctx.createGain(), t0 = ctx.currentTime + after;
+    src.buffer = buf;
+    src.connect(g); g.connect(voiceBus);
+    src.start(t0);
+    duck.gain.cancelScheduledValues(ctx.currentTime);
+    duck.gain.setTargetAtTime(0.45, t0, 0.04);
+    duck.gain.setTargetAtTime(1, t0 + buf.duration, 0.15);
+    return () => { g.gain.setTargetAtTime(0, ctx.currentTime, 0.015); src.stop(ctx.currentTime + 0.1); };
+  }
+
   return {
-    unlock, setVolume, startMusic, stopMusic, setMusicVolume, tone, noise,
+    unlock, setVolume, startMusic, stopMusic, setMusicVolume, setVoiceVolume, decode, speak, tone, noise,
     get musicPlaying() { return !!musicTimer; },
     // A slap is a short airy thump — harder hits are lower and louder
     slap(power) {
@@ -1715,7 +1757,21 @@ const Sound = (() => {
       tone({ freq: 700 + step * 90, dur: 0.09, type: 'square', gain: 0.07 });
       tone({ freq: 1050 + step * 120, dur: 0.11, type: 'square', gain: 0.05, delay: 0.06 });
     },
-    dashReady() {                    // dash is charged again
+    take(loud, kind) {               // an item: a snack crunches, the special ones ring
+      noise({ dur: 0.05, gain: 0.20 * loud, freq: 2400 });
+      ({ snack: [784, 1175], gold: [784, 988, 1319], jump: [587, 880, 1175], dash: [880, 1175, 1760], slap: [392, 523, 784, 1047] })[kind].forEach((freq, i) => tone({ freq, dur: 0.08, type: 'triangle', gain: 0.09 * loud, delay: 0.03 + i * 0.05 }));
+    },
+    jumpAgain() {
+      noise({ dur: 0.16, gain: 0.06, freq: 900, sweepTo: 2600 });
+      tone({ freq: 420, to: 840, dur: 0.14, type: 'sine', gain: 0.06 });
+    },
+    noAir() { noise({ dur: 0.12, gain: 0.04, freq: 500 }); tone({ freq: 200, to: 140, dur: 0.12, type: 'triangle', gain: 0.06 }); },
+    superSlap() {
+      noise({ dur: 0.35, gain: 0.26, freq: 2600, sweepTo: 300 });
+      tone({ freq: 160, to: 50, dur: 0.35, type: 'triangle', gain: 0.22 });
+      tone({ freq: 500, to: 1600, dur: 0.25, type: 'sine', gain: 0.05, delay: 0.04 });
+    },
+    dashReady() {                    // the super slap is ready
       tone({ freq: 880, dur: 0.07, type: 'sine', gain: 0.05 });
       tone({ freq: 1320, dur: 0.09, type: 'sine', gain: 0.04, delay: 0.05 });
     }
@@ -1906,11 +1962,12 @@ function turnOf(num) {
   if (teamOf(num) !== lastSide()) return 'you';
   return mayHit(num) ? 'may' : 'them';
 }
-function registerTouch(num, at = NET.now()) {
+function registerTouch(num, at = NET.now(), mighty = false) {
   teamTouches = teamOf(num) === lastSide() ? teamTouches + 1 : 1;
   lastToucher = num;
   lastSlapAt = at / 1000;
   touches++;
+  PARTY.slapped(mighty);
   updateTurnUI();
 }
 /* Trying out of turn */
@@ -1935,13 +1992,16 @@ let floorStuck = 0;      // watchdog: balloon lying on the floor with no round r
 
 /* A new serve: the referee's decision, on a single computer too. The others hear about it. */
 function newServe() {
+  PARTY.draw();
   beginRound(round + 1);
-  if (online) { NET.send('serve', { m: room.match, r: round }); tellBalloon(); }
+  if (online) { NET.send('serve', { m: room.match, r: round, py: PARTY.tell() }); tellBalloon(); }
 }
 function beginRound(r) {
+  if (!round) VOICE.say('ready');                      // online, everybody is here
   round = r;
   roundPause = 0;
   resetPositions();
+  PARTY.open();
   HUD.turn();
 }
 
@@ -1957,6 +2017,7 @@ function resetBalloon() {
   touches = 0;
   balloonDown = null;
   noDrift();
+  PARTY.calm();
   restTimer = 0;
   strandedFor = 0;
   // resetBalloon runs once at load, before the players array is initialised
@@ -2066,8 +2127,8 @@ function makePlayer(slot, color) {
     team: (slot % 2 === 0) ? 1 : 2,
     pos: new THREE.Vector3(sp.x, 0, sp.z), vy: 0, onGround: true,
     yaw: sp.yaw, pitch: 0, slapTimer: 0, punchAnim: 0,
-    charging: false, charge: 0, dashTimer: 0, dashCd: 0,
-  diveTimer: 0, diveCd: 0, getUpTimer: 0, boost: BOOST_FULL, boosting: false, diveDir: new THREE.Vector3(0, 0, -1),
+    charging: false, charge: 0, dashTimer: 0,
+  diveTimer: 0, diveCd: 0, getUpTimer: 0, boost: 0.5, boosting: false, gift: { gold: 0, jump: 0, dash: 0, slap: 0 }, dashDir: null, jumped: false, over: 0, diveDir: new THREE.Vector3(0, 0, -1),
     active: slot < 2,
     body: makeBody(color)
   };
@@ -2085,23 +2146,29 @@ const p2 = players[1];
 function activePlayers() { return players.filter(p => p.active); }
 function playerByNum(n) { return players[n - 1]; }
 
-/* Called every frame: burn while held, refill otherwise */
-function updateBoost(pl, held, dt) {
-  if (held && pl.boost > 0 && !pl.getUpTimer) {
-    pl.boosting = true;
-    pl.boost = Math.max(0, pl.boost - BOOST_BURN * dt);
-    if (pl.boost <= 0) pl.boosting = false;
-  } else {
-    if (pl.boosting) pl.boosting = false;
-    pl.boost = Math.min(BOOST_FULL, pl.boost + BOOST_FILL * dt);
-  }
-}
+const isMine = pl => !online || pl === myPlayer();
+function noAir(pl) { if (isMine(pl)) { HUD.no(pl, 'NO ENERGY · grab a snack'); Sound.noAir(); } }
 
 function tryDash(pl) {
-  if (pl.boost < BOOST_MIN) return;       // not enough in the tank to be worth it
-  if (!pl.boosting && (!online || pl === myPlayer())) Sound.dash();
+  if (pl.dashTimer > 0 || pl.dashRest > 0 || pl.diveTimer > 0 || pl.getUpTimer > 0 || roundPause > 0 || !begun()) return;
+  if (!AIR.free(pl, 'dash') && !AIR.spend(pl)) { noAir(pl); return; }
+  pl.dashTimer = DASH_TIME;
+  pl.dashRest = DASH_REST;
+  pl.dashDir = null;                      // movePlayer knows which way he is going
   pl.boosting = true;
+  if (isMine(pl)) Sound.dash();
 }
+/* Once in the air, until he lands */
+function jumpAgain(pl) {
+  if (pl.onGround || pl.jumped || pl.diveTimer > 0 || pl.getUpTimer > 0 || roundPause > 0) return;
+  if (!AIR.free(pl, 'jump') && !AIR.spend(pl)) { noAir(pl); return; }
+  pl.jumped = true;
+  pl.vy = JUMP_AGAIN;
+  AIR.burst(pl.pos.x, pl.pos.y + 0.1, pl.pos.z, null, 6, 2);
+  if (isMine(pl)) Sound.jumpAgain();
+}
+/* Pressing a moment before landing means the next jump, not a second one */
+const landing = pl => pl.vy < 0 && pl.pos.y - groundHeightAt(pl) < 0.3;
 
 /* ================= INPUT ================= */
 const keys = {};
@@ -2116,10 +2183,10 @@ const LOCAL_KEYS = {
 /* The players who use these keys now */
 function keyPlayers() { return online ? [] : players.slice(1, localCount()); }
 let numWarned = false;                   // once in a match is enough
-function hop(pl) { if (pl.onGround) { pl.vy = PLAYER.jump; pl.onGround = false; } }
+function hop(pl) { if (pl.onGround) { pl.vy = PLAYER.jump; pl.onGround = false; } else jumpAgain(pl); }
 
 /* Controllers, for four on one computer: the first one connected is for player 4, then 3, then 2. The keys keep working.
-   Left stick or the cross to walk, A jumps, X or the right trigger charges and hits, B or the left trigger boosts. */
+   Left stick or the cross to walk, A jumps, X or the right trigger charges and hits, B or the left trigger dashes. */
 const PAD_ORDER = [4, 3, 2];
 function readPads() {
   let pads = [];
@@ -2205,10 +2272,11 @@ addEventListener('keydown', e => {
     // Aiming down turns the dash into a diving save
     if (!tryDive(me, online ? myCamera() : camera1)) tryDash(me);
   }
+  if (e.code === binds.jump && !e.repeat && !landing(myPlayer())) jumpAgain(myPlayer());
   keyPlayers().forEach(pl => {
     const k = LOCAL_KEYS[pl.num];
     if (Object.values(k).includes(e.code)) e.preventDefault();
-    if (e.code === k.jump) hop(pl);
+    if (e.code === k.jump && (!e.repeat || pl.onGround)) hop(pl);
     if (e.code === k.slap && !e.repeat) startCharge(pl);
     if (e.code === k.dash && !e.repeat) tryDash(pl);
     // With Num Lock on, Windows lets go of everybody's Shift whenever a number is pressed
@@ -2283,7 +2351,7 @@ addEventListener('mouseup', e => {
 function startCharge(pl) {
   if (pl.slapTimer > 0 || roundPause > 0 || pl.charging) return;
   pl.charging = true;
-  pl.charge = 0;
+  pl.charge = pl.over = 0;
 }
 
 /* Is the balloon where this player is aiming? In first person it has to be inside the
@@ -2300,13 +2368,16 @@ function aimedAtBalloon(pl, cam, dir, toBalloon) {
 /* Every release swings the arm, also when it misses. A low balloon gets the underarm move. */
 function swingArm(pl) {
   const eye = pl.pos.clone(); eye.y += PLAYER.height;
-  const near = balloon.position.distanceTo(eye) < SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0) + 0.5;
+  const near = balloon.position.distanceTo(eye) < SLAP_RANGE + (pl.diveTimer > 0 ? DIVE_REACH : 0) + BALLOON_R;
   ART.swing(pl, near && scoopFactor(pl) > 0 ? 'scoop' : 'slap');
 }
 
+/* Fully charged and held on: the next hit takes two puffs and flies like nothing else. With the red hand every hit does */
+const isSuper = pl => pl.charging && AIR.free(pl, 'slap') || pl.charging && pl.over >= SUPER_HOLD && AIR.has(pl, SUPER_COST);
+
 function releaseSlap(pl, cam) {
   if (!pl.charging) return;
-  const power = POWER_MIN + (POWER_MAX - POWER_MIN) * pl.charge;
+  const mighty = isSuper(pl), power = (POWER_MIN + (POWER_MAX - POWER_MIN) * (mighty ? 1 : pl.charge)) * (mighty ? SUPER_MULT : 1);
   pl.charging = false;
   pl.charge = 0;
   if (roundPause > 0 || pl.slapTimer > 0) return;
@@ -2322,22 +2393,26 @@ function releaseSlap(pl, cam) {
   balloon.position.add(drift);
   noDrift();
 
-  const hit = strike(pl, dir, power, cam);
-  registerTouch(pl.num);
-  if (online) tellHit(power, hit.scooped);
+  const hit = strike(pl, dir, power, cam, mighty);
+  registerTouch(pl.num, NET.now(), mighty);
+  if (online) tellHit(power, hit.scooped, mighty);
 
   // Seen and heard at once, on the computer of whoever did it
   spawnImpact(balloon.position, power);
   addShake(0.10 + power * 0.09);
+  if (mighty) { if (!AIR.free(pl, 'slap')) AIR.spend(pl, SUPER_COST); superHit(); addShake(0.25); }
   if (hit.scooped) {
+    AIR.gain(pl);                                          // a save gives a puff back
     Sound.scoop(hit.scoop);
     showSaveMsg(hit.scoop);
+    VOICE.say(pl.diveTimer > 0 ? 'dive' : hit.scoop > 0.65 ? 'close' : 'save');
     // The lower the balloon was, the more impressive the rescue
     if (pl.diveTimer > 0) award('diveSave');
     else if (hit.scoop > 0.65) award('epicSave');
     else award('save');
   } else {
     Sound.slap(power);
+    if (!mighty && lastTiming === 'perfect') VOICE.say(power > 1.5 ? 'slap' : 'perfect');
     judgeHit(pl, power);
   }
   if (mode === 'free') { fpHits++; hitsEl.textContent = fpHits; }
@@ -2347,7 +2422,7 @@ function releaseSlap(pl, cam) {
 function aimOf(pl, cam) {
   const eye = pl.pos.clone(); eye.y += PLAYER.height;
   const toBalloon = balloon.position.clone().sub(eye);
-  if (toBalloon.length() > SLAP_RANGE + (cam && pl.diveTimer > 0 ? DIVE_REACH : 0)) return null;
+  if (toBalloon.length() > SLAP_RANGE + BALLOON_R - 0.5 + (cam && pl.diveTimer > 0 ? DIVE_REACH : 0)) return null;
   if (!cam) return toBalloon.normalize();                // the second player on a split screen always looks at it
   const dir = new THREE.Vector3();
   cam.getWorldDirection(dir);
@@ -2356,8 +2431,16 @@ function aimOf(pl, cam) {
 
 /* What a hit does to the balloon. Every hit is a save: afterwards it's on its way up. */
 const LIFT = { slap: 1.6, scoop: 2.4 };                  // m/s, at least
-function strike(pl, dir, power, cam) {
+/* Seen and heard by everybody in the room */
+function superHit() {
+  AIR.burst(balloon.position.x, balloon.position.y, balloon.position.z, null, 14, 6);
+  Sound.superSlap();
+  VOICE.say('super');
+  flashTiming('SUPER SLAP!', '#ffd166');
+}
+function strike(pl, dir, power, cam, mighty) {
   const timing = judgeTiming(pl);
+  if (mighty) { timing.mult = Math.max(1, timing.mult); timing.spread = 0; }
   const spin = applySpin(pl, dir, power, cam);
   const hit = applyScoop(dir, power * timing.mult, pl);
   const impulse = hit.dir.clone().multiplyScalar(SLAP_POWER * 0.75 * hit.power);
@@ -2375,7 +2458,7 @@ function strike(pl, dir, power, cam) {
   balloonAngVel.z += (Math.random()-0.5) * 6 * power;
 
   lastTiming = timing.grade;
-  if (!hit.scooped) showTimingFeedback(timing.grade, spin);
+  if (!hit.scooped && !mighty) showTimingFeedback(timing.grade, spin);
   return hit;
 }
 
@@ -2618,7 +2701,7 @@ const DIVE_REACH = 1.6;             // extra slap range while diving
 function tryDive(pl, cam) {
   if (pl.diveTimer > 0 || pl.getUpTimer > 0) return false;
   if (!pl.onGround) return false;
-  if (pl.boost < DIVE_COST) return false;        // dives come out of the same tank
+  if (!AIR.has(pl) && !AIR.free(pl, 'dash')) return false;                // a dive costs a puff, like a dash
 
   const dir = new THREE.Vector3();
   cam.getWorldDirection(dir);
@@ -2629,7 +2712,7 @@ function tryDive(pl, cam) {
   flat.normalize();
 
   pl.diveTimer = DIVE_TIME;
-  pl.boost = Math.max(0, pl.boost - DIVE_COST);
+  if (!AIR.free(pl, 'dash')) AIR.spend(pl);
   pl.diveDir = flat;
   pl.vy = 2.2;                                   // a shallow leap, not a jump
   pl.getUpTimer = 0;
@@ -2857,13 +2940,11 @@ function setupTouchControls() {
     el.addEventListener('touchcancel', () => { if (up) up(); });
   };
 
-  press(jumpBtn, () => { keys[binds.jump] = true; setTimeout(() => { keys[binds.jump] = false; }, 90); });
+  press(jumpBtn, () => { if (!landing(myPlayer())) jumpAgain(myPlayer()); keys[binds.jump] = true; setTimeout(() => { keys[binds.jump] = false; }, 90); });
   press(dashBtn, () => {
     const me = online ? myPlayer() : p1;
-    if (tryDive(me, myCamera())) return;
-    tryDash(me);
-    me.touchBoost = true;
-  }, () => { players.forEach(pl => { pl.touchBoost = false; }); });
+    if (!tryDive(me, myCamera())) tryDash(me);
+  });
   press(slapBtn,
     () => { startCharge(myPlayer()); slapBtn.classList.add('charging'); },
     () => { releaseSlap(myPlayer(), myCamera()); slapBtn.classList.remove('charging'); });
@@ -2944,6 +3025,7 @@ const settings = {
   master: 80,
   music: 45,
   sfx: 70,
+  voice: 85,
   shadows: true,
   showStats: false,
   quality: 'high',
@@ -2981,6 +3063,7 @@ function applySettings() {
   const m = settings.master / 100;
   Sound.setVolume((settings.sfx / 100) * m);
   Sound.setMusicVolume((settings.music / 100) * m);
+  Sound.setVoiceVolume((settings.voice / 100) * m);
   if (settings.music > 0 && settings.master > 0) Sound.startMusic();
   else Sound.stopMusic();
   netDebug.on = settings.showStats;
@@ -2994,6 +3077,8 @@ function syncSettingsUI() {
   document.getElementById('fovVal').textContent = settings.fov;
   document.getElementById('sfxSlider').value = settings.sfx;
   document.getElementById('sfxVal').textContent = settings.sfx;
+  document.getElementById('voiceSlider').value = settings.voice;
+  document.getElementById('voiceVal').textContent = settings.voice;
   document.getElementById('masterSlider').value = settings.master;
   document.getElementById('masterVal').textContent = settings.master;
   document.getElementById('musicSlider').value = settings.music;
@@ -3045,9 +3130,9 @@ document.getElementById('fovSlider').addEventListener('input', e => {
 /* One gentle blip once the slider settles — previewing on every tick while
    dragging was genuinely painful to listen to. */
 let previewTimer = null;
-function schedulePreview() {
+function schedulePreview(play = Sound.blip) {
   clearTimeout(previewTimer);
-  previewTimer = setTimeout(() => { Sound.blip(); }, 260);
+  previewTimer = setTimeout(play, 260);
 }
 
 document.getElementById('sfxSlider').addEventListener('input', e => {
@@ -3055,6 +3140,12 @@ document.getElementById('sfxSlider').addEventListener('input', e => {
   document.getElementById('sfxVal').textContent = settings.sfx;
   applySettings();
   schedulePreview();
+});
+document.getElementById('voiceSlider').addEventListener('input', e => {
+  settings.voice = parseInt(e.target.value, 10);
+  document.getElementById('voiceVal').textContent = settings.voice;
+  applySettings();
+  schedulePreview(() => VOICE.say('save', true));
 });
 document.getElementById('masterSlider').addEventListener('input', e => {
   settings.master = parseInt(e.target.value, 10);
@@ -3216,6 +3307,7 @@ document.getElementById('setResetBtn').addEventListener('click', () => {
 ['mousedown', 'keydown', 'touchstart'].forEach(ev =>
   addEventListener(ev, () => {
     Sound.unlock();
+    VOICE.load();
     if (settings.music > 0 && settings.master > 0 && !Sound.musicPlaying) {
       Sound.setMusicVolume((settings.music / 100) * (settings.master / 100));
       Sound.startMusic();
@@ -3278,7 +3370,8 @@ function showMapLoading(def, ms, onDone) {
   document.getElementById('mapName').textContent = def.name;
   document.getElementById('mapSub').textContent = mode === 'free' ? 'Free Play' : online ? sideName(1) + ' against ' + sideName(2) : versus();
   document.getElementById('mapTip').innerHTML = mode === 'free' ? 'Keep it off the floor as long as you can.'
-    : 'Hit the balloon, then the other side has to save it.<br>If it lands on their turn, the point is yours. First to ' + WIN_SCORE + '.';
+    : 'Hit the balloon, then the other side has to save it.<br>If it lands on their turn, the point is yours. ' +
+      (PARTY.on ? PARTY.ROUND_POINTS + ' points win the round and a star, ' + PARTY.STARS + ' stars win the party.' : 'First to ' + WIN_SCORE + '.');
   const shot = captureMapShot(def);
   const img = document.getElementById('mapShot');
   if (shot) img.src = shot; else img.removeAttribute('src');
@@ -3308,7 +3401,19 @@ const menuBackBtn = document.getElementById('menuBackBtn');
 
 function showColorRows(n) {
   mainMenu.dataset.split = localCount();
-  [1, 2, 3, 4].forEach(i => document.getElementById('colorRow' + i).classList.toggle('hidden', i > n));
+  [1, 2].forEach(i => {                                    // partners wear the same
+    const row = document.getElementById('colorRow' + i);
+    row.classList.toggle('hidden', i > n);
+    row.querySelectorAll('.closetBtn').forEach(b => b.classList.toggle('hidden', +b.dataset.who >= n));
+    row.querySelector('.settingLabel').textContent = n > 2 ? 'Players ' + i + ' & ' + (i + 2) + ' colour' : 'Player ' + i + ' colour';
+  });
+}
+/* Free play has no rounds, and a party has no clock */
+const partyChosen = () => document.querySelector('.partyBtn.selected').dataset.party === '1';
+function showGameRows() {
+  const free = menuStep === 'local' && mode === 'free';
+  document.getElementById('partyRow').classList.toggle('hidden', free);
+  document.getElementById('timeRow').classList.toggle('hidden', free || partyChosen());
 }
 function showMenuStep(step) {
   menuStep = step;
@@ -3316,9 +3421,10 @@ function showMenuStep(step) {
   [homeStep, localStep, onlineStep, settingsStep].forEach(el => el.classList.add('hidden'));
   playBtn.classList.add('hidden');
   menuBackBtn.classList.toggle('hidden', step === 'home' || step === 'roomSetup');
+  document.getElementById('openClosetBtn').classList.toggle('hidden', step !== 'home');      // the others have it beside the colours
 
   const setup = step === 'hostSetup' || step === 'roomSetup';
-  document.getElementById('timeRow').classList.toggle('hidden', step === 'local' && mode === 'free');
+  showGameRows();
   showColorRows(setup ? 0 : localCount());                 // online everybody picks his own in the room
   document.getElementById('colorDivider').classList.toggle('hidden', setup);
 
@@ -3367,9 +3473,9 @@ document.querySelectorAll('[data-mode]').forEach(card => {
     document.querySelectorAll('[data-mode]').forEach(c => c.classList.remove('selected'));
     card.classList.add('selected');
     mode = card.dataset.mode;
-    document.getElementById('timeRow').classList.toggle('hidden', mode === 'free');
+    showGameRows();
     showColorRows(localCount());
-    applyColors();
+    applyMine();
     updateAspect();
   });
 });
@@ -3405,6 +3511,13 @@ document.querySelectorAll('.diffBtn').forEach(btn => {
   });
 });
 
+document.querySelectorAll('.partyBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.partyBtn').forEach(b => b.classList.toggle('selected', b === btn));
+    showGameRows();
+  });
+});
+
 document.querySelectorAll('.timeBtn').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.timeBtn').forEach(b => b.classList.remove('selected'));
@@ -3424,9 +3537,19 @@ const PALETTE = [
   { name: 'Pink',   hex: 0xee6fae, css: '#ee6fae' },
   { name: 'Yellow', hex: 0xf7c02f, css: '#f7c02f' }
 ];
-const playerColorIdx = [0, 1, 2, 3];          // picked in the menu, for playing on one computer
-const wears = [0, 1, 2, 3];             // what each player has on now
-const SIDE_CSS = { 1: '#3f70d8', 2: '#e5483b' };      // a side of two has a colour of its own: blue and red
+/* My player, and the others who play on this computer: colour and clothes, remembered here. Partners share a colour.
+   No clothes means nothing was picked yet, and then he starts in what CLOSET.first gives him. */
+const mine = [0, 1, 0, 1].map(color => ({ color, look: null }));
+try {
+  mine[0].color = parseInt(localStorage.getItem('balloonup.color'), 10) || 0;             // from before there were clothes
+  (JSON.parse(localStorage.getItem('balloonup.players')) || []).forEach((p, i) => { if (mine[i]) Object.assign(mine[i], p); });
+} catch (e) {}
+mine.forEach((p, i) => { if (!PALETTE[p.color]) p.color = i % 2; });
+function keepMine() { try { localStorage.setItem('balloonup.players', JSON.stringify(mine)); } catch (e) {} }
+
+const wears = [0, 1, 0, 1];             // the colour each player has on now
+const clothes = [null, null, null, null];     // and his clothes
+const lookOf = num => clothes[num - 1] || CLOSET.first(num);
 
 /* A block of the screen in the colour of a player: the face, its darker edge, and writing that can be read on it */
 function paint(el, css) {
@@ -3438,37 +3561,40 @@ function paint(el, css) {
   el.style.setProperty('--t', rgb[0] * 0.3 + rgb[1] * 0.59 + rgb[2] * 0.11 > 128 ? 'var(--ink)' : '#fff');
 }
 
-function applyColors() {
-  const n = Math.max(2, localCount());
-  // Two who chose the same colour while they weren't in one game: the later one gets another
-  for (let i = 2; i < n; i++) if (playerColorIdx.indexOf(playerColorIdx[i]) < i) playerColorIdx[i] = PALETTE.findIndex((c, k) => !playerColorIdx.includes(k));
-  playerColorIdx.forEach((c, i) => { wears[i] = c; });
+/* Everybody on this computer */
+function applyMine() {
+  if (mine[1].color === mine[0].color) mine[1].color = (mine[0].color + 1) % PALETTE.length;      // I took his colour, in a room for example
+  mine[2].color = mine[0].color; mine[3].color = mine[1].color;
+  mine.forEach((p, i) => { wears[i] = p.color; clothes[i] = p.look; });
   dress();
-  [1, 2, 3, 4].forEach(pn => {
+  [1, 2].forEach(pn => {
     document.querySelectorAll('#colorRow' + pn + ' .swatch').forEach((sw, idx) => {
-      sw.classList.toggle('selected', playerColorIdx[pn-1] === idx);
-      sw.classList.toggle('taken', playerColorIdx.some((c, i) => i < n && i !== pn - 1 && c === idx));
+      sw.classList.toggle('selected', mine[pn - 1].color === idx);
+      sw.classList.toggle('taken', mine[2 - pn].color === idx);
     });
   });
+  showFaces();
 }
 /* Shirts, and everything on the screen that has the colour of a player */
 function dress() {
-  players.forEach((pl, i) => pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex));
+  players.forEach((pl, i) => {
+    pl.body.userData.colorMat.color.setHex(PALETTE[wears[i]].hex);
+    if (pl.rig) pl.rig.wear(lookOf(i + 1));
+  });
   [1, 2, 3, 4].forEach(n => {
     const own = PALETTE[wears[n - 1]].css;
-    document.getElementById('frame' + n).style.borderColor = mode === '2v2' ? SIDE_CSS[teamOf(n)] : own;
+    document.getElementById('frame' + n).style.borderColor = own;
     paint(document.getElementById('label' + n), own);
     document.getElementById('chargeFill' + n).style.background = PALETTE[wears[n === 1 && online ? myNum - 1 : n - 1]].css;
   });
   [1, 2].forEach(t => {
     const own = PALETTE[wears[t - 1]].css, side = sideOf(t);
-    paint(document.getElementById('plate' + t), side.length > 1 ? SIDE_CSS[t] : side.length ? PALETTE[wears[side[0].num - 1]].css : own);
+    paint(document.getElementById('plate' + t), side.length ? PALETTE[wears[side[0].num - 1]].css : own);
   });
 }
 
-[1, 2, 3, 4].forEach(pn => {
+[1, 2].forEach(pn => {
   let row = document.getElementById('colorRow' + pn);
-  if (!row) return;
   let wrap = row.querySelector('.optWrap');
   if (!wrap) { wrap = document.createElement('div'); wrap.className = 'optWrap'; row.appendChild(wrap); }
   row = wrap;
@@ -3478,14 +3604,65 @@ function dress() {
     sw.style.background = c.css;
     sw.title = c.name;
     sw.addEventListener('click', () => {
-      if (sw.classList.contains('taken')) return;
-      playerColorIdx[pn-1] = idx;
-      applyColors();
+      if (!sw.classList.contains('taken')) setMyColor(pn - 1, idx);
     });
     row.appendChild(sw);
   });
+  [pn - 1, pn + 1].forEach(who => {                          // one for him, one for his partner
+    const btn = document.createElement('button');
+    btn.className = 'pill withFace closetBtn';
+    btn.dataset.who = who;
+    btn.title = 'Player ' + (who + 1) + ': hair and clothes';
+    btn.setAttribute('aria-label', btn.title);
+    btn.innerHTML = '<img class="face hidden" alt=""><svg class="ic" aria-hidden="true"><use href="#i-shirt"/></svg>';
+    btn.addEventListener('click', () => openCloset(who, 'PLAYER ' + (who + 1)));
+    row.appendChild(btn);
+  });
 });
-applyColors();
+function setMyColor(who, idx) {
+  mine[who % 2].color = idx;
+  if (room) { if (socket) socket.emit('setColor', { color: idx }); }      // in a room the server says whether I get it
+  else applyMine();
+  keepMine();
+}
+
+/* ---------- my player: a small portrait on every button that leads to his clothes ---------- */
+function showFace(img, look, color) {
+  const url = CLOSET.face(look, PALETTE[color].hex);
+  img.classList.toggle('hidden', !url);
+  if (url && img.src !== url) img.src = url;
+}
+const inRoom = () => room && room.players.find(p => p.num === myNum);
+const myLook = who => mine[who].look || CLOSET.first(room ? myNum : who + 1);
+function showFaces() {
+  const me = inRoom();
+  document.querySelectorAll('.closetBtn').forEach(b => showFace(b.querySelector('.face'), myLook(+b.dataset.who), mine[b.dataset.who].color));
+  ['openClosetBtn', 'roomClosetBtn'].forEach(id => showFace(document.querySelector('#' + id + ' .face'), myLook(0), me ? me.color : mine[0].color));
+}
+/* Choosing his clothes, from the main menu, before a game on this computer, or in a room */
+function openCloset(who, title) {
+  (room ? lobbyMenu : mainMenu).classList.add('hidden');
+  CLOSET.open({
+    title, look: myLook(who), colour: inRoom() ? inRoom().color : mine[who].color,
+    taken: idx => (inRoom() ? room.players.some(p => p.team !== inRoom().team && p.color === idx) : menuStep === 'local' && mode !== 'free' && mine[(who + 1) % 2].color === idx),
+    onLook: look => wearLook(who, look),
+    onColour: idx => setMyColor(who, idx),
+    onClose: look => {
+      wearLook(who, look);
+      if (state !== 'menu') return;                    // a match has begun meanwhile
+      (room ? lobbyMenu : mainMenu).classList.remove('hidden');
+      if (room) renderRoom(); else applyMine();
+    }
+  });
+}
+function wearLook(who, look) {
+  mine[who].look = look;
+  keepMine();
+  if (room && socket) socket.emit('setLook', { look });
+}
+document.getElementById('openClosetBtn').addEventListener('click', () => openCloset(0, 'MY PLAYER'));
+document.getElementById('roomClosetBtn').addEventListener('click', () => openCloset(0, 'MY PLAYER'));
+applyMine();
 if (IS_TOUCH) {
   setupTouchControls();
   document.getElementById('localText').textContent = 'Solo practice';
@@ -3512,6 +3689,7 @@ function setHudVisible(on) {
   document.getElementById('btnView').classList.toggle('hidden', !on);
   document.body.classList.toggle('duel', duel);
   document.body.classList.toggle('four', n > 2);
+  document.body.classList.toggle('split', split);
   // Every picture has its own frame, name, crosshair, charge bar and boost. Side 1 has the left half, side 2 the right.
   [1, 2, 3, 4].forEach(i => {
     const at = split ? (i % 2 ? '25%' : '75%') : '50%';
@@ -3575,6 +3753,7 @@ renderer.domElement.addEventListener('mousedown', () => {
 function beginPlaying() {
   if (TURN.hold(beginPlaying)) return;             // a phone held upright: the game starts when it is turned
   state = 'playing';
+  if (opening) { opening = false; VOICE.say('ready'); }
   letGo(4000);                                     // whatever has been down since long before isn't a player running
   mainMenu.classList.add('hidden');
   pauseMenu.classList.add('hidden');
@@ -3609,6 +3788,7 @@ function syncPauseMenuButtons() {
   pauseMenu.classList.toggle('liveMatch', online);
 }
 
+let opening = false;             // a match on this computer is about to start
 function startNewMatch() {
   setScore(0, 0);
   timeLeft = matchTime;
@@ -3619,6 +3799,7 @@ function startNewMatch() {
   timerEl.classList.remove('low');
   fpHits = 0; fpAirTime = 0;
   resetStats();
+  AIR.reset();
   comboCount = 0;
   hitsEl.textContent = '0';
   airTimeEl.textContent = '0.0';
@@ -3627,6 +3808,9 @@ function startNewMatch() {
   dress();
   resetPositions();
   round = online ? 0 : 1;
+  opening = !online;
+  PARTY.start();
+  if (!online && PARTY.on) { PARTY.draw(); PARTY.open(); }
   HUD.turn();
 }
 
@@ -3660,7 +3844,7 @@ function toPlace(pl, x, z) {
   pl.pos.set(x, 0, z);
   pl.vy = 0; pl.onGround = true;
   pl.charging = false; pl.charge = 0; pl.slapTimer = 0;
-  pl.dashTimer = 0; pl.dashCd = 0;
+  pl.dashTimer = 0; pl.boosting = false; pl.jumped = false; pl.over = 0;
   faceServe(pl);
 }
 
@@ -3706,6 +3890,7 @@ function endGame(titleText, bodyText) {
   const eb = document.getElementById('endBoardBtn');
   if (eb) eb.classList.toggle('hidden', mode !== 'free');
   HUD.quiet();
+  PARTY.leave();
   showNetMsg('');
   syncEndMenu();
   setHudVisible(false);
@@ -3732,14 +3917,14 @@ document.getElementById('playBtn').addEventListener('click', () => {
   if (menuStep === 'roomSetup') { socket.emit('updateSettings', currentSettings()); showRoom(); return; }
   online = false;
   state = 'starting';
-  useSettings({ diff: currentWeightKey(), time: matchTimeChosen() });
+  useSettings({ diff: currentWeightKey(), time: matchTimeChosen(), party: partyChosen() });
   const def = buildMap(pickMapKey(mapChoice));
   players.forEach((pl, i) => { pl.active = i < Math.max(2, localCount()); pl.team = i % 2 + 1; pl.pad = null; });
   players.forEach((pl, i) => { pl.body.visible = i < localCount(); });
   matchMode = mode === '2v2' ? '2v2' : '1v1';
   numWarned = false;
   HUD.newMatch();
-  applyColors();
+  applyMine();
   // Obstacle density: full map in Free Play and for four players, leaner map in 1v1
   extrasEnabled = mode !== '1v1';
   extraMeshes.forEach(m => m.visible = extrasEnabled);
@@ -3759,6 +3944,7 @@ document.getElementById('rematchBtn').addEventListener('click', () => {
 document.getElementById('pauseMainBtn').addEventListener('click', () => toMainMenu(pauseMenu));
 function toMainMenu(from) {
   state = 'menu';
+  PARTY.leave();
   leaveRoom();
   from.classList.add('hidden');
   setHudVisible(false);
@@ -3799,7 +3985,7 @@ document.addEventListener('pointerlockchange', () => {
 });
 
 /* ================= ONLINE ================= */
-const VERSION = 2;                       // the page and the server have to speak the same language
+const VERSION = 5;                       // the page and the server have to speak the same language
 const lobbyMenu = document.getElementById('lobbyMenu');
 const lobbyRoom = document.getElementById('lobbyRoom');
 const lobbyGuest = document.getElementById('lobbyGuest');
@@ -3868,6 +4054,7 @@ function hearRoom(d) {
   if (!isHost) showSetup(d.settings);
   NET.join(socket, d, myNum);
   renderRoom();
+  if (inRoom()) CLOSET.wearColour(inRoom().color);
   if (online && state === 'ended') syncEndMenu();
   // The host ended the match, and the message about it got lost
   if (online && state !== 'ended' && was && was.playing && !d.playing) setTimeout(() => {
@@ -3888,6 +4075,7 @@ function comeBack() {
 function roomLost() {
   const playing = online && state !== 'ended';
   if (playing && others().every(pl => NET.isDirect(pl.num))) return;       // we can finish this match without it
+  CLOSET.close();
   leaveRoom();
   lobbyMenu.classList.add('hidden');
   if (playing) endGame('CONNECTION LOST', 'The connection to the room was lost.');
@@ -3922,7 +4110,7 @@ function leaveMatch() {
   round = 0; roundPause = 0;
   Object.keys(nameOf).forEach(k => delete nameOf[k]);
   players.forEach((pl, i) => { pl.active = i < 2; pl.team = i % 2 + 1; pl.snaps = pl.net = null; pl.charging = false; });
-  applyColors();
+  applyMine();
   setHudVisible(false);
   hideClickToPlay();
   showNetMsg('');
@@ -3969,6 +4157,7 @@ function renderRoom() {
       seats.appendChild(el);
     }
     box.classList.toggle('mine', me.team === i + 1);
+    paint(box.querySelector('.sideName'), PALETTE[room.colors[i + 1]].css);
     btn.style.visibility = me.team === i + 1 || room.playing ? 'hidden' : 'visible';
     btn.textContent = side.length > 1 ? 'SWAP' : 'PLAY HERE';
   });
@@ -3976,9 +4165,10 @@ function renderRoom() {
     sw.classList.toggle('selected', me.color === idx);
     sw.classList.toggle('taken', me.color !== idx && room.players.some(p => p.color === idx));
   });
+  document.getElementById('colorWhose').textContent = (sides[me.team - 1] || []).length > 1 ? 'Your team\'s colour' : 'Your colour';
   const st = room.settings, map = MAPS[st.map];
   document.getElementById('setupText').textContent = (map ? map.name : 'Random map') + ' · ' +
-    ({ easy: 'light', hard: 'heavy' }[st.diff] || 'normal') + ' balloon · ' + Math.round((st.time || 180) / 60) + ' min';
+    ({ easy: 'light', hard: 'heavy' }[st.diff] || 'normal') + ' balloon · ' + (st.party ? 'party' : Math.round((st.time || 180) / 60) + ' min');
   document.getElementById('setupBtn').classList.toggle('hidden', !isHost || room.playing);
   const linked = socket && socket.connected;
   hostStatus.textContent = !linked ? 'Lost the connection, trying again…'
@@ -3987,6 +4177,7 @@ function renderRoom() {
     : isHost ? 'Ready: ' + sides[0].length + ' vs ' + sides[1].length : 'Waiting for ' + hostName() + ' to start…';
   startMatchBtn.classList.toggle('hidden', !isHost);
   startMatchBtn.classList.toggle('off', !linked || room.playing || !!room.why);
+  showFaces();
   showPings();
 }
 function showPings() {
@@ -3999,20 +4190,15 @@ function showPings() {
 setInterval(() => { if (room && !lobbyMenu.classList.contains('hidden')) showPings(); }, 700);
 
 document.querySelectorAll('.sideBtn').forEach(b => b.addEventListener('click', () => { if (socket) socket.emit('setTeam', { team: +b.dataset.team }); }));
-let myColor = 0;                         // the colour I like, for every room I come into
-try { myColor = Math.max(0, Math.min(PALETTE.length - 1, parseInt(localStorage.getItem('balloonup.color'), 10) || 0)); } catch (e) {}
 PALETTE.forEach((c, idx) => {
   const sw = document.createElement('div');
   sw.className = 'swatch';
   sw.style.background = c.css;
   sw.title = c.name;
   sw.addEventListener('click', () => {
-    if (!socket || sw.classList.contains('taken')) return;
-    myColor = idx;
-    try { localStorage.setItem('balloonup.color', idx); } catch (e) {}
-    socket.emit('setColor', { color: idx });
+    if (!sw.classList.contains('taken')) setMyColor(0, idx);
   });
-  document.getElementById('roomColors').appendChild(sw);
+  document.getElementById('roomColors').insertBefore(sw, document.getElementById('roomClosetBtn'));
 });
 document.getElementById('copyCodeBtn').onclick = e => {
   const label = e.currentTarget.querySelector('span'), link = location.origin + location.pathname + '?room=' + room.code;
@@ -4028,11 +4214,11 @@ document.getElementById('setupBtn').onclick = () => {
 
 /* ---------- creating and joining ---------- */
 function currentSettings() {
-  return { diff: currentWeightKey(), time: matchTimeChosen(), map: mapChoice, mapPicked: pickMapKey(mapChoice) };
+  return { diff: currentWeightKey(), time: matchTimeChosen(), party: partyChosen(), map: mapChoice, mapPicked: pickMapKey(mapChoice) };
 }
 /* A guest's own buttons follow the room, so if the host leaves, whoever takes over goes on with the same match */
 function showSetup(st) {
-  [['.mapBtn', 'map', st.map], ['.diffBtn', 'diff', st.diff], ['.timeBtn', 'time', st.time]].forEach(([cls, key, value]) => {
+  [['.mapBtn', 'map', st.map], ['.diffBtn', 'diff', st.diff], ['.timeBtn', 'time', st.time], ['.partyBtn', 'party', st.party ? 1 : 0]].forEach(([cls, key, value]) => {
     const all = [...document.querySelectorAll(cls)];
     if (all.some(b => b.dataset[key] === String(value))) all.forEach(b => b.classList.toggle('selected', b.dataset[key] === String(value)));
   });
@@ -4047,10 +4233,11 @@ function useSettings(st) {
   balloonGravity = d.gravity;
   balloonDrag = d.drag;
   matchTime = st.time || 180;
+  PARTY.on = !!st.party && mode !== 'free';
 }
 function doCreateRoom() {
   if (!readyForRoom()) return;
-  socket.emit('createRoom', { name: myDisplayName(), color: myColor, settings: currentSettings() }, res => {
+  socket.emit('createRoom', { name: myDisplayName(), color: mine[0].color, look: mine[0].look, settings: currentSettings() }, res => {
     if (res && res.ok) takeSeat(res); else connStatus.textContent = (res && res.error) || 'The server did not answer';
   });
 }
@@ -4069,7 +4256,7 @@ function doJoin() {
   if (code.length !== 4) { joinError.textContent = 'Enter the 4-letter code'; return; }
   if (!socket || !socket.connected) { joinError.textContent = 'No connection to the server. Try again in a moment.'; return; }
   joinError.textContent = '';
-  socket.emit('joinRoom', { code, name: myDisplayName(), color: myColor }, res => {
+  socket.emit('joinRoom', { code, name: myDisplayName(), color: mine[0].color, look: mine[0].look }, res => {
     invited = '';                        // used up: next time he types another one
     if (res && res.ok) takeSeat(res); else joinError.textContent = (res && res.error) || 'The server did not answer. Try again.';
   });
@@ -4106,6 +4293,7 @@ function applyRoster(list) {
     pl.team = p.team;
     nameOf[p.num] = cleanName(p.name);
     wears[p.num - 1] = p.color;
+    clothes[p.num - 1] = p.look;
   });
 }
 const versus = () => sideOf(1).length + ' vs ' + sideOf(2).length;
@@ -4116,6 +4304,7 @@ function startOnlineMatch() {
     online = true;
     mode = 'online';
     state = 'starting';
+    CLOSET.close();
     [lobbyMenu, mainMenu, endMenu, pauseMenu, settingsMenu, document.getElementById('boardMenu')].forEach(m => m.classList.add('hidden'));
     setHudVisible(false);
     hideClickToPlay();
@@ -4273,7 +4462,7 @@ function flyFrom(d) {
 function tellBalloon() {
   NET.send('bl', Object.assign(asItIs(), {
     n: touches, lt: lastToucher, tt: teamTouches, la: mm(lastSlapAt), dn: balloonDown ? 1 : 0,
-    s: [score1, score2], c: mm(timeLeft), sd: suddenDeath ? 1 : 0, rp: mm(Math.max(0, roundPause)), a: settled.a, b: settled.b
+    s: [score1, score2], py: PARTY.tell(), c: mm(timeLeft), sd: suddenDeath ? 1 : 0, rp: mm(Math.max(0, roundPause)), a: settled.a, b: settled.b
   }));
 }
 NET.on.bl = (from, d) => {
@@ -4281,6 +4470,7 @@ NET.on.bl = (from, d) => {
   lastReport = d.t;
   const now = NET.now(), age = Math.max(0, now - d.t) / 1000;
   netDebug.rx++; netDebug.lastRx = performance.now();
+  PARTY.hear(d.py);
   if (d.r > round) beginRound(d.r);                              // the message about it is still on its way
   if (d.s[0] !== score1 || d.s[1] !== score2) setScore(d.s[0], d.s[1]);
   timeLeft = d.r ? Math.max(0, d.c - age) : d.c;
@@ -4291,6 +4481,7 @@ NET.on.bl = (from, d) => {
   if (trust && (now > trust.until || (d[trust.kind][trust.by] || 0) >= trust.id)) trust = null;
   if (trust) return;
   lastToucher = d.lt; teamTouches = d.tt; lastSlapAt = d.la; touches = d.n;
+  if (d.py) PARTY.puffs = d.py[4];
   updateTurnUI();
   if (d.dn || d.rp > 0) {
     drift.add(balloon.position); balloon.position.fromArray(d.p); drift.sub(balloon.position);
@@ -4300,8 +4491,8 @@ NET.on.bl = (from, d) => {
 };
 
 /* My own hit. It has already happened here; now the others hear about it. */
-function tellHit(power, scooped) {
-  const d = Object.assign(asItIs(), { id: ++claims, n: touches - 1, pw: mm(power), sc: scooped ? 1 : 0 });
+function tellHit(power, scooped, mighty) {
+  const d = Object.assign(asItIs(), { id: ++claims, n: touches - 1, pw: mm(power), sc: scooped ? 1 : 0, su: mighty ? 1 : 0 });
   NET.send('hit', d);
   if (isHost) { tellBalloon(); return; }
   claim = { d, at: performance.now(), tries: 1 };
@@ -4338,7 +4529,7 @@ NET.on.hit = (from, d) => {
     if (!mayHit(from) || balloonDown) return;
     trust = { by: from, id: d.id, t: d.t, kind: 'a', until: NET.now() + NET.late(NET.host) + 500 }; // the referee will say so in a moment
   }
-  registerTouch(from, d.t);
+  registerTouch(from, d.t, !!d.su);
   balloonDown = null;
   flyFrom(d);
 };
@@ -4349,7 +4540,7 @@ function decideHit(from, d) {
   const inTime = d.r === round && roundPause <= 0 && d.t > lastSlapAt * 1000 && (!balloonDown || d.t < balloonDown.at + 40);
   if (inTime && mayHit(from) && wasNear(d)) {
     balloonDown = null;
-    registerTouch(from, d.t);
+    registerTouch(from, d.t, !!d.su);
     flyFrom(d);
     showHit(playerByNum(from), d);
   } else NET.send('no', { m: room.match, id: d.id, late: mayHit(from) ? 1 : 0 }, from);
@@ -4372,17 +4563,19 @@ function showHit(rp, d) {
   rp.punchAnim = PUNCH_TIME;
   ART.remoteSwing(rp, d.sc ? 'scoop' : 'slap');
   asSeen(() => spawnImpact(balloon.position, d.pw));
-  if (d.sc) Sound.scoop(0.5); else Sound.slap(d.pw);
+  if (d.su) asSeen(superHit);
+  if (d.sc) { Sound.scoop(0.5); VOICE.say(rp.net && rp.net.dv === 1 ? 'dive' : 'save'); } else Sound.slap(d.pw);
 }
 
 /* ---------- the course of the match ---------- */
-NET.on.serve = (from, d) => { if (from === NET.host && thisMatch(d) && !isHost && d.r > round) beginRound(d.r); };
+NET.on.serve = (from, d) => { if (from === NET.host && thisMatch(d) && !isHost && d.r > round) { PARTY.hear(d.py); beginRound(d.r); } };
 NET.on.point = (from, d) => { if (from === NET.host && thisMatch(d) && !isHost && d.r >= round) showPoint(d); };
 NET.on.freed = (from, d) => { if (from === NET.host && thisMatch(d)) HUD.say('NEW BALLOON', 'It was stuck', '', 1600); };
 NET.on.toy = (from, d) => { if (from === NET.host && thisMatch(d) && !isHost) TOYS.news(d); };
 NET.on.end = (from, d) => {
   if (from !== NET.host || !thisMatch(d) || isHost || state === 'ended') return;
   setScore(d.s[0], d.s[1]);
+  if (d.st) PARTY.setStars(d.st);
   showResult();
 };
 /* Nothing heard from somebody for a while: stop, and serve again when he's back. Nobody loses a point because of his line. */
@@ -4407,10 +4600,10 @@ function updateScoreLabels() {
 
 /* What each player on this computer presses */
 function keyHelp(n) {
-  return n === 1 ? [['Move', [binds.forward, binds.left, binds.back, binds.right].map(keyName).join(' ')], ['Slap', 'Hold Left Click'], ['Jump', keyName(binds.jump)], ['Boost', keyName(binds.dash)]]
-    : n === 2 ? [['Move', 'Arrow keys'], ['Slap', 'Hold Right Shift'], ['Jump', 'Enter'], ['Boost', 'Right Ctrl']]
-    : n === 3 ? [['Move', 'I J K L'], ['Slap', 'Hold G'], ['Jump', 'H'], ['Boost', 'Y']]
-    : [['Move', 'Pad 8 4 5 6'], ['Slap', 'Hold Pad 0'], ['Jump', 'Pad Enter'], ['Boost', 'Pad +']];
+  return n === 1 ? [['Move', [binds.forward, binds.left, binds.back, binds.right].map(keyName).join(' ')], ['Slap', 'Hold Left Click'], ['Jump', keyName(binds.jump)], ['Dash', keyName(binds.dash)]]
+    : n === 2 ? [['Move', 'Arrow keys'], ['Slap', 'Hold Right Shift'], ['Jump', 'Enter'], ['Dash', 'Right Ctrl']]
+    : n === 3 ? [['Move', 'I J K L'], ['Slap', 'Hold G'], ['Jump', 'H'], ['Dash', 'Y']]
+    : [['Move', 'Pad 8 4 5 6'], ['Slap', 'Hold Pad 0'], ['Jump', 'Pad Enter'], ['Dash', 'Pad +']];
 }
 function refreshControlsHint() {
   showView();                              // the on-screen hint shows the current key
@@ -4423,10 +4616,14 @@ function refreshControlsHint() {
     ['Look',   'Move the mouse'],
     ['Slap',   'Hold <span class="howKey">Left Click</span> to charge, release to hit. ' +
                'A longer charge sends the balloon further.'],
-    ['Jump',   k(binds.jump)],
+    ['Jump',   k(binds.jump) + '. Press it again in the air for a second jump (1 energy).'],
     ['View',   k(binds.view) + ' switches between first person (your own hands) and third person (from behind).'],
-    ['Boost',  'Hold ' + k(binds.dash) + '. The meter burns while held and refills over ' +
-               'about ten seconds — a short tap spends only part of it.'],
+    ['Energy', 'Grab the snacks on the floor to fill your tank, up to 4. A save gives you one as well. ' +
+               'Only the first one comes back by itself.'],
+    ['Items',  'Each works for some seconds, the badge shows how long. Blue shoe: free second jumps. Green flash: free dashes. ' +
+               'Red hand: every hit is a super slap. Gold doughnut, high up: your energy stays full.'],
+    ['Dash',   k(binds.dash) + ' throws you forward the way you are going (1 energy).'],
+    ['Super slap', 'Keep holding after the bar is full until it turns gold. The hit takes 2 energy and flies across the room.'],
     ['Save',   'A balloon below chest height is scooped upward automatically — ' +
                'you cannot spike it into the floor by mistake.'],
     ['Dive',   'Aim down and press ' + k(binds.dash) +
@@ -4440,6 +4637,8 @@ function refreshControlsHint() {
     ['Turns',  'You may not hit the balloon twice in a row: the other side has to save it now. ' +
                'Partners in a team of two may pass it to each other, up to three hits together.'],
     ['Points', 'When the balloon lands, the side that hit it last gets the point. First to ' + WIN_SCORE + ' wins.'],
+    ['Party',  'Every round draws another mode. ' + PARTY.ROUND_POINTS + ' points win the round and a star, ' + PARTY.STARS + ' stars win the party. ' +
+               'The bursting balloon grows with every slap, twice as much with a super slap, and whoever pops it loses the point.'],
     ['Arrow',  'The arrow shows where the balloon is, and which way to turn when you can\'t see it. Gold: it is yours to hit.'],
     ['Surprises', 'Some things in the room wake up when the balloon comes close. They may hit it, ' +
                'blow it away, or carry you along if you stand on them. ' +
@@ -4454,7 +4653,7 @@ function refreshControlsHint() {
   document.getElementById('p2Keys').innerHTML = [2, 3, 4].map(n => '<div class="p2Row"><b>Player ' + n + '</b>' +
     keyHelp(n).map(([a, v]) => '<span class="p2Key">' + a + ' <b>' + v + '</b></span>').join('') + '</div>').join('') +
     '<div class="p2Note">Player 4 uses the number pad, with Num Lock off. In 2 vs 2 you can also connect controllers: ' +
-    'the first is for player 4, then 3, then 2. Left stick moves, A jumps, X slaps, B boosts.</div>';
+    'the first is for player 4, then 3, then 2. Left stick moves, A jumps, X slaps, B dashes.</div>';
 }
 
 /* ================= SCORING ================= */
@@ -4481,12 +4680,14 @@ function judgeLanding(now) {
 }
 
 /* side: who gets the point, 0 for nobody. why: 'missed' the others didn't save it, 'dropped' his own hit didn't keep it up,
-   'serve' nobody touched it. by: who hit it last. */
+   'burst' his hit was one too many for it, 'serve' nobody touched it. by: who hit it last. */
 function pointFor(side, why, by) {
-  if (!side && !suddenDeath) timeLeft = Math.max(0, timeLeft - 10);
+  if (!side && !suddenDeath && !PARTY.on) timeLeft = Math.max(0, timeLeft - 10);
   const s = [score1 + (side === 1 ? 1 : 0), score2 + (side === 2 ? 1 : 0)];
-  const last = !!side && (Math.max(s[0], s[1]) >= WIN_SCORE || suddenDeath);
+  const star = PARTY.on ? PARTY.count(s, side) : null;
+  const last = star ? star.last : !!side && (Math.max(s[0], s[1]) >= WIN_SCORE || suddenDeath);
   const d = { r: round, s, side, why, by, last, c: timeLeft };
+  if (star) { d.st = star.stars; d.won = star.over ? 1 : 0; }
   if (online) NET.send('point', Object.assign({ m: room.match }, d));
   showPoint(d);
   if (!side && timeLeft <= 0 && !suddenDeath) timeExpired();
@@ -4494,22 +4695,26 @@ function pointFor(side, why, by) {
 /* The same on every screen */
 function showPoint(d) {
   setScore(d.s[0], d.s[1]);
-  roundPause = d.side ? 2 : 1.5;
+  if (d.st) PARTY.setStars(d.st);
+  if (d.why === 'burst') asSeen(PARTY.pop);
+  roundPause = d.side ? (d.won ? 2.6 : 2) : 1.5;
   matchPoint = d.last;
   timeLeft = d.c;
   const mySide = online ? teamOf(myNum) : 0, good = d.side && d.side === mySide;
-  if (!d.side) HUD.say('NOBODY HIT IT', suddenDeath ? 'New serve!' : '10 seconds less on the clock. New serve!');
+  if (!d.side) HUD.say('NOBODY HIT IT', suddenDeath || PARTY.on ? 'New serve!' : '10 seconds less on the clock. New serve!');
   else {
     const lost = otherTeam(d.side), many = sideOf(lost).length > 1;
     const whose = lost === mySide ? (many ? "your team's" : 'your') : possessive(sideName(lost));
     const hit = online && d.by === myNum ? 'Your hit' : possessive(displayName(d.by)) + ' hit';
-    HUD.say(good ? (isTeamMode() ? 'POINT FOR YOUR TEAM!' : 'YOUR POINT!') : 'POINT FOR ' + sideName(d.side).toUpperCase(),
-            d.why === 'dropped' ? hit + " didn't keep it up" : 'It landed on ' + whose + ' turn',
+    HUD.say(d.won ? '★ ' + (good ? (isTeamMode() ? 'YOUR TEAM WINS' : 'YOU WIN') : sideName(d.side).toUpperCase() + (sideOf(d.side).length > 1 ? ' WIN' : ' WINS')) + ' THE ROUND!'
+            : good ? (isTeamMode() ? 'POINT FOR YOUR TEAM!' : 'YOUR POINT!') : 'POINT FOR ' + sideName(d.side).toUpperCase(),
+            d.why === 'burst' ? hit + ' burst the balloon' : d.why === 'dropped' ? hit + " didn't keep it up" : 'It landed on ' + whose + ' turn',
             !mySide ? '' : good ? 'good' : 'bad');
     Sound.point();
     addShake(0.16);
     if (online ? good : d.side === 1) award('point');
   }
+  if (!d.last) VOICE.say(d.side && d.why === 'missed' ? 'point' : 'drop');      // after the last one comes the winner
   stats.streak = 0;
   comboCount = 0;
   awardFeed.splice(0).forEach(el => el.remove());                // this is about the point now, not about the last hits
@@ -4519,15 +4724,16 @@ const possessive = name => name + (/s$/i.test(name) ? "'" : "'s");
 
 /* The referee's word that the match is over, and what everybody sees then */
 function finishMatch() {
-  if (online && isHost) NET.send('end', { m: room.match, s: [score1, score2] });
+  if (online && isHost) NET.send('end', { m: room.match, s: [score1, score2], st: PARTY.stars });
   showResult();
 }
 function showResult() {
-  const winner = score1 > score2 ? 1 : 2, won = !online || teamOf(myNum) === winner;
+  const s = PARTY.on ? PARTY.stars : [score1, score2], winner = s[0] > s[1] ? 1 : 2, won = !online || teamOf(myNum) === winner;
   if (won) { Sound.win(); fireConfetti(); } else Sound.lose();
+  VOICE.say('winner');
   endGame(!online ? 'WE HAVE A WINNER!' : won ? 'YOU WIN!' : 'YOU LOST',
           '<b class="winner">' + cleanName(sideName(winner), 60) + (sideOf(winner).length > 1 ? ' win!' : ' wins!') + '</b><br>' +
-          'Final score: ' + score1 + ' : ' + score2);
+          (PARTY.on ? 'Stars: ' : 'Final score: ') + s[0] + ' : ' + s[1]);
 }
 
 function timeExpired() {
@@ -4539,6 +4745,7 @@ function overtime() {
   timerEl.textContent = '⚡';
   timerEl.classList.remove('low');
   HUD.say('OVERTIME ⚡', 'The next point wins', '', 2500);
+  VOICE.say('overtime');
 }
 
 /* ================= BALLOON PHYSICS ================= */
@@ -4770,6 +4977,7 @@ function playerPushesBalloon(pl, dt) {
 
 function updateBalloon(dt) {
   const now = NET.now(), referee = !online || isHost, p = balloon.position;
+  if (referee && PARTY.due()) { pointFor(otherTeam(lastSide()), 'burst', lastToucher); return; }
   if (balloonDown) { judgeLanding(now); return; }
   fly(dt, now);
   if (referee) {
@@ -4803,6 +5011,7 @@ function freePlayOver() {
   const runTime = fpAirTime, runSlaps = fpHits;
   const isPB = runTime > fpBest;
   fpBest = Math.max(fpBest, runTime);
+  VOICE.say('drop');
 
   endGame('GAME OVER', 'The balloon touched the floor!<br>' +
     'You lasted <b>' + runTime.toFixed(1) + 's</b> with <b>' + runSlaps + '</b> slaps.<br>' +
@@ -4852,12 +5061,10 @@ function resolvePlayerBoxCollision(pl, box) {
   }
 }
 
+const UP = new THREE.Vector3(0, 1, 0);
 function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
-  // Update the boost tank first so this frame moves at the right speed
-  const boostHeld = (!online || pl === myPlayer())
-    ? (!online && pl !== p1 ? !!keys[LOCAL_KEYS[pl.num].dash] || !!(pl.pad && pl.pad.dash) : (!!keys[binds.dash] || !!pl.touchBoost))
-    : false;
-  updateBoost(pl, boostHeld, dt);
+  AIR.breathe(pl, dt);
+  if (pl.dashRest > 0) pl.dashRest -= dt;
 
   const forward = new THREE.Vector3(-Math.sin(pl.yaw), 0, -Math.cos(pl.yaw));
   const rightv  = new THREE.Vector3(-forward.z, 0, forward.x);
@@ -4901,14 +5108,31 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
   }
 
   if (committed) move.set(0, 0, 0);              // no steering mid-dive or while getting up
+  if (committed) pl.dashTimer = 0;
+  const dashing = pl.dashTimer > 0;
+  if (dashing) {
+    if (!pl.dashDir) { pl.dashDir = move.lengthSq() > 0 ? move.clone().normalize() : forward.clone(); pl.dashYaw = pl.yaw; }
+    const steers = online || pl === p1;            // the others are turned to the balloon, that must not turn their dash
+    if (steers) pl.dashDir.applyAxisAngle(UP, pl.yaw - pl.dashYaw);      // he goes where he looks, also halfway
+    pl.dashYaw = pl.yaw;
+    if (!steers || !move.lengthSq()) move.copy(pl.dashDir);
+    analog = 1;
+  }
   pl.moving = pl.moving || move.lengthSq() > 0;
   if (pl.moving && mode === '2v2') HUD.moved(pl, dt);
   if (move.lengthSq() > 0) {
-    const spd = PLAYER.speed * (pl.boosting ? DASH_MULT : 1) * analog;
-    move.normalize().multiplyScalar(spd * dt);
-    pl.pos.add(move);
+    move.normalize();
+    pl.pos.addScaledVector(move, PLAYER.speed * analog * dt);
   }
-
+  // A dash: the push grows and fades like a wave, also through the air
+  if (dashing) {
+    const gone = left => (1 + Math.cos(Math.PI * left / DASH_TIME)) / 2;      // how much of it is behind him
+    const left = Math.max(0, pl.dashTimer - dt);
+    pl.pos.addScaledVector(pl.dashDir, DASH_PUSH * (gone(left) - gone(pl.dashTimer)));
+    pl.dashTimer = left;
+    pl.vy = Math.max(pl.vy, 0);                    // he doesn't fall meanwhile
+  }
+  pl.boosting = pl.dashTimer > 0;
 
   const m = PLAYER.radius + 0.05;
   pl.pos.x = Math.max(-ROOM.w/2 + m, Math.min(ROOM.w/2 - m, pl.pos.x));
@@ -4939,6 +5163,7 @@ function movePlayer(pl, fwdKey, backKey, rightKey, leftKey, jumpHeld, dt) {
     pl.pos.y = ground;
     pl.vy = 0;
     pl.onGround = true;
+    pl.jumped = false;
   } else {
     pl.onGround = false;
   }
@@ -5079,11 +5304,11 @@ function stepGame(dt) {
   const simulating = (state === 'playing') || (online && state === 'paused');
   if (simulating) {
     const waiting = online && waitForLost();
-    if (isDuel() && !suddenDeath && begun() && !waiting) {
+    if (isDuel() && !suddenDeath && !PARTY.on && begun() && !waiting) {
       timeLeft = Math.max(0, timeLeft - dt);
       if (timeLeft <= 0 && !matchPoint && (!online || isHost)) timeExpired();
     }
-    if (isDuel() && !suddenDeath) {
+    if (isDuel() && !suddenDeath && !PARTY.on) {
       const text = formatTime(timeLeft);
       if (timerEl.textContent !== text) timerEl.textContent = text;
       timerEl.classList.toggle('low', timeLeft <= 30);
@@ -5093,7 +5318,7 @@ function stepGame(dt) {
     if (online && !round) gather(dt);
     else if (roundPause > 0) {
       roundPause -= dt;                       // the referee ends it, the others wait for him
-      if (roundPause <= 0 && (!online || isHost)) { if (matchPoint) finishMatch(); else newServe(); }
+      if (roundPause <= 0 && (!online || isHost)) { if (matchPoint) finishMatch(); else if (!PARTY.go()) newServe(); }
       if (state === 'ended') return;
     } else {
       updatePlayers(dt);
@@ -5106,14 +5331,16 @@ function stepGame(dt) {
     }
     settle(dt);
 
+    PARTY.step(dt);
     TOYS.step(dt);
+    AIR.step(dt);
     applyTouchLook();
     netTick(dt);
     updateImpacts(dt);
     asSeen(() => updateTrail(dt, balloonVel.length(), balloon.position));
 
     // Countdown beeps in the last five seconds
-    if (isDuel() && !suddenDeath && timeLeft > 0) {
+    if (isDuel() && !suddenDeath && !PARTY.on && timeLeft > 0) {
       const sec = Math.ceil(timeLeft);
       if (sec <= 5 && sec !== lastTickSec) { lastTickSec = sec; Sound.tick(sec <= 1); }
     }
@@ -5121,38 +5348,45 @@ function stepGame(dt) {
     players.forEach(pl => { if (pl.punchAnim > 0) pl.punchAnim -= dt; });
 
     for (const pl of players) {
-      if (pl.charging) pl.charge = Math.min(1, pl.charge + dt / CHARGE_TIME);
+      if (!pl.charging) continue;
+      pl.charge = Math.min(1, pl.charge + dt / CHARGE_TIME);
+      const was = isSuper(pl);
+      pl.over = pl.charge >= 1 && AIR.has(pl, SUPER_COST) ? (pl.over || 0) + dt : 0;
+      if (!was && isSuper(pl) && isMine(pl)) Sound.dashReady();
     }
     // Online: bar 1 is MY bar whichever player I am. On a split screen everybody has his own.
     const shown = online ? [myPlayer()] : activeLocalPlayers();
-    shown.forEach((pl, i) => { chargeFills[i].style.width = (pl.charge * 100) + '%'; });
-
-    // Dash indicators: lightning when ready, countdown while cooling
     shown.forEach((pl, i) => {
-      const el = dashRings[i];
-      const fill = el.querySelector('.dashFill');
-      const secs = el.querySelector('.dashSecs');
-      const CIRC = 201;                       // circumference of the r=32 ring
+      chargeFills[i].style.width = (pl.charge * 100) + '%';
+      chargeFills[i].parentNode.classList.toggle('super', isSuper(pl));
+    });
 
-      const tank = pl.boost / BOOST_FULL;
-      if (fill) fill.style.strokeDashoffset = String(CIRC * (1 - tank));
-      if (secs) secs.textContent = Math.round(tank * 100) + '%';
-      el.classList.toggle('cooling', tank < 0.999);
-      el.classList.toggle('empty', tank < BOOST_MIN);
-      if (IS_TOUCH && pl === myPlayer()) {
-        const b = document.getElementById('btnDash');
-        if (b) {
-          b.classList.toggle('disabled', tank < BOOST_MIN);
-          b.textContent = tank >= 0.999 ? 'BOOST' : Math.round(tank * 100) + '%';
-        }
+    // The tank: four pieces of a ring, and the number of puffs
+    shown.forEach((pl, i) => {
+      const el = dashRings[i], puffs = AIR.puffs(pl), text = String(puffs);
+      const look = [0, 1, 2, 3].map(k => 44 * Math.max(0, Math.min(1, pl.boost * 4 - k))).map(n => n.toFixed(1) + ' ' + (50 - n).toFixed(1)).join(' ');
+      if (el.look !== look) {
+        el.look = look;
+        el.querySelector('.dashFill').style.strokeDasharray = look;
+        el.querySelector('.dashSecs').textContent = text;
+        el.classList.toggle('empty', !puffs);
       }
-      if (tank >= 0.999 && !pl.dashWasReady) {
-        pl.dashWasReady = true;
+      HUD.gifts(i, pl);
+      if (IS_TOUCH && pl === myPlayer()) {
+        ['Jump', 'Dash', 'Slap'].forEach(w => document.getElementById('btn' + w).classList.toggle('lit', AIR.free(pl, w.toLowerCase())));
+        const pips = document.getElementById('dashAir');
+        if (pips.dataset.n !== text) {
+          pips.dataset.n = text;
+          pips.innerHTML = [0, 1, 2, 3].map(k => '<i' + (k < puffs ? ' class="on"' : '') + '></i>').join('');
+          document.getElementById('btnDash').classList.toggle('disabled', !puffs);      // a gift still works, see .gift
+        }
+        const s = document.getElementById('btnSlap'), word = isSuper(pl) || AIR.free(pl, 'slap') ? 'SUPER!' : 'SLAP';
+        if (s.textContent !== word) s.textContent = word;
+      }
+      if (pl.gained) {
+        pl.gained = false;
         el.classList.remove('ready'); void el.offsetWidth; el.classList.add('ready');
-        if (!online || pl === myPlayer()) Sound.dashReady();
         setTimeout(() => el.classList.remove('ready'), 500);
-      } else if (tank < 0.999) {
-        pl.dashWasReady = false;
       }
     });
 
@@ -5219,6 +5453,8 @@ function draw() {
   if (state === 'playing' || (online && state === 'paused')) updateNameTags();
   else Object.values(nameTags).forEach(el => el.classList.add('hidden'));
   const w = innerWidth, h = innerHeight;
+  AIR.show(state !== 'menu');
+  if (CLOSET.draw()) return;
   if (state === 'menu' && STAGE.draw(w, h)) return;
 
   if (online) {
@@ -5313,6 +5549,10 @@ if (location.search.indexOf('debug=1') !== -1) setDebug(true);
 buildMap('living');
 ART.start();
 TOYS.start().then(() => ART.ready).then(ART.redress);
+ART.ready.then(() => {
+  document.body.classList.toggle('noCloset', !ART.hasPlayer());      // without the model there is nothing to dress
+  dress(); showFaces(); renderRoom();
+});
 
 /* ---- Fixed-step driver: fed by rAF when visible, by a Worker timer when not ---- */
 let lastStep = performance.now();

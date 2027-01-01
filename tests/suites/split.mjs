@@ -59,7 +59,7 @@ export default async function (env, R) {
   const bz = await run2(['ControlRight']),
     bs = await run2(['ShiftLeft']);
   R.ok(
-    'player 2 boosts with Right Ctrl, player 1 with Left Shift, each alone',
+    'player 2 dashes with Right Ctrl, player 1 with Left Shift, each alone',
     bz[1] > 2.8 && bz[0] < 2 && bs[0] > 2.8 && bs[1] < 2,
     `Right Ctrl ${bz.map(r2)} m, Left Shift ${bs.map(r2)} m`,
   );

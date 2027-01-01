@@ -13,7 +13,7 @@ const until = async (page, f, arg, ms = 5000) => {
 const bot = fs.readFileSync(HERE + '/bot.js', 'utf8');
 const clockOf = p => p.evaluate(() => performance.timeOrigin + performance.now() - NET.now());
 export default async function (env, R) {
-  const group = async (n, { ms = 75, jitter = 25, direct = false, map = 'living', server = env.server } = {}) => {
+  const group = async (n, { ms = 75, jitter = 25, direct = false, party = false, map = 'living', server = env.server } = {}) => {
     const lines = [],
       pages = [];
     for (let i = 0; i < n; i++) {
@@ -22,6 +22,7 @@ export default async function (env, R) {
       await pages[i].addScriptTag({ content: bot });
     }
     lines.forEach(l => Object.assign(l, { ms, jitter }));
+    if (party) await pages[0].evaluate(() => document.querySelector('.partyBtn[data-party="1"]').click());
     await online(pages, { map });
     await sleep(1500);
     await startOnline(pages);
@@ -195,13 +196,14 @@ export default async function (env, R) {
   R.ok('no page errors', !errs.length, errs.slice(0, 2));
 
   // ---- whole matches ----
-  for (const [n, map, direct] of [
+  for (const [n, map, direct, party] of [
     [2, 'living', false],
     [3, 'office', false],
     [4, 'kids', true],
+    [2, 'kids', false, true],
   ]) {
     if (process.env.SHORT) break;
-    G = await group(n, { map, direct });
+    G = await group(n, { map, direct, party });
     const P = G.pages;
     for (let i = 0; i < n; i++) await P[i].evaluate(([seed, skill]) => BOT.play({ seed, skill }), [i * 5 + n, 0.55]);
     const t0 = Date.now();
@@ -222,7 +224,7 @@ export default async function (env, R) {
           teams: players.map(p => p.team),
         })),
       );
-    const name = `${D[0].teams.slice(0, n).filter(t => t === 1).length} vs ${D[0].teams.slice(0, n).filter(t => t === 2).length}${direct ? ', direct' : ', by the server'}`;
+    const name = `${D[0].teams.slice(0, n).filter(t => t === 1).length} vs ${D[0].teams.slice(0, n).filter(t => t === 2).length}${direct ? ', direct' : ', by the server'}${party ? ', a party' : ''}`;
     const list = D.map(d => d.points.map(p => [p.r, p.side, p.why, p.s].join(' ')).join(' | '));
     R.ok(
       `${name}: every screen shows the same points`,
@@ -233,7 +235,7 @@ export default async function (env, R) {
     const wrong = D[0].points.filter(p => {
       const hits = D.flatMap(d => d.hits.filter(x => x.r === p.r)).sort((a, b) => a.t - b.t),
         last = hits[hits.length - 1];
-      return p.side !== (!last ? 0 : p.why === 'dropped' ? 3 - D[0].teams[last.by - 1] : D[0].teams[last.by - 1]);
+      return p.side !== (!last ? 0 : p.why === 'dropped' || p.why === 'burst' ? 3 - D[0].teams[last.by - 1] : D[0].teams[last.by - 1]);
     });
     const hits = D.reduce((a, d) => a + d.hits.length, 0),
       refused = D.reduce((a, d) => a + d.refused, 0);

@@ -29,7 +29,7 @@ const STAGE = (() => {
       rig.root.rotation.y = Math.PI;
       body.add(rig.root);
       group.add(body);
-      cast[i] = { rig, body, hex: -1, srgb: null };
+      cast[i] = { rig, body, hex: -1, srgb: null, look: '' };
     }
     return cast[i];
   }
@@ -44,12 +44,15 @@ const STAGE = (() => {
     group.add(ball);
     return ball;
   }
-  function put(i, color, x, z, yaw, dt, how) {
+  function put(i, color, look, x, z, yaw, dt, how) {
     const c = player(i), hex = PALETTE[color].hex;
     if (c.srgb !== ART.srgb) { c.srgb = ART.srgb; c.rig.setLook(ART.srgb); c.hex = -1; }
-    if (c.hex !== hex) {
+    const parts = Object.values(look).join(' ');
+    if (c.hex !== hex || c.look !== parts) {
       if (c.hex >= 0 && c.seen) c.rig.hit('scoop');          // a new shirt: he shows it
       c.rig.setColor(c.hex = hex);
+      c.rig.wear(look);
+      c.look = parts;
     }
     c.body.visible = true;
     c.body.position.set(x, 0, z);
@@ -61,9 +64,9 @@ const STAGE = (() => {
      side 2 on the right, with the balloon between them. Alone he stands on the right, so that both hands are seen. */
   const STAND = { 1: [[0.25, 0, -0.85]], 2: [[-0.85, 0, 1.15], [0.85, 0, -0.85]],
     4: [[-0.72, 0.4, 1.15], [0.72, 0.4, -0.85], [-1.55, -0.45, 1.15], [1.55, -0.45, -0.85]] };
-  function ready(colors, at, now, dt) {
-    const n = colors.length, t = calm ? 0 : now, b = balloonToo();
-    colors.forEach((c, i) => { const [x, z, yaw] = STAND[n][i]; put(i, c, at[0] + x, at[1] + z, yaw, dt,
+  function ready(who, at, now, dt) {
+    const n = who.length, t = calm ? 0 : now, b = balloonToo();
+    who.forEach((p, i) => { const [x, z, yaw] = STAND[n][i]; put(i, p.color, p.look || CLOSET.first(i + 1), at[0] + x, at[1] + z, yaw, dt,
       { charging: true, charge: 0.86 + 0.09 * Math.sin(t * 1.5 + i * 1.9), pitch: 0.5 }); });
     b.visible = true;
     b.position.set(at[0] + (n > 1 ? 0 : -0.5) + Math.sin(t * 0.7) * 0.05, 2.85 + Math.sin(t * 1.5) * 0.09, at[1] - 0.2);
@@ -76,7 +79,7 @@ const STAGE = (() => {
       const side = room.players.filter(p => p.team === t), tags = document.querySelectorAll('#side' + t + ' .seat');
       PLACES[shape][t - 1].forEach(([x, z], i) => {
         const k = t === 1 ? i : 1 - i, p = side[k], n = (t - 1) * 2 + k;           // the first of a side stands on the outside
-        if (p) put(n, p.color, shot.at[0] + x, shot.at[1] + z, -x * 0.07, dt * (1 + n * 0.04), {});
+        if (p) put(n, p.color, p.look || CLOSET.first(p.num), shot.at[0] + x, shot.at[1] + z, -x * 0.07, dt * (1 + n * 0.04), {});
         if (!tags[k]) return;
         const tight = shape === 'tall' && Math.abs(x) < 1;                     // the two in the middle of a phone: smaller tags, a line higher
         tags[k].classList.toggle('tight', tight);
@@ -131,7 +134,7 @@ const STAGE = (() => {
     const inRoom = room && !document.getElementById('lobbyRoom').classList.contains('hidden') && !document.getElementById('lobbyMenu').classList.contains('hidden');
     const shot = SHOTS[inRoom ? 'room' : menuStep === 'local' && mode !== 'free' ? (mode === '2v2' ? 'four' : 'duel') : 'play'][shape];
     if (inRoom) gathering(shot, shape, dt);
-    else ready(menuStep === 'local' ? playerColorIdx.slice(0, localCount()) : [mode === 'online' ? myColor : playerColorIdx[0]], shot.at, now, dt);
+    else ready(mine.slice(0, menuStep === 'local' ? localCount() : 1), shot.at, now, dt);
     frame(shot, w, h);
 
     const shown = players.map(p => p.body.visible), was = balloon.visible;

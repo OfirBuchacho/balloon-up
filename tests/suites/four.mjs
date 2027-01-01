@@ -17,9 +17,10 @@ export default async function (env, R) {
   await playLocal(p, { mode: '2v2', map: 'living', time: 300 });
   await p.evaluate(() => T.freeze());
   let s = await S();
+  R.ok('partners wear the same colour', await p.evaluate(() => wears[0] === wears[2] && wears[1] === wears[3] && wears[0] !== wears[1]));
   R.ok('2 vs 2 starts on one computer', s.state === 'playing' && s.mode === '2v2' && (await p.evaluate(() => !online && isTeamMode() && matchMode === '2v2')));
   R.ok(
-    'everybody has his own picture, name, crosshair, charge bar and boost',
+    'everybody has his own picture, name, crosshair, charge bar and air',
     await p.evaluate(() => [1, 2, 3, 4].every(n => ['frame', 'label', 'ch', 'chargeWrap', 'dash'].every(id => T.shown(id + n)))),
   );
   R.ok(
@@ -50,7 +51,7 @@ export default async function (env, R) {
     p.evaluate(() => {
       resetPositions();
       T.pin(0, 7, 0);
-      players.forEach(pl => { pl.boost = BOOST_FULL; });
+      players.forEach(pl => { pl.boost = 1; });
     });
   const walk = async keys => {
     await spread();
@@ -67,7 +68,7 @@ export default async function (env, R) {
   const all = await walk(four);
   R.ok('all four walk at once', all.every(v => v > 0.8), all.map(r2));
   const fast = await walk([...four, 'ShiftLeft', 'ControlRight', 'KeyY', 'NumpadAdd']);
-  R.ok('all four boost at once', fast.every((v, i) => v > all[i] * 1.3), fast.map(r2));
+  R.ok('all four dash at once', fast.every((v, i) => v > all[i] * 1.3), fast.map(r2));
   for (const [i, k] of [[0, 'Space'], [1, 'Enter'], [2, 'KeyH'], [3, 'NumpadEnter']]) {
     await spread();
     await p.keyboard.down(k);

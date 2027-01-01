@@ -22,12 +22,19 @@ export default async function (env, R) {
     await until(P[0], () => /2 vs 1/.test(lobbyRoom.innerText) && /Ready/.test(hostStatus.textContent)),
     await status(P[0]),
   );
-  R.ok('everybody has a colour of his own', await P[2].evaluate(() => new Set(room.players.map(p => p.color)).size === 3));
+  const colours = () => P[1].evaluate(() => [1, 2, 3].map(n => room.players.find(p => p.num === n).color));
+  let c = await colours();
+  R.ok('partners have the same colour, the other side another', c[0] === c[2] && c[1] !== c[0], c);
+  await P[2].click('#roomColors .swatch:nth-child(7)');
+  R.ok('one of them picks another colour, for both', await until(P[1], () => [1, 3].every(n => room.players.find(p => p.num === n).color === 5)), await colours());
   await P[2].click('#side2 .sideBtn');
   R.ok('the third one can change sides: 1 vs 2', await until(P[0], () => /1 vs 2/.test(lobbyRoom.innerText) && /Ready/.test(hostStatus.textContent)));
+  c = await colours();
+  R.ok('and he gets the colour of his new side', c[2] === c[1] && c[0] === 5, c);
   await P[2].click('#side1 .sideBtn');
   await until(P[0], () => /2 vs 1/.test(lobbyRoom.innerText));
   await startOnline(P);
+  R.ok('the shirts in the match are the colours of the sides', await all(p => p.evaluate(() => wears[0] === 5 && wears[2] === 5 && wears[1] === 3)));
   let s = await S();
   R.ok(
     'all three are playing 2 vs 1',

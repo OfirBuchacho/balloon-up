@@ -154,7 +154,6 @@ body.plain .menu:not(.over) { background: linear-gradient(160deg, #ffc98f 0 40%,
 .side { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
 #side2 { align-items: flex-end; }
 .sideName { --c: var(--blue); --d: var(--blueD); --t: #fff; font: 400 21px/1 var(--big); padding: 10px 16px 17px; }
-#side2 .sideName { --c: var(--red); --d: var(--redD); }
 .side.mine .sideName::before { background: var(--yel); }
 .sideBtn { --c: var(--cream); --d: var(--creamD); font-weight: 700; font-size: 15px; }
 .seat {
@@ -341,18 +340,39 @@ body.duel #awardFeed { top: 190px; }
 .crosshair.hot { width: 17px; height: 17px; background: var(--yel); }      /* a hit would meet the balloon now */
 .chargeWrap { position: fixed; bottom: 30px; width: 200px; height: 26px; z-index: 5; transform: translateX(-50%); padding: 5px; background: var(--cream); pointer-events: none; clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px); }
 .chargeWrap::before { content: ''; position: absolute; inset: 5px; background: #ecd6a8; }
+.chargeWrap.super { background: var(--yel); animation: superPulse 0.3s infinite alternate; }
+.chargeWrap.super .chargeFill { background: #ff8a34 !important; }
+@keyframes superPulse { to { filter: brightness(1.35); } }
 .chargeFill { position: relative; height: 100%; width: 0%; box-shadow: inset 0 7px 0 #ffffff40; }
 .dashInd { position: fixed; bottom: 26px; z-index: 6; transform: translateX(-50%); width: 82px; height: 82px; pointer-events: none; }
 .dashInd svg { width: 82px; height: 82px; }
 .dashTrack { fill: var(--tealD); stroke: var(--cream); stroke-width: 4; }
-.dashFill { fill: var(--teal); stroke: var(--yel); stroke-width: 7; stroke-linejoin: round; stroke-dasharray: 201; stroke-dashoffset: 0; }
+.dashFill { fill: var(--teal); stroke: var(--yel); stroke-width: 7; stroke-linejoin: round; stroke-dasharray: 0 200; }
 .dashInd .dashIcon, .dashInd .dashSecs { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--yel); }
 .dashInd .dashIcon svg { width: 36px; height: 36px; }
-.dashInd .dashSecs { display: none; font: 400 21px/1 var(--big); color: #fff; }
+.dashInd .dashIcon { display: none; }
+.dashInd .dashSecs { font: 400 34px/1 var(--big); color: #fff; }
 .dashInd .dashWord { position: absolute; left: 50%; transform: translateX(-50%); bottom: -18px; padding: 1px 8px; background: var(--cream); font-size: 12px; font-weight: 700; letter-spacing: 1px; }
+/* what a player has from the items, at the bottom right of his picture */
+.gifts { position: fixed; right: 16px; bottom: 16px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
+body.split .gifts.at1, body.split .gifts.at3 { right: calc(50% + 14px); }
+body.split .gift .say { display: none; }             /* no room for words beside the tank */
+body.split .gift { padding-right: 10px; }
+body.four .gifts { transform: scale(0.8); transform-origin: 100% 100%; bottom: 10px; }
+body.four .gifts.at1, body.four .gifts.at2 { bottom: calc(50% + 10px); }
+.gift { display: flex; align-items: center; gap: 10px; padding: 5px 14px 5px 5px; background: var(--cream); color: var(--ink);
+  clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+.gift .token { width: 46px; height: 46px; padding: 4px; border: 6px solid var(--g); border-radius: 50%; background: var(--i); color: #fff; }
+.gift .token svg { display: block; width: 100%; height: 100%; }
+.gift .say { font-weight: 700; font-size: 13px; letter-spacing: 0.5px; }
+.gift .say i { display: block; width: 96px; height: 8px; margin-top: 5px; background: #0002; }
+.gift .say u { display: block; height: 100%; background: var(--g); transform-origin: 0 50%; }
+.gift b { min-width: 24px; text-align: right; font: 400 27px/1 var(--big); }
+.gift.new { animation: giftIn 0.35s ease-out; }
+.gift.soon { animation: giftOut 0.25s infinite alternate; }
+@keyframes giftIn { from { transform: scale(1.25); filter: brightness(1.5); } }
+@keyframes giftOut { to { opacity: 0.45; } }
 .dashInd.empty .dashFill { stroke: #a9b5b0; }
-.dashInd.cooling .dashIcon { display: none; }
-.dashInd.cooling .dashSecs { display: flex; }
 .dashInd.ready { animation: dashPop 0.5s ease-out; }
 @keyframes dashPop { 45% { transform: translateX(-50%) scale(1.3); filter: brightness(1.5); } }
 .playerFrame { position: fixed; top: 0; bottom: 0; width: 50%; z-index: 4; pointer-events: none; border: 7px solid transparent; }
@@ -389,8 +409,8 @@ body.four #awardFeed { display: none; }                                  /* styl
 #btnView .viewKey { font: 400 24px/1 var(--big); color: var(--pur); }
 #btnView svg { display: none; }
 .nameTag { position: fixed; z-index: 5; transform: translate(-50%, -100%); padding: 4px 12px 3px; background: var(--cream); border-bottom: 5px solid var(--c); font-size: 16px; font-weight: 700; white-space: nowrap; pointer-events: none; }
-.nameTag[data-side="1"] { background: var(--blue); color: #fff; }        /* two in a side: who plays with whom */
-.nameTag[data-side="2"] { background: var(--red); color: #fff; }
+
+.nameTag[data-side="1"], .nameTag[data-side="2"] { background: var(--c); color: var(--t); border-color: var(--d); }      /* two in a side: who plays with whom */
 
 /* ---------- touch controls ---------- */
 #touchUI { position: fixed; inset: 0; z-index: 7; pointer-events: none; }
@@ -405,10 +425,64 @@ body.four #awardFeed { display: none; }                                  /* styl
 .touchBtn.big { --c: var(--red); --d: var(--redD); width: 118px; height: 118px; font-size: 29px; grid-row: span 2; }
 .touchBtn.small { --c: var(--yel); --d: var(--yelD); --t: var(--ink); width: 78px; height: 78px; font-size: 17px; }
 .touchBtn.tiny { --c: var(--cream); --d: var(--creamD); --t: var(--ink); --h: 6px; position: absolute; top: calc(12px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); width: 50px; height: 52px; padding-bottom: 6px; }
+#btnDash { flex-direction: column; gap: 6px; }
+#dashAir { display: flex; gap: 4px; }
+#dashAir i { width: 11px; height: 11px; background: #0003; clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%); }
+#dashAir i.on { background: var(--tealD); }
 .touchBtn.charging { --c: #ff8a34; }
-.touchBtn.disabled { opacity: 0.45; }
+.touchBtn.disabled:not(.lit) { opacity: 0.45; }
+#btnJump.lit { filter: drop-shadow(0 0 9px #2fd8ff) drop-shadow(0 0 3px #2fd8ff); }
+#btnDash.lit { filter: drop-shadow(0 0 9px #7dea2c) drop-shadow(0 0 3px #7dea2c); }
+#btnSlap.lit { filter: drop-shadow(0 0 12px #ff2e2e) drop-shadow(0 0 4px #fff); }
 
 @media (max-aspect-ratio: 1/1) { .menu:not([data-step="home"]) .logo { display: none; } }          /* the players need the room */
+
+/* ---------- MY PLAYER: he stands in the living room himself, the choices are beside him (js/closet.js) ---------- */
+.face { width: 34px; height: 34px; flex: none; object-fit: cover; clip-path: polygon(28% 0, 72% 0, 100% 28%, 100% 72%, 72% 100%, 28% 100%, 0 72%, 0 28%); }
+.menuFoot { flex-wrap: wrap; }
+.menuFoot #openClosetBtn { flex: 1 0 100%; }
+#openClosetBtn .face { width: 42px; height: 42px; }
+.withFace { display: flex; align-items: center; gap: 6px; padding: 3px 10px 8px 6px; min-height: 0; }
+[data-split="4"] .settingRow .swatch { width: 29px; height: 29px; }          /* two portraits beside the colours */
+[data-split="4"] .withFace { padding: 3px 5px 8px; }
+[data-split="4"] .withFace .ic { display: none; }
+.noCloset #openClosetBtn, .noCloset .closetBtn, .noCloset #roomClosetBtn { display: none; }
+#closet { position: fixed; inset: 0; z-index: 10; touch-action: none; cursor: grab; }
+#closet:active { cursor: grabbing; }
+#closetCard { position: absolute; right: 3vw; top: 50%; transform: translateY(-50%); width: min(450px, 46vw); max-height: calc(100vh - 16px); overflow: hidden auto; padding: 18px 20px 27px; cursor: default; touch-action: pan-y; --k: 16px; --h: 10px; }
+.closetTop { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+#closetTitle { font: 400 31px/1 var(--big); letter-spacing: 1px; white-space: nowrap; color: var(--redD); }
+#closetDice { display: flex; align-items: center; gap: 7px; white-space: nowrap; }
+#closetShelves { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.shelf.hair { grid-column: span 2; }
+.shelf .setTitle { font-size: 17px; margin-bottom: 6px; }
+.shelfRow { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.tile { position: relative; padding: 4px 4px 7px; margin: 0; border: 0; background: var(--creamD); color: var(--ink); clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px); transition: transform 0.1s; }
+.tile canvas { display: block; width: 100%; aspect-ratio: 1; clip-path: polygon(7px 0, calc(100% - 7px) 0, 100% 7px, 100% 100%, 0 100%, 0 7px); }
+.tile span { position: absolute; left: 4px; right: 4px; bottom: 7px; padding: 2px 1px 3px; font-size: 14px; font-weight: 700; line-height: 1.1; background: var(--cream); }
+@media (hover: hover) { .tile:hover { transform: translateY(-2px); } }
+.tile.selected { background: linear-gradient(var(--blue) calc(100% - 4px), var(--blueD) 0); }
+.tile.selected span { background: var(--blue); color: #fff; }
+.pots { display: grid; grid-template-columns: repeat(4, 1fr); justify-items: center; align-items: center; gap: 12px 6px; padding-top: 6px; }
+#closetDone { margin-top: 14px; }
+#closetTurn { position: absolute; left: 0; bottom: 22px; text-align: center; pointer-events: none; font: 400 21px/1 var(--big); letter-spacing: 0.5px; color: #fff; -webkit-text-stroke: 0.22em var(--ink); paint-order: stroke fill; stroke-linejoin: round; }
+@media (max-aspect-ratio: 1/1) {         /* a phone held upright: the player above, the choices below */
+  #closetCard { left: 8px; right: 8px; top: auto; bottom: 8px; transform: none; width: auto; padding: 12px 14px 22px; }
+  #closetShelves { gap: 8px 12px; }
+  .tile canvas { aspect-ratio: 1.25; }
+}
+@media (max-height: 560px), (max-aspect-ratio: 1/1) {      /* little room: DONE goes up beside the title */
+  .closetTop { justify-content: flex-start; gap: 12px; padding-right: 118px; margin-bottom: 6px; min-height: 40px; }
+  #closetTitle { font-size: 24px; letter-spacing: 0; }
+  #closet #closetDone { position: absolute; top: 9px; right: 14px; width: 106px; min-height: 44px; margin: 0; padding: 4px 8px 11px; font-size: 20px; --h: 6px; --k: 9px; }
+  #closetTurn { display: none; }
+  .shelf .setTitle { font-size: 14px; margin-bottom: 3px; }
+  .tile { padding: 3px 3px 5px; }
+  .tile span { font-size: 12px; left: 3px; right: 3px; bottom: 5px; padding: 1px 0 2px; }
+  .pots { gap: 8px 4px; padding-top: 4px; }
+  .pots .swatch { width: 27px; height: 27px; }
+}
+@media (max-height: 560px), (max-width: 560px) { #closetDice span { display: none; } #closetDice { padding-left: 11px; padding-right: 11px; min-height: 40px; } }
 
 /* ================= wide screens: a column on the left, the players on the right ================= */
 @media (min-aspect-ratio: 1/1) {
@@ -545,7 +619,11 @@ body.four #awardFeed { display: none; }                                  /* styl
   #lobbyRoom .spot { flex-basis: 60px; }
 }
 @media (max-width: 900px), (pointer: coarse) {
-  .dashInd { display: none; }          /* the BOOST button shows its own state */
+  .dashInd { display: none; }          /* the buttons show it */
+  .gift { padding: 4px 9px 4px 4px; gap: 7px; }
+  .gift .token { width: 34px; height: 34px; padding: 3px; border-width: 4px; }
+  .gift .say { display: none; }
+  .gift b { font-size: 21px; min-width: 18px; }
   .chargeWrap { bottom: 148px; width: 140px; height: 22px; }
   #scoreboard { top: calc(12px + env(safe-area-inset-top)); }
   #scoreRow { gap: 4px; }
@@ -567,6 +645,9 @@ body.four #awardFeed { display: none; }                                  /* styl
   .awardItem { font-size: 13px; padding: 4px 10px; }
   .nameTag { font-size: 14px; padding: 3px 9px 2px; }
 }
+@media (pointer: coarse) {
+  .gifts { right: calc(250px + env(safe-area-inset-right)); bottom: calc(20px + env(safe-area-inset-bottom)); gap: 6px; }       /* beside the buttons */
+}
 @media (pointer: coarse) {              /* on a phone the view button sits under the pause button */
   #btnView { left: auto; bottom: auto; right: calc(14px + env(safe-area-inset-right)); top: calc(72px + env(safe-area-inset-top)); width: 50px; height: 52px; padding: 0 0 6px; justify-content: center; --k: 22%; touch-action: none; }
   #btnView .viewKey, #btnView .viewName { display: none; }
@@ -581,3 +662,56 @@ body.four #awardFeed { display: none; }                                  /* styl
   #awardFeed, body.duel #awardFeed { top: 172px; }
 }
 .hidden { display: none !important; }
+/* MY PLAYER on short screens */
+@media (min-aspect-ratio: 1/1) and (max-height: 700px) {          /* three buttons in one line under LOCAL and ONLINE */
+  .menuFoot { flex-wrap: nowrap; gap: 10px; }
+  .menuFoot #openClosetBtn { flex: 1.2 1 0; }
+  [data-step="home"] .menuFoot .menuBtn { font-size: clamp(14px, 1.9vw, 21px); padding-left: 6px; padding-right: 6px; gap: 6px; }
+  #openClosetBtn .face { width: 32px; height: 32px; }
+}
+@media (min-aspect-ratio: 1/1) and (max-height: 560px) {
+  #closetCard { padding: 9px 14px 17px; right: 10px; }
+  #closetShelves { gap: 5px 12px; }
+  .tile canvas { aspect-ratio: 1.35; }
+}
+@media (max-width: 700px) and (min-aspect-ratio: 1/1) {     /* the smallest phones, held sideways */
+  .closetTop { padding-right: 90px; gap: 8px; }
+  #closetTitle { font-size: 18px; }
+  #closet #closetDone { width: 82px; font-size: 17px; }
+}
+
+/* ================= the party (js/party.js) ================= */
+.stars { display: none; }
+body.party .plate { position: relative; }
+body.party .plate > [id^="name"] { padding-bottom: 20px; min-width: 62px; }
+#plate2 > [id^="name"] { text-align: right; }
+body.party .stars { display: flex; gap: 2px; position: absolute; left: 18px; bottom: 13px; }
+body.party #plate2 .stars { left: auto; right: 18px; flex-direction: row-reverse; }
+.stars svg { width: 19px; height: 19px; fill: #0003; }
+.stars svg.won { fill: #ffd23e; stroke: #7a4a00; stroke-width: 1.5px; }
+.stars svg.new { animation: starIn 0.9s ease-out; }
+@keyframes starIn { 0% { transform: scale(5) rotate(-140deg); opacity: 0; } 60% { transform: scale(1.5) rotate(10deg); opacity: 1; } 100% { transform: none; } }
+body.party #timer { font-size: 19px; white-space: nowrap; }
+#modeSign { position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 7; width: min(560px, 92vw); text-align: center; pointer-events: none; font-family: var(--big); }
+#modeSign .nr { position: relative; z-index: 1; display: inline-block; padding: 9px 26px 11px; margin-bottom: -10px; background: var(--pur); color: #fff; font-size: 24px; line-height: 1; clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px); }
+#modeSign .card { padding: 26px 20px 24px; background: var(--cream); color: var(--redD); border-bottom: 12px solid var(--creamD); clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px); }
+#modeSign[data-mode="burst"] .card { background: var(--yel); border-color: var(--yelD); color: var(--ink); }
+#modeSign svg { display: block; width: 132px; height: 132px; margin: 0 auto 10px; }
+#modeSign .name { font-size: clamp(28px, 5.4vw, 46px); line-height: 1; letter-spacing: 1px; }
+#modeSign .rule { min-height: 30px; margin-top: 10px; font-size: clamp(17px, 2.2vw, 23px); line-height: 1.2; color: #fff; -webkit-text-stroke: 0.2em var(--ink); paint-order: stroke fill; }
+#modeSign:not(.rolling) .card { animation: roundPop 0.4s ease-out; }
+#modeSign.rolling svg, #modeSign.rolling .name { opacity: 0.55; }
+@media (max-width: 900px), (pointer: coarse) {
+  body.party .plate > [id^="name"] { padding-bottom: 15px; min-width: 46px; }
+  body.party .stars { left: 12px; bottom: 9px; }
+  body.party #plate2 .stars { right: 12px; }
+  .stars svg { width: 14px; height: 14px; }
+  body.party #timer { font-size: 14px; }
+}
+@media (max-height: 520px) {
+  #modeSign { width: min(440px, 80vw); top: 54%; }
+  #modeSign svg { width: 74px; height: 74px; margin-bottom: 6px; }
+  #modeSign .card { padding: 18px 16px 12px; border-bottom-width: 8px; }
+  #modeSign .name { font-size: 28px; }
+  #modeSign .nr { font-size: 18px; padding: 7px 20px 9px; }
+}

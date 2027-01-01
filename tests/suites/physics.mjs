@@ -58,7 +58,7 @@ export default async function (env, R) {
           T.put(p1, (r() - 0.5) * 18, 3.5, (r() - 0.5) * 12, r() * 6.28, 0);
           p1.onGround = false;
           p1.vy = 0;
-          const K = [binds.forward, binds.back, binds.left, binds.right, binds.jump, binds.dash],
+          const K = [binds.forward, binds.back, binds.left, binds.right, binds.jump, 'none'],
             pr = [0.75, 0.12, 0.25, 0.25, 0.35, 0.25];
           for (let i = 0; i < 480; i++) {
             if (i % 12 === 0) {

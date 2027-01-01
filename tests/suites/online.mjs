@@ -45,11 +45,11 @@ export default async function (env, R) {
       !(await g.evaluate(() => T.shown('startMatchBtn'))),
     await status(g),
   );
-  await g.click('#roomColors .swatch:nth-child(5)');
-  R.ok('a colour is picked in the room, and everybody sees it', await until(h, () => room.players.find(p => p.num === 2).color === 3));
+  await g.click('#roomColors .swatch:nth-child(6)');
+  R.ok('a colour is picked in the room, and everybody sees it', await until(h, () => room.players.find(p => p.num === 2).color === 4));
   await g.click('#roomColors .swatch:nth-child(2)');
   await sleep(200);
-  R.ok('nobody gets a colour somebody else has', await g.evaluate(() => room.players.find(p => p.num === 2).color === 3));
+  R.ok('nobody gets the colour of the other side', await g.evaluate(() => room.players.find(p => p.num === 2).color === 4));
   await h.click('#setupBtn');
   await h.click('.timeBtn[data-time="300"]');
   await h.click('#playBtn');

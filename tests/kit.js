@@ -74,6 +74,7 @@ window.T = (() => {
       pl.diveTimer = pl.getUpTimer = pl.diveCd = 0;
       pl.boost = 1;
       pl.boosting = false;
+      pl.dashTimer = pl.dashRest = 0;
       pl.slapTimer = 0;
       pl.charging = false;
       pl.charge = 0;
@@ -202,5 +203,10 @@ window.T = (() => {
       return r;
     },
   };
+  /* The items hang at random places. The suites that aren't about them play without. */
+  if (typeof AIR !== 'undefined') AIR.on = false;
+  /* Classic matches, except where the party is what is tested */
+  const classic = document.querySelector('.partyBtn[data-party="0"]');
+  if (classic) classic.click();
   return kit;
 })();

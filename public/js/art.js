@@ -193,10 +193,9 @@ const ART = (() => {
     pl.rig.setColor(was);
     pl.move = { x: pl.pos.x, y: pl.pos.y, z: pl.pos.z, vx: 0, vz: 0, vy: 0, seen: 0 };
   }
-
-  /* Another copy of the player, for the picture behind the menus */
+  /* Another copy of the player, for the picture behind the menus, the closet and the portraits */
   art.hasPlayer = () => !!model.player;
-  art.newPlayer = () => new PlayerAnim(model.player);
+  art.newPlayer = () => (model.player ? new PlayerAnim(model.player) : null);
 
   /* What the animation needs to know about a player, worked out from how he really moved.
      Reading it from the position works the same for me and for players on the network. */
@@ -279,6 +278,7 @@ const ART = (() => {
       dressHand(h);
     }
     if (pl.rig && h.shirt !== pl.rig.shirtHex) { h.shirt = pl.rig.shirtHex; h.view.setColor(h.shirt); }
+    if (pl.rig && h.look !== pl.rig.look) { h.look = pl.rig.look; h.view.wear(h.look); }
     return h.view;
   };
 
@@ -320,7 +320,7 @@ const ART = (() => {
   function updateString(dt) {
     if (!string) return;
     string.visible = balloon.visible;
-    top.set(0, -0.62, 0).applyQuaternion(balloon.quaternion).add(balloon.position);
+    top.set(0, -1.24 * BALLOON_R, 0).applyQuaternion(balloon.quaternion).add(balloon.position);
     if (cord[0].p.distanceToSquared(top) > 4) cord.forEach((c, i) => { c.p.copy(top); c.p.y -= i * LINK; c.q.copy(c.p); });
     const n = Math.max(1, Math.min(4, Math.round(dt * 120))), h = dt / n;
     for (let s = 0; s < n; s++) {
@@ -375,10 +375,10 @@ const ART = (() => {
       if (o.extra && !extrasEnabled) continue;
       if (b.x > o.min.x && b.x < o.max.x && b.z > o.min.z && b.z < o.max.z && o.max.y <= b.y && o.max.y > y) y = o.max.y;
     }
-    const gap = Math.max(0, b.y - .56 - y), k = Math.max(0, 1 - gap / 9);
+    const gap = Math.max(0, b.y - 1.12 * BALLOON_R - y), k = Math.max(0, 1 - gap / 9);
     mark.visible = balloon.visible;
     mark.position.set(b.x, y + .035, b.z);
-    mark.scale.setScalar(.62 - .10 * k);
+    mark.scale.setScalar((.62 - .10 * k) * 2 * BALLOON_R);
     mark.material.opacity = .30 + .34 * k * k;
   }
 

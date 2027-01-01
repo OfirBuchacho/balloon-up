@@ -11,7 +11,7 @@ import numpy as np
 from mathutils import Vector, Matrix, Quaternion
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
-import model as m, rig, clips, hair
+import model as m, rig, clips, looks
 from rig import solve
 
 FPS = 60
@@ -24,14 +24,20 @@ import importlib
 importlib.reload(clips)
 ro = m.armature()
 skin = rig.Skin(G)
-ob = m.mesh('Player', G, m.occlusion(G), {0: m.material('Shirt', m.lin(m.SHIRT)), 1: m.material('Body', (1, 1, 1))}, ro)
-hm = m.material('Hair', m.lin('#5A3524'), True)
-KEEP = ('Hair_full',)  # the chosen haircut; the other two stay in hair.py for later characters
-for nm in KEEP:
-    H = hair.STYLES[nm]()
-    m.mesh(nm, H, m.occlusion(H, k=0.62, dist=0.085, n=64), {2: hm}, ro)
-    print(nm, 'tris', sum(len(f) - 2 for f in H.f))
-print('body tris', sum(len(f) - 2 for f in G.f))
+mats = {0: m.material('Shirt', m.lin(m.SHIRT)), 1: m.material('Body', (1, 1, 1)), 2: m.material('Hair', m.lin('#5A3524'), True)}
+made = {nm: make() for nm, make in looks.PARTS.items()}
+for nm, P in made.items():
+    if nm.startswith('Hair'):
+        ao = m.occlusion(P, k=0.62, dist=0.085, n=64)
+    else:
+        near = m.Geo()
+        for other in looks.AROUND.get(nm, ()):
+            b = len(near.v)
+            near.v += made[other].v
+            near.f += [[b + i for i in f] for f in made[other].f]
+        ao = m.occlusion(P, extra=near)
+    m.mesh(nm, P, ao, mats, ro)
+    print(nm, 'triangles', sum(len(f) - 2 for f in P.f))
 O = {b: ro.data.bones[b].matrix_local.to_quaternion() for b in m.ORDER}
 
 
@@ -210,6 +216,12 @@ if len(sys.argv) <= 2:
     bg.inputs[0].default_value = (*m.lin('#F2C48D'), 1)
     bg.inputs[1].default_value = 0.8
     sc.view_settings.view_transform = 'Standard'
+    # he wears one of each; the eye icon next to a part in the Outliner swaps it for another
+    worn = {}
+    for name in looks.PARTS:
+        o = bpy.data.objects[name]
+        o.hide_render = worn.setdefault(name.split('_')[0], name) != name
+        o.hide_set(o.hide_render)
     bpy.ops.object.select_all(action='DESELECT')
     ro.select_set(True)
     bpy.context.view_layer.objects.active = ro

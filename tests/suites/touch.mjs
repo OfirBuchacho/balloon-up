@@ -210,9 +210,9 @@ export default async function (env, R) {
     s = await S();
     await up(5);
     await up(1);
-    t('BOOST runs faster while the button is held', [
+    t('DASH throws him the way the stick points', [
       4 - s.p[0].z > 2.6,
-      r2(4 - s.p[0].z) + ' m in 20 frames (1.8 without boost), tank ' + r2(s.p[0].boost),
+      r2(4 - s.p[0].z) + ' m in 20 frames (1.8 without it), tank ' + r2(s.p[0].boost),
     ]);
     await V(() => T.put(p1, 0, 0, 5, 0, -0.6));
     await down(5, ...(await mid('btnDash')));

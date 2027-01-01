@@ -15,13 +15,13 @@ window.BOT = {
     const rnd = () => (s = (s * 48271) % 2147483647) / 2147483647;
     for (let i = 0; i < 9; i++) rnd();
     const bot = this;
-    bot.on = true;
+    bot.on = AIR.on = true;
     const abs = () => performance.timeOrigin + performance.now();
     // ---- the notebook ----
     const tell = tellHit;
-    tellHit = (power, scooped) => {
+    tellHit = (power, scooped, mighty) => {
       bot.hits.push({ at: abs(), t: NET.now(), r: round, by: myNum, id: claims + 1 });
-      tell(power, scooped);
+      tell(power, scooped, mighty);
     };
     const no = NET.on.no;
     NET.on.no = (from, d) => {
@@ -55,7 +55,7 @@ window.BOT = {
     };
     // ---- the player ----
     const stop = () => {
-      keys[binds.forward] = keys[binds.dash] = false;
+      keys[binds.forward] = false;
     };
     setInterval(() => {
       const me = myPlayer();
@@ -91,7 +91,7 @@ window.BOT = {
         me.pitch = 0;
         keys[binds.forward] = gap > 0.8;
       }
-      keys[binds.dash] = go && gap > 4;
+      if (go && gap > 4 && AIR.has(me, 2)) tryDash(me);
       if (go && far < SLAP_RANGE * 0.95) {
         if (!me.charging) startCharge(me);
         if (me.charging && (me.charge >= want || b.y < 1.4)) {
